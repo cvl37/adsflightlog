@@ -1026,3 +1026,9 @@ _JS_FROM = {  # variant: (trace, note)
 for _c, (_t, _n) in _JS_FROM.items():
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
+for _c in ("B762", "B763", "B764", "B772", "B77W"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+for _c, (_t, _n) in {"B77L": ("B772", ""), "B773": ("B77W", "drawn from the 777-300ER"),
+                     "B779": ("B77W", "drawn from the 777-300ER")}.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))

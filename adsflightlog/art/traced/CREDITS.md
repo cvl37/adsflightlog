@@ -37,6 +37,8 @@ each source (CC BY-SA where noted).
 | B738 | [Boeing 737-800 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-800_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | B739 | [Boeing 737-900 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-900_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | B752, B753 | [Boeing 757 family v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_757_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B762, B763, B764 | [Boeing 767 family v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_767_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B772, B77W (also B77L, B773, B779) | [Boeing 777 family v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_777_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | B788 | [Boeing 787-800 Dreamliner v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_787-800_Dreamliner_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | BE20 (also used for BE30) | [Beechcraft B200 King Air 3-view line drawing.gif](https://commons.wikimedia.org/wiki/File:Beechcraft_B200_King_Air_3-view_line_drawing.gif) | Public domain (NASA) |
 | BE9L | [Beechcraft U-21A Ute 3-view line drawing.png](https://commons.wikimedia.org/wiki/File:Beechcraft_U-21A_Ute_3-view_line_drawing.png) | Public domain (US Army) |
