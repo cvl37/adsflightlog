@@ -53,6 +53,8 @@ H, W = gray.shape
 if "--fill" in sys.argv:
     ink = ((gray < 235) | (hsv[..., 1] > 40)).astype(np.uint8)
     line_ink = (gray < thr).astype(np.uint8)   # darker drawn lines inside the shaded body
+    if arg("--lightlines"):                   # dark filled shape with light drawn lines
+        line_ink = ((gray > int(arg("--lightlines"))) & ink.astype(bool)).astype(np.uint8)
     if "--edges" in sys.argv:                 # shaded render: component edges from shading steps
         e = cv2.Canny(cv2.GaussianBlur(gray, (3, 3), 0), int(arg("--elo", 25)), int(arg("--ehi", 70)))
         line_ink = (line_ink | (e > 0)).astype(np.uint8)
@@ -124,8 +126,9 @@ for i in range(1, n):
     m = cv2.dilate(m, np.ones((3, 3), np.uint8))  # grow back over the line
     c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     regions.append({"pts": poly(max(c, key=cv2.contourArea)), "kind": "cell", "lab": i})
-dt = cv2.distanceTransform(ink, cv2.DIST_L2, 3)
-lw = max(2.0, 2 * float(np.percentile(dt[ink > 0], 50))) if ink.any() else 2.0
+_li = line_ink if ("--fill" in sys.argv) else ink
+dt = cv2.distanceTransform(_li, cv2.DIST_L2, 3)
+lw = max(2.0, 2 * float(np.percentile(dt[_li > 0], 50))) if _li.any() else 2.0
 ks = int(2.2 * lw) | 1
 solid = cv2.morphologyEx(line_ink & inside, cv2.MORPH_OPEN, np.ones((ks, ks), np.uint8))
 n2, lab2, stats2, _ = cv2.connectedComponentsWithStats(solid, 8)
@@ -133,7 +136,7 @@ for i in range(1, n2):
     if stats2[i, cv2.CC_STAT_AREA] < amin:
         continue
     c, _ = cv2.findContours((lab2 == i).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    regions.append({"pts": poly(max(c, key=cv2.contourArea)), "kind": "dark"})
+    regions.append({"pts": poly(max(c, key=cv2.contourArea)), "kind": arg("--solidkind", "dark")})
 
 
 if arg("--glasshue"):
