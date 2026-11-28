@@ -65,3 +65,6 @@ Google image search), used as reference with the repository owner's approval.
 R22, R66, EC30 (H130) and AS55 (also used for AS50) are traced from 3-views on
 the-blueprints.com (Robinson R22, Robinson R66, Eurocopter EC130 B4, Eurocopter
 AS355 N), used as reference with the repository owner's approval.
+B350 (King Air 350), B190 (1900D; plan and head-on), C425 (Corsair) and SW4
+(Metro III; side and head-on) are traced from 3-views on the-blueprints.com,
+used as reference with the repository owner's approval.

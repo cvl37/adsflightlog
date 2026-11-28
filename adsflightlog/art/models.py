@@ -998,3 +998,5 @@ for _c in ("R22", "R66"):
 for _c in ("EC30", "AS55"):
     SPECS[_c] = replace(SPECS[_c], traced=_c)
 SPECS["AS50"] = replace(SPECS["AS50"], traced="AS55", note="drawn from the AS355")
+for _c in ("B350", "B190", "C425", "SW4"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
