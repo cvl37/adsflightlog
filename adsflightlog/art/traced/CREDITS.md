@@ -68,3 +68,4 @@ AS355 N), used as reference with the repository owner's approval.
 B350 (King Air 350), B190 (1900D; plan and head-on), C425 (Corsair) and SW4
 (Metro III; side and head-on) are traced from 3-views on the-blueprints.com,
 used as reference with the repository owner's approval.
+EC25 (H225) is traced from the Eurocopter EC225 3-view on the-blueprints.com (replacing the AS332 stand-in).

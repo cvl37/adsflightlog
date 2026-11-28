@@ -983,7 +983,7 @@ SPECS["GL7T"] = replace(SPECS["GL7T"], traced="GL7T")
 for _c in ("EC35", "EC20", "B06", "B407", "AS65", "EC55", "H60", "C208", "A139", "A169", "A189", "P180"):
     SPECS[_c] = replace(SPECS[_c], traced=_c)
 add("AS32", replace(SPECS["EC25"], name="Airbus AS332 Super Puma", L=16.29, span=15.6, traced="AS32"))
-SPECS["EC25"] = replace(SPECS["EC25"], traced="AS32", note="drawn from the AS332")
+SPECS["EC25"] = replace(SPECS["EC25"], traced="EC25")
 SPECS["BE9L"] = replace(SPECS["BE9L"], traced="BE9L", note="drawn from the U-21A, a military King Air 90")
 for _c in ("BE20", "BE30"):   # same airframe
     SPECS[_c] = replace(SPECS[_c], traced="BE20")
