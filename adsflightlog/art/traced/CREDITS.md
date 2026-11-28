@@ -58,3 +58,6 @@ specification drawings (side, top and front CAD views) on bombardier.com,
 R44 is traced from a Robinson R44 3-view line drawing found on Pinterest
 (original source not stated, probably Robinson flight-manual material), used as
 reference with the repository owner's approval.
+
+G2CA is traced from a Guimbal Cabri G2 3-view from the-blueprints.com (found via
+Google image search), used as reference with the repository owner's approval.
