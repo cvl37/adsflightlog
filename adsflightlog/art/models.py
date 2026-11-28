@@ -993,3 +993,8 @@ SPECS["A109"] = replace(SPECS["A109"], traced="A109", note="drawn from the A109"
 SPECS["S92"] = replace(SPECS["S92"], traced="S92", note="drawn from the CH-148 Cyclone")   # side and head-on; plan parametric
 SPECS["R44"] = replace(SPECS["R44"], traced="R44")
 SPECS["G2CA"] = replace(SPECS["G2CA"], traced="G2CA")
+for _c in ("R22", "R66"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+for _c in ("EC30", "AS55"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+SPECS["AS50"] = replace(SPECS["AS50"], traced="AS55", note="drawn from the AS355")

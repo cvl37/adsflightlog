@@ -74,6 +74,19 @@ mask = np.zeros((H + 4, W + 4), np.uint8)
 flood = pad.copy()
 cv2.floodFill(flood, mask, (0, 0), 2)
 sil = (flood[1:-1, 1:-1] != 2).astype(np.uint8)
+if arg("--holes"):  # enclosed see-through areas (between skids and cabin): x,y in source-image px
+    for p in arg("--holes").split(";"):
+        hx, hy = (int(float(v)) for v in p.split(","))
+        hx, hy, hw, hh = hx - x0, hy - y0, x1 - x0, y1 - y0
+        for _ in range(rot // 90):
+            hx, hy, hw, hh = hh - 1 - hy, hx, hh, hw
+        if "--flip" in sys.argv:
+            hx = hw - 1 - hx
+        free = (closed == 0).astype(np.uint8)
+        m = np.zeros((H + 2, W + 2), np.uint8)
+        if 0 <= hy < H and 0 <= hx < W and free[hy, hx]:
+            cv2.floodFill(free, m, (hx, hy), 2)
+            sil[free == 2] = 0
 # drop thin stuff (dimension lines, ground line, antennas) and keep the main blob(s)
 op = int(arg("--open", max(1, int(round(min(H, W) / 260)))))
 if op > 0:
@@ -111,6 +124,9 @@ def poly(cnt):
 
 cs, _ = cv2.findContours(sil, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 outlines = [poly(c) for c in sorted(cs, key=cv2.contourArea, reverse=True) if cv2.contourArea(c) > 0.04 * sil.sum()]
+# see-through holes inside the outline (only those punched with --holes are big enough to matter)
+hc, hier = cv2.findContours(sil, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+holes = [poly(c) for i, c in enumerate(hc) if hier is not None and hier[0][i][3] >= 0 and cv2.contourArea(c) > 0.003 * sil.sum()] if arg("--holes") else []
 
 # regions: enclosed white cells inside the silhouette, and solid ink blobs (filled black areas)
 inside = cv2.erode(sil, np.ones((3, 3), np.uint8))
@@ -162,6 +178,16 @@ def seeds(name):
     if "--pxseeds" in sys.argv:  # seeds given as pixel positions in the check image
         f = chk_scale()
         pts = [to_m(x / f, y / f) for x, y in pts]
+    elif "--imgseeds" in sys.argv:  # seeds given as pixel positions in the source image
+        out = []
+        for x, y in pts:
+            x, y, w, h = x - x0, y - y0, x1 - x0, y1 - y0
+            for _ in range(rot // 90):  # follow cv2.ROTATE_90_CLOCKWISE
+                x, y, w, h = h - 1 - y, x, h, w
+            if "--flip" in sys.argv:
+                x = w - 1 - x
+            out.append(to_m(x, y))
+        pts = out
     return pts
 
 
@@ -204,7 +230,7 @@ for kind, name in (("glass", "--glass"), ("dark", "--dark"), ("cell", "--cell"),
                             regions.append(hit)
         if hit and kind != "cell":
             cnt = np.array([to_px(*p) for p in hit["pts"]], np.int32)
-            if cv2.contourArea(cnt) > 0.08 * sil.sum():   # never paint the body itself
+            if cv2.contourArea(cnt) > float(arg("--bigregion", 0.08)) * sil.sum():   # never paint the body itself
                 print(f"# seed {sx},{sy} landed on a large region; skipped", file=sys.stderr)
                 hit = None
                 continue
@@ -215,7 +241,7 @@ for kind, name in (("glass", "--glass"), ("dark", "--dark"), ("cell", "--cell"),
 for r in regions:
     r.pop("lab", None)
 
-out = {"outline": outlines, "regions": regions, "px_per_m": round(s, 3),
+out = {"outline": outlines, **({"holes": holes} if holes else {}), "regions": regions, "px_per_m": round(s, 3),
        "extent": [round((bx1 - bx0) / s, 2), round((by1 - by0) / s, 2)]}
 print(json.dumps(out))
 

@@ -73,6 +73,7 @@ def render(code: str, view: str, name: str = "") -> str:
     if below:  # seen from underneath: mirror left/right
         xf = (lambda x, y: (-y, -x))
     outline = [[xf(*p) for p in pts] for pts in v["outline"]]
+    holes = [[xf(*p) for p in pts] for pts in v.get("holes", [])]
     regions = [dict(r, pts=[xf(*p) for p in r["pts"]]) for r in v["regions"]]
     allpts = [p for o in outline for p in o]
     x0, y0, x1, y1 = _bbox(allpts)
@@ -81,10 +82,14 @@ def render(code: str, view: str, name: str = "") -> str:
 
     # body with the underside band in shade (side and head-on views)
     clip_id = f"sil-{code}-{view}"
-    path = "".join("M" + "L".join(f"{d.f(x)} {d.f(-y)}" for x, y in o) + "Z" for o in outline)
-    c.items.append(f'<defs><clipPath id="{clip_id}"><path d="{path}"/></clipPath></defs>')
-    for o in outline:
-        c.poly(o, fill=d.WHITE if not below else "#e9ecef")
+    path = "".join("M" + "L".join(f"{d.f(x)} {d.f(-y)}" for x, y in o) + "Z" for o in outline + holes)
+    c.items.append(f'<defs><clipPath id="{clip_id}"><path d="{path}" clip-rule="evenodd"/></clipPath></defs>')
+    if holes:  # body with see-through holes (between skids and cabin)
+        c._ext([p for o in outline for p in o])
+        c.items.append(f'<path d="{path}" fill="{d.WHITE if not below else "#e9ecef"}" fill-rule="evenodd"/>')
+    else:
+        for o in outline:
+            c.poly(o, fill=d.WHITE if not below else "#e9ecef")
     if not plan:
         # band: lower 36% of the fuselage depth, measured where the body is plain
         xs = [x0 + (x1 - x0) * t for t in (0.22, 0.3, 0.38)] if view == "side" else [0.0]
@@ -139,6 +144,6 @@ def render(code: str, view: str, name: str = "") -> str:
             c.poly(pts, fill=d.WINDOW)
         else:
             c.poly(pts, fill="none", stroke=d.LINE, sw=0.55)
-    for o in outline:
+    for o in outline + holes:
         c.poly(o, fill="none", stroke=d.LINE, sw=0.8)
     return c.svg(title=name)
