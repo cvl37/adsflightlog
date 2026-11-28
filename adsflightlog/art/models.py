@@ -601,7 +601,7 @@ add("C30J", tprop("Lockheed Martin C-130J Hercules", 29.8, 4.3, 40.4, n=4, wing_
                   cockpit="airliner", nose_len=1.4, nose_tip=0.42, belly_fairing=0.9))
 add("C130", replace(SPECS["C30J"], name="Lockheed C-130 Hercules",
                     engines=[replace(e, blades=4, prop_d=4.11) for e in SPECS["C30J"].engines]))
-add("A400", tprop("Airbus A400M Atlas", 45.1, 5.6, 42.4, n=4, wing_pos="high", ttail=True, prop_d=5.33, blades=8,
+add("A400", tprop("Airbus A400M Atlas", 45.1, 5.6, 42.4, n=4, traced="A400", wing_pos="high", ttail=True, prop_d=5.33, blades=8,
                   eng_z=0.2, nac_d=1.5, nac_len=6.0, root=6.5, tip=2.6, sweep=15, dihedral=-1, fin_h=9.0, fin_root=8.0,
                   stab_span=19.6, wing_x=0.40, gear_h=0.6, wheel_d=1.3, doors=(0.12,), windows=False,
                   cockpit="airliner", nose_len=1.3, nose_tip=0.42, belly_fairing=1.0, axles=(3,)))
@@ -934,3 +934,40 @@ for code in ("F100", "F70"):
 for code, sp in list(SPECS.items()):
     if sp.kind == "heli" and code not in ("R44", "R22", "R66", "G2CA"):
         SPECS[code] = replace(sp, root=round(min(sp.L * 0.55, sp.root * 1.25), 2))
+
+
+# ------------------------------------------------------------ traced types (outlines from reference drawings)
+def traced(code, name, L, span, D=2.0, kind="jet", **kw):
+    add(code, Spec(name, L=L, D=D, span=span, kind=kind, traced=code, **kw))
+
+
+traced("F16", "General Dynamics F-16 Fighting Falcon", 15.06, 9.96)
+traced("F15", "McDonnell Douglas F-15 Eagle", 19.43, 13.05)
+traced("RFAL", "Dassault Rafale", 15.27, 10.9)
+traced("SB39", "Saab JAS 39 Gripen", 14.1, 8.4)
+add("SGCD", replace(SPECS["SB39"], name="Saab JAS 39 Gripen C/D"))
+add("SGEF", replace(SPECS["SB39"], name="Saab JAS 39 Gripen E/F", L=15.2, note="drawn from the C"))
+traced("EUFI", "Eurofighter Typhoon", 15.96, 10.95)
+traced("F35", "Lockheed Martin F-35 Lightning II", 15.67, 10.7)
+traced("F18H", "Boeing F/A-18 Hornet", 17.07, 12.31)
+traced("H64", "Boeing AH-64 Apache", 17.73, 14.63, kind="heli")
+traced("C30J", "Lockheed Martin C-130J Super Hercules", 29.79, 40.41)
+traced("C130", "Lockheed C-130H Hercules", 29.79, 40.41)
+# KC-135: traced side and head-on; plan and belly views from a 707-style parametric airframe
+add("K35R", Spec("Boeing KC-135R Stratotanker", L=41.53, D=3.9, W=3.76, span=39.88, traced="K35R",
+                 wing_x=0.36, root=9.0, kink=0.3, kink_chord=5.5, tip=2.2, sweep=35, dihedral=7, wingtip="plain",
+                 fin_x=0.82, fin_root=7.5, fin_tip=2.3, fin_h=8.0, fin_sweep=40, stab_span=13.4, stab_root=4.0,
+                 stab_tip=1.3, stab_sweep=35, windows=False,
+                 engines=[Engine("wing", z=0.30, dia=2.2, length=4.6, fwd=0.6, drop=0.4),
+                          Engine("wing", z=0.62, dia=2.2, length=4.6, fwd=0.6, drop=0.4)],
+                 gear_h=1.3, nose_gear=0.07, main_gear=(0.50,), axles=(2,), wheel_d=1.1, track=6.7))
+SPECS["NH90"] = replace(SPECS["NH90"], traced="NH90")
+add("H47", heli("Boeing CH-47 Chinook", 15.54, 18.29, 9.0, D=2.5, W=3.8, wheels=True, blades=3, gear_h=0.8))
+SPECS["H47"] = replace(SPECS["H47"], traced="H47")
+add("C17", Spec("Boeing C-17 Globemaster III", L=53.04, D=6.9, W=6.9, span=51.74, traced="C17", wing_pos="high",
+                 wing_x=0.36, root=12.0, kink=0.3, kink_chord=7.5, tip=2.8, sweep=27, dihedral=-3,
+                 wingtip="winglet", winglet_h=2.9, fin_x=0.80, fin_root=9.0, fin_tip=4.0, fin_h=9.0, fin_sweep=38,
+                 ttail=True, stab_span=19.8, stab_root=5.5, stab_tip=2.6, stab_sweep=30, windows=False,
+                 engines=[Engine("wing", z=0.22, dia=2.6, length=5.8, fwd=0.6, drop=0.3),
+                          Engine("wing", z=0.48, dia=2.6, length=5.8, fwd=0.6, drop=0.3)],
+                 gear_h=0.6, nose_gear=0.08, main_gear=(0.47, 0.53), axles=(3,), wheel_d=1.27, track=10.3))

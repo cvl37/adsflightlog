@@ -225,5 +225,7 @@ step.
   description (e.g. `L1P` single piston, `H2T` twin-turbine helicopter).
 - Widebodies of cargo airlines are drawn as freighters (no cabin windows).
 - `/art.html` is a gallery of every drawing in all four views.
+- Traced types (fighters, military transports, some helicopters) and their
+  reference drawings are credited in `adsflightlog/art/traced/CREDITS.md`.
 - Roll back to the original silhouettes with `art = "classic"` under `[web]`
   in `config.toml`, then restart the web service.

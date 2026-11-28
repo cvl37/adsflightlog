@@ -250,6 +250,7 @@ class Spec:
     canopy: bool = False
     freighter: bool = False
     note: str = ""
+    traced: str = ""             # code of a traced outline set (traced/<code>.json)
 
     def __post_init__(self):
         if not self.W:
@@ -325,6 +326,11 @@ class Body:
 
 # ---------------------------------------------------------------- side view
 def side(s: Spec) -> str:
+    if s.traced:
+        from . import traced
+        out = traced.render(s.traced, 'side', s.name)
+        if out:
+            return out
     if s.kind == "balloon":
         return balloon(s)
     if s.kind == "heli":
@@ -788,6 +794,11 @@ def winglet_side(c: Canvas, s: Spec, x: float, y: float, chord: float):
 # ---------------------------------------------------------------- top view
 def below(s: Spec) -> str:
     """Belly view, nose up, gear down: the aircraft passing overhead."""
+    if s.traced:
+        from . import traced
+        out = traced.render(s.traced, 'below', s.name)
+        if out:
+            return out
     if s.kind == "balloon":
         return balloon(s, plan=True)
     if s.kind == "heli":
@@ -796,6 +807,11 @@ def below(s: Spec) -> str:
 
 
 def top(s: Spec, below: bool = False) -> str:
+    if s.traced:
+        from . import traced
+        out = traced.render(s.traced, ("below" if below else "top"), s.name)
+        if out:
+            return out
     if s.kind == "balloon":
         return balloon(s, plan=True)
     if s.kind == "heli":
@@ -1151,6 +1167,11 @@ def heli_top(s: Spec, below: bool = False) -> str:
 # ---------------------------------------------------------------- front view
 def front(s: Spec) -> str:
     """Head-on view: the aircraft coming straight at you, gear down."""
+    if s.traced:
+        from . import traced
+        out = traced.render(s.traced, 'front', s.name)
+        if out:
+            return out
     if s.kind == "balloon":
         return balloon(s)
     if s.kind == "heli":
