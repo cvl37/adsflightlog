@@ -219,8 +219,9 @@ drawings are generated on demand from real dimensions in
 `adsflightlog/art/models.py` by `adsflightlog/art/draw.py`; there is no build
 step.
 
-- Card face: side profile. Epic and legendary cards get a special angle
-  (head-on or belly view). The card back shows the plan view.
+- Card face: side profile. Epic and legendary cards get the head-on view.
+  The card back shows the plan view. (A belly view exists in the gallery but
+  isn't used on cards.)
 - Types without their own drawing fall back to a generic one by ICAO
   description (e.g. `L1P` single piston, `H2T` twin-turbine helicopter).
 - Widebodies of cargo airlines are drawn as freighters (no cabin windows).

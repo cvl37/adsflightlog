@@ -32,8 +32,8 @@ class ArtTest(unittest.TestCase):
 
     def test_special_angles_only_for_epic_and_up(self):
         self.assertEqual(art.view_for("484abc", "rare"), "side")
-        self.assertIn(art.view_for("484abc", "epic"), ("front", "below"))
-        self.assertEqual(art.view_for("484abc", "legendary"), art.view_for("484abc", "legendary"))
+        self.assertEqual(art.view_for("484abc", "epic"), "front")
+        self.assertEqual(art.view_for("484abc", "legendary"), "front")
 
     def test_classic_style_turns_art_off(self):
         d = art.annotate({"type": "B738", "hex": "484abc", "rarity": "common"}, "classic")

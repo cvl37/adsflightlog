@@ -44,7 +44,7 @@
 <script>
 "use strict";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LABEL = { side: "Side · card face", top: "Plan · card back", front: "Head-on · epic+", below: "Belly · epic+" };
+const LABEL = { side: "Side · card face", top: "Plan · card back", front: "Head-on · epic+", below: "Belly · not used on cards" };
 let DATA = null, MINE = new Set();
 
 async function load() {

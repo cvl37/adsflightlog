@@ -63,8 +63,8 @@ def _inside(pt, polys):
 def render(code: str, view: str, name: str = "") -> str:
     data = load(code)
     below = view == "below"
-    if view == "front" and "front" not in data and "top" in data:   # no head-on trace: belly view instead
-        view, below = "below", True
+    if view == "front" and "front" not in data and "top" in data:   # no head-on trace: plan view instead
+        view = "top"
     v = data.get("top" if below else view)
     if v is None:
         return ""   # not traced: the caller draws this view parametrically

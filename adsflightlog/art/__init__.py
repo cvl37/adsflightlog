@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import hashlib
 import inspect
-import zlib
 from dataclasses import replace
 from functools import lru_cache
 
@@ -75,9 +74,11 @@ def key_for(type_code: str | None, desc: str | None = None, wtc: str | None = No
 
 
 def view_for(hex_: str, rarity: str | None) -> str:
-    """Side profile by default; epic and legendary cards get a special angle."""
+    """Side profile by default; epic and legendary cards get the head-on view.
+
+    The belly view exists (gallery) but is not used on cards."""
     if rarity in SPECIAL_TIERS:
-        return ("front", "below")[zlib.crc32(hex_.encode()) % 2]
+        return "front"
     return "side"
 
 
