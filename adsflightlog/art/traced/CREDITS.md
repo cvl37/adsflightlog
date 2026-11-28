@@ -97,3 +97,4 @@ EC25 (H225) is traced from the Eurocopter EC225 3-view on the-blueprints.com (re
 EC45 (also H145) side is traced from the Airbus H145 (EC145 T2) profile, plan and head-on from the EC145 3-view, both on the-blueprints.com.
 S76, A119, SF50 and C441 are traced from the 3-views on doc8643.com (found via image search), used as reference with the repository owner's approval.
 FA7X (also used for FA8X), F2TH, F900, FA50 and FA6X are traced from the 3-views on doc8643.com (found via image search), used as reference with the repository owner's approval.
+\nB742 (also B743), CRJ7 (also CRJ9, CRJX), CRJ2 (also CRJ1; plan and head-on), DH8D (plan) and F70 (side) are traced from the-blueprints.com 3-views, used as reference with the repository owner's approval.\n

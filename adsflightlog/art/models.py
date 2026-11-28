@@ -1032,3 +1032,10 @@ for _c, (_t, _n) in {"B77L": ("B772", ""), "B773": ("B77W", "drawn from the 777-
                      "B779": ("B77W", "drawn from the 777-300ER")}.items():
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
+# the-blueprints.com 3-views (views that did not trace cleanly stay parametric)
+for _c in ("B742", "CRJ7", "CRJ2", "DH8D", "F70"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+for _c, (_t, _n) in {"B743": ("B742", "drawn from the 747-200"), "CRJ9": ("CRJ7", "drawn from the CRJ700"),
+                     "CRJX": ("CRJ7", "drawn from the CRJ700"), "CRJ1": ("CRJ2", "")}.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
