@@ -52,3 +52,9 @@ Embraer ERJ families), the Bombardier CS100/CS300 3-view by Paolo Cerutti
 CL35 (also used for CL30), CL60, GL5T, GLEX and GL7T are traced from the
 specification drawings (side, top and front CAD views) on bombardier.com,
 © Bombardier Inc., used as reference with the owner's (repository owner's) approval.
+
+## Other references
+
+R44 is traced from a Robinson R44 3-view line drawing found on Pinterest
+(original source not stated, probably Robinson flight-manual material), used as
+reference with the repository owner's approval.

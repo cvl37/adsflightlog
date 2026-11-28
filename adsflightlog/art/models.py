@@ -991,3 +991,4 @@ for _c in ("D328", "J328"):   # side profile traced; plan and head-on stay param
     SPECS[_c] = replace(SPECS[_c], traced=_c)
 SPECS["A109"] = replace(SPECS["A109"], traced="A109", note="drawn from the A109")
 SPECS["S92"] = replace(SPECS["S92"], traced="S92", note="drawn from the CH-148 Cyclone")   # side and head-on; plan parametric
+SPECS["R44"] = replace(SPECS["R44"], traced="R44")
