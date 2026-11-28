@@ -117,6 +117,9 @@ def render(code: str, view: str, name: str = "") -> str:
             continue
         if kind == "cell" and view == "side" and by0 - ground < 0.06 * hgt and 0.6 < (w / h if h else 0) < 1.6 and h < 0.25 * hgt:
             kind = "tyre"
+        # solid black blobs on the ground line are tyres, never glazing
+        if kind == "glass" and not plan and by0 - ground < 0.06 * hgt and h < 0.25 * hgt:
+            kind = "tyre" if view == "side" and 0.6 < (w / h if h else 0) < 1.6 else "dark"
         if kind == "cell" and a < min_area:
             continue
         if kind == "glass" and below:

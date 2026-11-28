@@ -150,9 +150,19 @@ if arg("--glasshue"):
             regions.append({"pts": poly(max(c, key=cv2.contourArea)), "kind": "glass"})
 
 
+def chk_scale():
+    """Scale of the check image written below relative to the (rotated) crop."""
+    sc = min(1.0, 1600 / W)
+    return sc * (900 / (W * sc) if W * sc < 900 else 1.0)
+
+
 def seeds(name):
     v = arg(name)
-    return [tuple(float(t) for t in p.split(",")) for p in v.split(";")] if v else []
+    pts = [tuple(float(t) for t in p.split(",")) for p in v.split(";")] if v else []
+    if "--pxseeds" in sys.argv:  # seeds given as pixel positions in the check image
+        f = chk_scale()
+        pts = [to_m(x / f, y / f) for x, y in pts]
+    return pts
 
 
 for kind, name in (("glass", "--glass"), ("dark", "--dark"), ("cell", "--cell"), ("window", "--window")):

@@ -978,3 +978,14 @@ SPECS["CL60"] = replace(SPECS["CL60"], traced="CL60")
 SPECS["GL5T"] = replace(SPECS["GL5T"], traced="GL5T")
 SPECS["GLEX"] = replace(SPECS["GLEX"], traced="GLEX")
 SPECS["GL7T"] = replace(SPECS["GL7T"], traced="GL7T")
+
+# helicopters, turboprops and GA types traced from Commons 3-view drawings (credits in traced/CREDITS.md)
+for _c in ("EC35", "EC20", "B06", "B407", "AS65", "EC55", "H60", "C208"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+add("AS32", replace(SPECS["EC25"], name="Airbus AS332 Super Puma", L=16.29, span=15.6, traced="AS32"))
+SPECS["EC25"] = replace(SPECS["EC25"], traced="AS32", note="drawn from the AS332")
+SPECS["BE9L"] = replace(SPECS["BE9L"], traced="BE9L", note="drawn from the U-21A, a military King Air 90")
+for _c in ("BE20", "BE30"):   # same airframe
+    SPECS[_c] = replace(SPECS[_c], traced="BE20")
+for _c in ("D328", "J328"):   # side profile traced; plan and head-on stay parametric
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
