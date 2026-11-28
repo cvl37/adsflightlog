@@ -38,6 +38,7 @@ each source (CC BY-SA where noted).
 | NH90 | [NHIndustries NH90 orthographical image.svg](https://commons.wikimedia.org/wiki/File:NHIndustries_NH90_orthographical_image.svg) | CC BY-SA 3.0, FOX 52 |
 | P180 | [P180 Avanti.jpg](https://commons.wikimedia.org/wiki/File:P180_Avanti.jpg) | CC BY-SA 4.0, Saggittarius A |
 | RFAL | [Dassault Rafale 3-view line drawing.svg](https://commons.wikimedia.org/wiki/File:Dassault_Rafale_3-view_line_drawing.svg) | CC BY-SA 3.0, Kaboldy |
+| S92 (side and head-on) | [Sikorsky CH-148 Cyclone drawing.svg](https://commons.wikimedia.org/wiki/File:Sikorsky_CH-148_Cyclone_drawing.svg) | CC BY-SA 3.0, Viper 265 |
 | SB39 | [Saab JAS 39 Gripen 3-view.svg](https://commons.wikimedia.org/wiki/File:Saab_JAS_39_Gripen_3-view.svg) | CC BY-SA 3.0, Kaboldy |
 
 Nose and cockpit positions of the parametric airliners were measured from the
