@@ -971,3 +971,10 @@ add("C17", Spec("Boeing C-17 Globemaster III", L=53.04, D=6.9, W=6.9, span=51.74
                  engines=[Engine("wing", z=0.22, dia=2.6, length=5.8, fwd=0.6, drop=0.3),
                           Engine("wing", z=0.48, dia=2.6, length=5.8, fwd=0.6, drop=0.3)],
                  gear_h=0.6, nose_gear=0.08, main_gear=(0.47, 0.53), axles=(3,), wheel_d=1.27, track=10.3))
+
+for _c in ("CL35", "CL30"):
+    SPECS[_c] = replace(SPECS[_c], traced="CL35")
+SPECS["CL60"] = replace(SPECS["CL60"], traced="CL60")
+SPECS["GL5T"] = replace(SPECS["GL5T"], traced="GL5T")
+SPECS["GLEX"] = replace(SPECS["GLEX"], traced="GLEX")
+SPECS["GL7T"] = replace(SPECS["GL7T"], traced="GL7T")

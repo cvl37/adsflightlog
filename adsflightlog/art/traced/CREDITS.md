@@ -28,3 +28,9 @@ side-view profiles by Julien.scavini (CC BY-SA 3.0) on Wikimedia Commons
 (Boeing 737/747/757/767/777/787, Airbus A300/A310/A320/A330/A340/A380, ATR,
 Embraer ERJ families), the Bombardier CS100/CS300 3-view by Paolo Cerutti
 (public domain), the H145 side view by Jm124red (CC BY-SA 3.0), and photographs.
+
+## Bombardier (pending decision, not pushed)
+
+CL35 (also CL30), CL60, GL5T, GLEX and GL7T are traced from the specification
+drawings on bombardier.com (© Bombardier). Kept in a local commit only, until
+it is decided whether tracing these is acceptable for the public repository.
