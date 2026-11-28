@@ -1004,3 +1004,6 @@ for _c in ("EC45", "H145"):
     SPECS[_c] = replace(SPECS[_c], traced="EC45")
 for _c in ("S76", "A119", "SF50", "C441"):
     SPECS[_c] = replace(SPECS[_c], traced=_c)
+for _c in ("FA7X", "F2TH", "F900", "FA50", "FA6X"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+SPECS["FA8X"] = replace(SPECS["FA8X"], traced="FA7X", note="drawn from the 7X")
