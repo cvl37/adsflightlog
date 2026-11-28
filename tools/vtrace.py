@@ -238,6 +238,46 @@ for kind, name in (("glass", "--glass"), ("dark", "--dark"), ("cell", "--cell"),
             hit["kind"] = kind
         else:
             print(f"# seed {sx},{sy} hit nothing", file=sys.stderr)
+
+if "--autowin" in sys.argv and view in ("side", "front"):
+    # small enclosed cells are windows: cabin windows in the upper half of the body, glass at the nose / centre
+    known = {r.get("lab"): r for r in regions if r.get("lab")}
+    sil_area = sil.sum()
+    colspan = {}
+    # typical window size: median of the small, window-shaped cells (doors and panels are much bigger)
+    cand = [stats[i][4] for i in range(1, n) if 6 <= stats[i][4] <= 0.004 * sil_area and 0.4 < stats[i][2] / max(stats[i][3], 1) < 2.5]
+    win_a = float(np.median(cand)) if cand else 0
+    for i in range(1, n):
+        x, y, w, h, a = stats[i]
+        if i in known and (known[i]["kind"] != "cell" or a > 0.012 * sil_area):
+            continue
+        if (i not in known and a > 0.004 * sil_area) or a < 6 or not (0.25 < w / max(h, 1) < 4):
+            continue
+        if view == "side" and win_a and a > 3.0 * win_a:
+            continue  # a door or panel, not a cabin window
+        cx, cy = x + w / 2, y + h / 2
+        col = int(cx)
+        if col not in colspan:
+            ys_ = np.where(sil[:, col])[0]
+            colspan[col] = (ys_.min(), ys_.max()) if len(ys_) else (0, 0)
+        top_, bot_ = colspan[col]
+        if view == "side":
+            if not (top_ < cy < top_ + 0.5 * (bot_ - top_)):
+                continue
+            kind = "glass" if (cx - bx0) < 0.13 * (bx1 - bx0) else "window"
+        else:
+            if abs(cx - (bx0 + bx1) / 2) > 0.08 * (bx1 - bx0) or not (by0 + 0.3 * (by1 - by0) < cy < by0 + 0.72 * (by1 - by0)):
+                continue
+            kind = "glass"
+        if i in known:
+            known[i]["kind"] = kind
+            continue
+        m = cv2.dilate((lab == i).astype(np.uint8), np.ones((3, 3), np.uint8))
+        c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cc = max(c, key=cv2.contourArea)
+        pts_ = [[round(v, 3) for v in to_m(p[0][0], p[0][1])] for p in cv2.approxPolyDP(cc, 0.8, True)]
+        if len(pts_) >= 3:
+            regions.append({"pts": pts_, "kind": kind})
 for r in regions:
     r.pop("lab", None)
 

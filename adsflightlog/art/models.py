@@ -1007,3 +1007,22 @@ for _c in ("S76", "A119", "SF50", "C441"):
 for _c in ("FA7X", "F2TH", "F900", "FA50", "FA6X"):
     SPECS[_c] = replace(SPECS[_c], traced=_c)
 SPECS["FA8X"] = replace(SPECS["FA8X"], traced="FA7X", note="drawn from the 7X")
+
+# airliners traced from Julien.scavini's 3-view sheets on Wikimedia Commons (CC BY-SA 3.0)
+_JS_OWN = ("A318", "A319", "A320", "A321", "A332", "A333", "A342", "A343", "A345", "A346", "A310", "A388",
+           "B733", "B734", "B735", "B736", "B737", "B738", "B739", "B788", "B752", "B753", "AT76", "AT46", "E135", "E145")
+for _c in _JS_OWN:
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+_JS_FROM = {  # variant: (trace, note)
+    "A19N": ("A319", "drawn from the A319ceo"), "A20N": ("A320", "drawn from the A320ceo"),
+    "A21N": ("A321", "drawn from the A321ceo"), "A338": ("A332", "drawn from the A330-200"),
+    "A339": ("A333", "drawn from the A330-300"), "MRTT": ("A332", "drawn from the A330-200"),
+    "B37M": ("B737", "drawn from the 737-700"), "B38M": ("B738", "drawn from the 737-800"),
+    "B39M": ("B739", "drawn from the 737-900"), "B3XM": ("B739", "drawn from the 737-900"),
+    "B789": ("B788", "drawn from the 787-8"), "B78X": ("B788", "drawn from the 787-8"),
+    "AT72": ("AT76", ""), "AT75": ("AT76", ""), "AT43": ("AT46", ""), "AT45": ("AT46", ""),
+    "E35L": ("E135", "drawn from the ERJ-135"), "E45X": ("E145", "drawn from the ERJ-145"),
+}
+for _c, (_t, _n) in _JS_FROM.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
