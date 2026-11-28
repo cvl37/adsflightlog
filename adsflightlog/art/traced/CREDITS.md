@@ -7,7 +7,10 @@ each source (CC BY-SA where noted).
 
 | Type | Source drawing | Licence |
 |---|---|---|
+| A109 | [Agusta A109 3-view line drawing.png](https://commons.wikimedia.org/wiki/File:Agusta_A109_3-view_line_drawing.png) | Public domain |
 | A139 | [AW-139.jpg](https://commons.wikimedia.org/wiki/File:AW-139.jpg) | CC BY-SA 4.0, Saggittarius A |
+| A169 | [AW-169.jpg](https://commons.wikimedia.org/wiki/File:AW-169.jpg) | CC BY-SA 4.0, Saggittarius A |
+| A189 | [AW-189.jpg](https://commons.wikimedia.org/wiki/File:AW-189.jpg) | CC BY-SA 4.0, Saggittarius A |
 | A400 | [A400M ATLAS - illustration.svg](https://commons.wikimedia.org/wiki/File:A400M_ATLAS_-_illustration.svg) | CC BY-SA 4.0, Six Plus by Libé |
 | AS32 (also used for EC25, H225) | [Eurocopter AS332 Super Puma Line Drawing.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_AS332_Super_Puma_Line_Drawing.svg) | CC BY 3.0, Jetijones |
 | AS65 | [Eurocopter AS365 Dauphin orthographical image.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_AS365_Dauphin_orthographical_image.svg) | CC BY-SA 4.0, FOX 52 |
@@ -33,6 +36,7 @@ each source (CC BY-SA where noted).
 | H64 | [McDonnell Douglas AH-64 Apache 3-view line drawing.png](https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_AH-64_Apache_3-view_line_drawing.png) | Public domain |
 | K35R | [Boeing KC-135 Stratotanker line drawing - USAF medium res.png](https://commons.wikimedia.org/wiki/File:Boeing_KC-135_Stratotanker_line_drawing_-_USAF_medium_res.png) | Public domain |
 | NH90 | [NHIndustries NH90 orthographical image.svg](https://commons.wikimedia.org/wiki/File:NHIndustries_NH90_orthographical_image.svg) | CC BY-SA 3.0, FOX 52 |
+| P180 | [P180 Avanti.jpg](https://commons.wikimedia.org/wiki/File:P180_Avanti.jpg) | CC BY-SA 4.0, Saggittarius A |
 | RFAL | [Dassault Rafale 3-view line drawing.svg](https://commons.wikimedia.org/wiki/File:Dassault_Rafale_3-view_line_drawing.svg) | CC BY-SA 3.0, Kaboldy |
 | SB39 | [Saab JAS 39 Gripen 3-view.svg](https://commons.wikimedia.org/wiki/File:Saab_JAS_39_Gripen_3-view.svg) | CC BY-SA 3.0, Kaboldy |
 
