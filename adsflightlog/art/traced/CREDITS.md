@@ -7,6 +7,7 @@ each source (CC BY-SA where noted).
 
 | Type | Source drawing | Licence |
 |---|---|---|
+| A139 | [AW-139.jpg](https://commons.wikimedia.org/wiki/File:AW-139.jpg) | CC BY-SA 4.0, Saggittarius A |
 | A400 | [A400M ATLAS - illustration.svg](https://commons.wikimedia.org/wiki/File:A400M_ATLAS_-_illustration.svg) | CC BY-SA 4.0, Six Plus by Libé |
 | AS32 (also used for EC25, H225) | [Eurocopter AS332 Super Puma Line Drawing.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_AS332_Super_Puma_Line_Drawing.svg) | CC BY 3.0, Jetijones |
 | AS65 | [Eurocopter AS365 Dauphin orthographical image.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_AS365_Dauphin_orthographical_image.svg) | CC BY-SA 4.0, FOX 52 |
