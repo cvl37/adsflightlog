@@ -132,7 +132,76 @@ add("A19N", _a320("Airbus A319neo", 33.84, -1.60, (5.02, 25.91), (1.95,), base=A
 add("A21N", _a320("Airbus A321neo", 44.51, 4.27, (5.04, 26.82, 36.47), (1.50, 2.34), base=A20N))
 
 # ------------------------------------------------------------ Embraer E-Jets
+# E190 / E195 and E190-E2 / E195-E2. Sources: Embraer E190 Airport Planning Manual APM-1901 (Rev 24,
+# Nov 2024: general dimensions, door drawings, ground clearances, cabin cross-section 3.35 x 3.01 m,
+# nose gear 4.13 m, wheelbase 13.83 m) and E-Jets E2 APM-5824 (Rev 25: E190-E2 / E195-E2 general
+# dimensions, wheelbases 12.77 / 15.71 m, aft door 27.60 / 32.87 m). Shapes measured off the APM
+# 3-views (the E190 side and plan views are printed ~9 % squashed vertically; scaled by the
+# cross-section and the span). Embraer publishes no E195 APM: its plugs (0.76 m ahead of the wing,
+# 1.65 m behind it, total 2.41 m) are measured off the doc8643 E195 3-view.
+E190_WINGLET = Tip(up=1.7, up_le=2.24, up_c=0.30, x0=0.0, x1=1.55, blend=0.9, cant=18, reach=0.51)
+
+
+def _ejet(base, name, L, wing, fin, stab, nose_gear, main_gear, doors, exits, aft_win, **kw):
+    """E-Jet variant placed in metres from the nose: wing root LE at the side of the body, fin and
+    stabiliser root LEs, gear, door front edges, overwing exit front edges, last window centre."""
+    return replace(base, name=name, L=L, wing_x=wing / L, fin_x=fin / L, stab_x=stab / L,
+                   nose_gear=nose_gear / L, main_gear=(main_gear / L,),
+                   doors=tuple(d / L for d in doors), exits=tuple(e / L for e in exits),
+                   win_from=6.64 / L, win_to=(aft_win + 0.05) / L, **kw)
+
+
 E190 = Spec(
+    "Embraer E190", L=36.24, D=3.35, W=3.01, span=27.70,
+    nose_top=((0.0, 0.24), (0.05, 0.285), (0.1, 0.308), (0.2, 0.338), (0.3, 0.372), (0.5, 0.422), (0.75, 0.476),
+              (1.0, 0.53), (1.5, 0.614), (2.0, 0.71), (2.5, 0.815), (3.0, 0.895), (3.5, 0.943), (4.0, 0.973),
+              (4.5, 0.991), (5.0, 0.998), (5.6, 1.0)),
+    nose_bot=((0.0, 0.24), (0.05, 0.195), (0.1, 0.183), (0.2, 0.165), (0.3, 0.148), (0.5, 0.123), (0.75, 0.099),
+              (1.0, 0.081), (1.5, 0.057), (2.0, 0.039), (2.5, 0.026), (3.0, 0.015), (3.5, 0.008), (4.0, 0.004), (4.6, 0.0)),
+    ck=(1.72, 3.28, 0.618, 0.783, 0.783, 0.65, 0.65), ck_frames=(0.3,), belly_line=0.30,
+    # tail cone: keel turns up 12.2 m from the end, APU exhaust cap 0.70-0.84 D
+    tail_len=3.654, tail_top=0.86, tail_bot=0.707, tail_te=2.0, tail_be=1.5,
+    # wing: 26.6 deg LE, unswept inboard TE to the kink at 5.1 m from the centreline; span over the
+    # wing tips 27.70 m, the canted winglets add 0.51 m a side (28.72 m)
+    root=5.44, kink=0.290, kink_chord=3.64, tip=1.54, sweep=26.6, dihedral=3.5, wing_y=0.24,
+    wingtip="winglet", winglet_h=1.7, tipdev=E190_WINGLET,
+    flap_tracks=(0.19, 0.39, 0.65), track_len=0.75, look_up=0.0, wing_t=0.04,
+    root_fairing=(2.8, 8.9, 0.40),
+    # fin: 5.2 m tall, 40.6 deg LE with a long straight dorsal ramp; 6 deg stabiliser dihedral
+    fin_root=4.61, fin_tip=1.44, fin_h=5.19, fin_sweep=40.6, dorsal=0.34, dorsal_h=0.20, fin_tip_r=0.4, rudder=0.35,
+    stab_span=12.08, stab_root=3.0, stab_tip=0.91, stab_sweep=34.6, stab_y=0.743,
+    stab_dihedral=6, stab_body=1.0, stab_fairing=0.3, elevator=0.30,
+    win_y=0.675, win_pitch=0.806, win_w=0.30, win_h=0.36,
+    # L1 0.85 x 1.89 m door, sill 1.20 m above the keel; one Type III exit a side
+    door_y=0.358, door_h=0.56, door_w=0.88, floor_doors=True,
+    # CF34-10E: inlet 12.08 m, fan cowl 2.75 m, short core cowl and plug; 0.50 m above the ground
+    engines=[Engine("wing", z=0.2426, dia=1.80, length=3.44, fwd=0.936, gc=0.50, core=0.22)],
+    gear_h=1.45, wheel_d=1.13, nose_wheel_d=0.61, track=5.94,
+    belly_fairing=0.45,
+)
+E190 = _ejet(E190, "Embraer E190", 36.24, 13.80, 29.84, 31.64, 4.13, 17.96, (4.72, 27.62), (15.39,), 26.79)
+add("E190", E190)
+add("E195", _ejet(E190, "Embraer E195", 38.65, 14.56, 32.25, 34.05, 4.13, 18.72, (4.72, 30.03), (16.15,), 29.20))
+
+# E2: new wing (28.6 deg LE, raked tip, root LE 1.4 m further forward), PW1900G nacelles (2.30 m),
+# taller gear (nose 2.29 m above the ground vs 2.07-2.13), the E1 fin with a small curved fillet,
+# smaller stabiliser (10.0 m). E195-E2: 2.93 m plug ahead of the wing, 2.34 m behind it, two exits a side.
+E290 = replace(
+    E190, span=33.72, root=5.78, kink=0.270, kink_chord=3.52, tip=1.35, sweep=28.6, dihedral=3.5, wing_y=0.30,
+    wingtip="raked", winglet_h=0.0, tipdev=None, flap_tracks=(0.16, 0.38, 0.59),
+    root_fairing=(3.1, 9.45, 0.40), belly_fairing=0.55,
+    fin_root=4.64, fin_tip=1.45, fin_h=5.20, fin_sweep=40.5, dorsal=0.105, dorsal_h=0.10, rudder=0.32,
+    stab_span=10.0, stab_root=2.96, stab_tip=0.98, stab_sweep=34.2,
+    engines=[Engine("wing", z=0.218, dia=2.30, length=4.38, fwd=0.83, gc=0.44, core=0.18)],
+    gear_h=1.65, wheel_d=1.15, track=6.73, win_pitch=0.845,
+)
+E290 = _ejet(E290, "Embraer E190-E2", 36.33, 12.40, 29.90, 31.69, 4.55, 17.32, (4.72, 27.60), (13.82,), 26.88)
+E295 = replace(E290, span=35.12, kink=0.259,
+               engines=[Engine("wing", z=0.209, dia=2.30, length=4.38, fwd=0.83, gc=0.44, core=0.18)])
+E295 = _ejet(E295, "Embraer E195-E2", 41.60, 15.33, 35.17, 36.96, 4.55, 20.26, (4.72, 32.87), (16.40, 17.43), 32.00)
+
+# E170 / E175: not refined yet, still drawn from the earlier generic E-Jet spec
+_E1_OLD = Spec(
     "Embraer E190", L=36.24, D=3.35, W=3.01, span=28.72,
     nose_len=1.75, nose_blen=1.15, nose_tip=0.36, nose_e=1.8,
     tail_len=3.3, tail_top=0.80, tail_bot=0.62,
@@ -146,17 +215,12 @@ E190 = Spec(
     gear_h=1.25, nose_gear=0.085, main_gear=(0.50,), wheel_d=1.05,
     belly_fairing=0.22,
 )
-add("E190", E190)
-add("E195", replace(E190, name="Embraer E195", L=38.65, doors=(0.10, 0.84), exits=(0.44,)))
-add("E170", replace(E190, name="Embraer E170", L=29.90, span=26.0, doors=(0.12, 0.82), exits=(0.42,), wing_x=0.38,
+add("E170", replace(_E1_OLD, name="Embraer E170", L=29.90, span=26.0, doors=(0.12, 0.82), exits=(0.42,), wing_x=0.38,
                     engines=[Engine("wing", z=0.27, dia=1.55, length=3.2, fwd=0.68, gc=0.55)]))
 add("E75L", replace(SPECS["E170"], name="Embraer E175", L=31.68, doors=(0.115, 0.82), exits=(0.43,)))
 add("E75S", replace(SPECS["E75L"], name="Embraer E175 (short wing)", span=26.0))
-
-E290 = replace(E190, name="Embraer E190-E2", span=33.72, root=6.0, kink_chord=3.7, tip=1.15, wingtip="raked",
-               engines=[Engine("wing", z=0.27, dia=2.25, length=4.0, fwd=0.68, gc=0.55)], gear_h=1.45)
 add("E290", E290)
-add("E295", replace(E290, name="Embraer E195-E2", L=41.5, span=35.12, doors=(0.095, 0.85), exits=(0.44,), fin_h=6.0))
+add("E295", E295)
 
 add("B733", replace(B737NG, name="Boeing 737-300", L=33.4, span=28.9, root=6.6, kink_chord=3.9, tip=1.6, sweep=26,
                     wingtip="plain", dorsal=0.25, fin_h=6.3, stab_span=12.7, nose_tip=0.34,
@@ -813,7 +877,7 @@ EJET_NOSE = dict(
     ck=(1.55, 3.6, 0.60, 0.76, 0.77, 0.60, 0.60), ck_frames=(0.35, 0.7),
     win_y=0.67, door_y=0.33, door_h=0.56,
 )
-for code in ("E190", "E195", "E170", "E75L", "E75S", "E290", "E295"):
+for code in ("E170", "E75L", "E75S"):  # E190/E195/E2 have measured noses
     L_ = SPECS[code].L
     patch([code], **EJET_NOSE, doors=(round(5.05 / L_, 3),) + tuple(SPECS[code].doors[1:]),
           nose_gear=round(4.7 / L_, 3), win_from=round(6.6 / L_, 3))
@@ -1085,16 +1149,12 @@ SPECS["B748"] = replace(SPECS["B748"], traced="B748")
 
 # tail and wing shapes fitted against doc8643 3-views (tools: silhouette fit of side and plan view)
 _FIT = {
-    'E190': {"fin_x": 0.83, "fin_root": 6.77, "fin_tip": 1.6, "fin_h": 4.536, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "tip": 1.56, "sweep": 28.0, "stab_root": 3.311, "stab_tip": 1.44},
-    'E195': {"fin_x": 0.815, "fin_root": 4.988, "fin_tip": 1.482, "fin_h": 5.166, "fin_sweep": 43.5, "dorsal": 0.388, "tail_len": 3.653, "tail_bot": 0.69, "wing_x": 0.38, "root": 5.248, "tip": 1.589, "sweep": 25.75, "stab_tip": 1.056},
-    'E295': {"fin_x": 0.82, "fin_root": 5.529, "fin_tip": 1.814, "fin_h": 6.27, "fin_sweep": 41.0, "dorsal": 0.05, "tail_len": 2.595, "tail_top": 0.835, "tail_bot": 0.655, "tail_te": 2.175, "tail_be": 1.087, "wing_x": 0.345, "root": 6.111, "tip": 1.856, "sweep": 26.5, "stab_span": 11.162, "stab_tip": 1.361, "stab_sweep": 31.0},
     'BCS3': {"fin_x": 0.78, "fin_root": 5.355, "fin_tip": 1.672, "fin_sweep": 43.0, "dorsal": 0.487, "tail_len": 3.68, "tail_top": 0.695, "tail_bot": 0.7, "tail_be": 1.0},
     'BCS1': {},
     'A359': {"fin_x": 0.865, "fin_root": 6.602, "fin_tip": 2.72, "fin_h": 8.1, "dorsal": 0.263, "tail_len": 2.55, "tail_top": 0.73, "tail_bot": 0.605, "tail_te": 1.65, "tail_be": 1.262, "wing_x": 0.34, "root": 12.854, "tip": 2.342, "stab_x": 0.875, "stab_span": 20.79, "stab_root": 5.673, "stab_tip": 2.42},
     'E170': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
     'E75L': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
     'E75S': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
-    'E290': {"fin_x": 0.82, "fin_sweep": 41.0, "dorsal": 0.05, "tail_top": 0.835, "tail_bot": 0.655, "tail_te": 2.175, "tail_be": 1.087, "wing_x": 0.345, "sweep": 26.5},
 }
 for _c, _p in _FIT.items():
     if _c in SPECS:
