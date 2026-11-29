@@ -1152,3 +1152,12 @@ SPECS["TBM9"] = replace(SPECS["TBM9"], traced="TBM9")
 add("BR23", ga("BRM Aero Bristell B23", 6.585, 10.14, root=1.35, tip=1.0, fin_h=1.3, fin_root=1.3, stab_span=2.9, wing_x=0.30))
 SPECS["BR23"] = replace(SPECS["BR23"], traced="BR23")
 SPECS["TFUN"] = replace(SPECS["TFUN"], traced="TFUN")
+
+# last binder types: tail and wing shapes fitted against doc8643 3-views
+_FIT4 = {
+    'C25A': {"root": 2.162, "stab_root": 1.848, "fin_root": 3.691, "fin_tip": 1.663, "fin_h": 2.717, "fin_sweep": 45.0, "dorsal": 0.463, "tail_len": 2.454, "tail_top": 0.71, "tail_bot": 0.69, "tail_te": 1.3, "tail_be": 2.4},
+    'C56X': {"wing_x": 0.45, "root": 2.93, "tip": 1.069, "stab_root": 1.002, "stab_tip": 0.594, "fin_x": 0.795, "fin_root": 3.45, "fin_tip": 0.681, "fin_h": 2.408, "fin_sweep": 45.0, "dorsal": 0.912, "tail_len": 2.55, "tail_top": 0.64, "tail_bot": 0.795, "tail_te": 1.3, "tail_be": 1.613},
+    'DA42': {"fin_x": 0.795, "fin_root": 1.587, "fin_tip": 1.053, "fin_h": 0.985, "dorsal": 0.0, "tail_len": 4.876, "tail_top": 0.233, "tail_bot": 0.168, "tail_te": 1.062, "tail_be": 0.725, "wing_x": 0.34, "root": 1.474, "tip": 1.08, "stab_span": 3.24, "stab_tip": 0.632, "stab_sweep": 6.0},
+}
+for _c, _p in _FIT4.items():
+    SPECS[_c] = replace(SPECS[_c], **_p)
