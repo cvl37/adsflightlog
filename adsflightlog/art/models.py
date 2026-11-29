@@ -1076,3 +1076,6 @@ _FIT2 = {
 for _c, _p in _FIT2.items():
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], **_p)
+SPECS["SR20"] = replace(SPECS["SR20"], wing_x=0.29, root=1.4925, tip=0.768, stab_x=0.82, stab_root=0.7068, stab_tip=0.532)
+for _c in ("SR22", "S22T"):
+    SPECS[_c] = replace(SPECS[_c], wing_x=0.29, stab_x=0.82)
