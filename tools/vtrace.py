@@ -62,6 +62,19 @@ else:
     ink = (gray < thr).astype(np.uint8)
     line_ink = ink
 
+bridge_dbg = None
+if arg("--bridge"):  # close small gaps by continuing lines along their direction (see vbridge.py)
+    sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+    from vbridge import bridge
+    bridge_dbg = img.copy()
+    ink_b, nb = bridge(line_ink, float(arg("--bridge")), float(arg("--bridge-angle", 30)), debug=bridge_dbg)
+    print(f"# bridged {nb} gaps", file=sys.stderr)
+    if "--fill" in sys.argv:
+        ink = (ink | ink_b).astype(np.uint8)
+        line_ink = ink_b
+    else:
+        ink = line_ink = ink_b
+
 # silhouette: close small gaps in the outline, flood the outside, keep the biggest blob
 k = int(arg("--close", max(2, int(round(min(H, W) / 400)))))
 sil_ink = ink
@@ -313,3 +326,5 @@ if chk.shape[1] < 900:
     f = 900 / chk.shape[1]
     chk = cv2.resize(chk, (900, int(chk.shape[0] * f)), interpolation=cv2.INTER_CUBIC)
 cv2.imwrite(f"check-{code}-{view}.png", chk)
+if bridge_dbg is not None:   # where gaps were bridged, in red on the source crop
+    cv2.imwrite(f"bridge-{code}-{view}.png", bridge_dbg)

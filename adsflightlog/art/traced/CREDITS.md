@@ -103,3 +103,4 @@ H25B (also H25C) and SR22 (also SR20, S22T) are traced from 3-views found via im
 C68A and TBM9 are traced from 3-views found via image search (TBM9 from Daher's technical drawing), used as reference with the repository owner's approval.
 BR23 is traced from the doc8643.com B23 3-view, used as reference with the repository owner's approval.
 TFUN (Valentin Taifun 17E) is traced from the doc8643.com Taifun 3-view, used as reference with the repository owner's approval.
+A35K is derived from the A359 trace with fuselage plugs (+4.0 m ahead of the wing, +3.0 m behind it).

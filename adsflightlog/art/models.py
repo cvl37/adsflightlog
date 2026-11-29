@@ -1057,7 +1057,7 @@ _FIT = {
 for _c, _p in _FIT.items():
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], **_p)
-SPECS["A359"] = replace(SPECS["A359"], traced="A359")   # side and head-on traced; plan view fitted
+SPECS["A359"] = replace(SPECS["A359"], traced="A359")
 
 # binder GA and bizjet types: tail and wing shapes fitted against doc8643 3-views
 _FIT2 = {
@@ -1161,3 +1161,4 @@ _FIT4 = {
 }
 for _c, _p in _FIT4.items():
     SPECS[_c] = replace(SPECS[_c], **_p)
+SPECS["A35K"] = replace(SPECS["A35K"], traced="A35K", note="stretched from the A350-900 drawing")
