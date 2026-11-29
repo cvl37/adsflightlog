@@ -101,3 +101,4 @@ FA7X (also used for FA8X), F2TH, F900, FA50 and FA6X are traced from the 3-views
 A359 side and head-on views are traced from an A350-900 3-view on drawingdatabase.com (found via image search), used as reference with the repository owner's approval. Tail and wing shapes of the E-Jets, A220 and the A350 plan view are fitted against the doc8643.com 3-views.
 H25B (also H25C) and SR22 (also SR20, S22T) are traced from 3-views found via image search, used as reference with the repository owner's approval.
 C68A and TBM9 are traced from 3-views found via image search (TBM9 from Daher's technical drawing), used as reference with the repository owner's approval.
+BR23 is traced from the doc8643.com B23 3-view, used as reference with the repository owner's approval.

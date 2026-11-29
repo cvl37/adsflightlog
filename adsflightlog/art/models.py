@@ -1147,3 +1147,7 @@ for _c in ("SR20", "SR22", "S22T"):
     SPECS[_c] = replace(SPECS[_c], traced="SR22", **({"note": "drawn from the SR22"} if _c == "SR20" else {}))
 SPECS["C68A"] = replace(SPECS["C68A"], traced="C68A")
 SPECS["TBM9"] = replace(SPECS["TBM9"], traced="TBM9")
+
+# Bristell B23 (seen in the binder; drawn from a doc8643 B23 3-view)
+add("BR23", ga("BRM Aero Bristell B23", 6.585, 10.14, root=1.35, tip=1.0, fin_h=1.3, fin_root=1.3, stab_span=2.9, wing_x=0.30))
+SPECS["BR23"] = replace(SPECS["BR23"], traced="BR23")
