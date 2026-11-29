@@ -1173,3 +1173,11 @@ for _c, _n in {"B789": "stretched from the 787-8 drawing", "B78X": "stretched fr
 SPECS["A306"] = replace(SPECS["A306"], traced="A306")
 SPECS["A30B"] = replace(SPECS["A30B"], traced="A306", note="drawn from the A300-600")
 SPECS["B744"] = replace(SPECS["B744"], traced="B744")
+
+# A220: tail and wing shapes fitted to a high-resolution A220-300 3-view (drawingdatabase.com)
+_FIT_A220 = {
+    'BCS3': {"fin_root": 5.541, "fin_tip": 1.931, "fin_h": 6.72, "fin_sweep": 40.5, "dorsal": 0.374, "tail_len": 2.898, "tail_top": 0.87, "tail_bot": 0.735, "tail_te": 2.7, "tail_be": 1.438, "wing_x": 0.35, "root": 5.58, "tip": 2.093, "sweep": 24.75, "stab_x": 0.855, "stab_span": 12.749, "stab_root": 3.053, "stab_tip": 1.584, "stab_sweep": 27.0},
+    'BCS1': {"fin_root": 5.541, "fin_tip": 1.931, "fin_h": 6.72, "fin_sweep": 40.5, "dorsal": 0.374, "tail_len": 2.898, "tail_top": 0.87, "tail_bot": 0.735, "tail_te": 2.7, "tail_be": 1.438, "wing_x": 0.33, "root": 5.58, "tip": 2.093, "sweep": 24.75, "stab_x": 0.84, "stab_span": 12.749, "stab_root": 3.053, "stab_tip": 1.584, "stab_sweep": 27.0},
+}
+for _c, _p in _FIT_A220.items():
+    SPECS[_c] = replace(SPECS[_c], **_p)
