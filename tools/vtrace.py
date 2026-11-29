@@ -262,7 +262,7 @@ if "--autowin" in sys.argv and view in ("side", "front"):
             colspan[col] = (ys_.min(), ys_.max()) if len(ys_) else (0, 0)
         top_, bot_ = colspan[col]
         if view == "side":
-            if not (top_ < cy < top_ + 0.5 * (bot_ - top_)):
+            if not (top_ < cy < top_ + 0.62 * (bot_ - top_)):
                 continue
             kind = "glass" if (cx - bx0) < 0.13 * (bx1 - bx0) else "window"
         else:

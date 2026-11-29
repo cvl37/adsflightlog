@@ -1039,3 +1039,4 @@ for _c, (_t, _n) in {"B743": ("B742", "drawn from the 747-200"), "CRJ9": ("CRJ7"
                      "CRJX": ("CRJ7", "drawn from the CRJ700"), "CRJ1": ("CRJ2", "")}.items():
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
+SPECS["B748"] = replace(SPECS["B748"], traced="B748")   # plan and head-on traced; side stays parametric
