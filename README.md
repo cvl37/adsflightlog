@@ -228,5 +228,7 @@ step.
 - `/art.html` is a gallery of every drawing in all four views.
 - Traced types (fighters, military transports, some helicopters) and their
   reference drawings are credited in `adsflightlog/art/traced/CREDITS.md`.
-- Roll back to the original silhouettes with `art = "classic"` under `[web]`
-  in `config.toml`, then restart the web service.
+- Three art styles, switched on the **Settings** tab (stored in the database;
+  `art` under `[web]` in `config.toml` is only the default): *generic* (the
+  original class silhouettes), *parametric* and *traced*. A detailed style falls
+  back one level for any type or view it has no drawing for.

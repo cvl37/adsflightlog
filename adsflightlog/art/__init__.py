@@ -2,8 +2,17 @@
 
 Drawings are generated on demand from ``models.SPECS`` (and cached), so there
 is no build step and nothing to keep in sync. ``annotate`` adds the image
-URLs to a card or binder row; the ``[web] art`` setting switches back to the
-old silhouettes ("classic") without touching anything else.
+URLs to a card or binder row.
+
+Three art styles, from basic to detailed (chosen on the Settings page, default from
+``[web] art`` in config.toml):
+
+* ``generic``    -- the original simple silhouettes per aircraft class (drawn by the browser)
+* ``parametric`` -- vector drawings generated from the measured dimensions in ``models``
+* ``traced``     -- outlines traced from reference drawings where available
+
+A detailed style falls back one level per view: a type or view without a traced outline
+is drawn parametrically.
 """
 
 from __future__ import annotations
@@ -16,6 +25,14 @@ from functools import lru_cache
 from . import draw, models
 
 VIEWS = ("side", "top", "front", "below")
+LEVELS = ("generic", "parametric", "traced")
+_ALIASES = {"classic": "generic", "vector": "traced"}
+
+
+def normalize(style: str | None) -> str:
+    """Map a stored or configured style name to one of LEVELS (unknown -> traced)."""
+    st = _ALIASES.get((style or "").lower(), (style or "").lower())
+    return st if st in LEVELS else "traced"
 SPECIAL_TIERS = ("epic", "legendary")
 
 # Generic drawings for types without their own spec, keyed by ICAO aircraft
@@ -90,28 +107,35 @@ def _code_version() -> str:
 VERSION = _code_version()
 
 
-def url(key: str, view: str) -> str:
-    return f"/art/{key}/{view}.svg?v={VERSION}"
+def url(key: str, view: str, style: str = "traced") -> str:
+    extra = "&s=parametric" if normalize(style) == "parametric" else ""
+    return f"/art/{key}/{view}.svg?v={VERSION}{extra}"
 
 
-def annotate(d: dict, style: str = "vector") -> dict:
-    """Add art_img (card face) and art_top (plan view) to a card or binder row."""
-    if style == "classic":
-        d["art_img"] = d["art_top"] = None
+def annotate(d: dict, style: str = "traced") -> dict:
+    """Add art_img (card face) and art_top (plan view) to a card or binder row.
+
+    With the generic style no image URLs are given: the browser draws the class silhouette."""
+    style = normalize(style)
+    if style == "generic":
+        d["art_img"] = d["art_top"] = d["art_side"] = None
         return d
     key = key_for(d.get("type"), d.get("desc"), d.get("wtc"), d.get("operator"))
     d["art_key"] = key
-    d["art_img"] = url(key, view_for(d.get("hex") or "", d.get("rarity")))
-    d["art_side"] = url(key, "side")
-    d["art_top"] = url(key, "top")
+    d["art_img"] = url(key, view_for(d.get("hex") or "", d.get("rarity")), style)
+    d["art_side"] = url(key, "side", style)
+    d["art_top"] = url(key, "top", style)
     return d
 
 
-@lru_cache(maxsize=512)
-def svg(key: str, view: str) -> bytes | None:
+@lru_cache(maxsize=1024)
+def svg(key: str, view: str, style: str = "traced") -> bytes | None:
+    """SVG for a type and view in the given style; traced views fall back to parametric."""
     s = spec(key)
     if not s or view not in VIEWS:
         return None
+    if normalize(style) == "parametric" and s.traced:
+        s = replace(s, traced="")
     return getattr(draw, view)(s).encode()
 
 

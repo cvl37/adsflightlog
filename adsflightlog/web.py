@@ -54,6 +54,17 @@ class App:
         self._model_t = 0.0
         with self.conn() as c:
             editions.ensure_schema(c)
+            row = c.execute("SELECT value FROM meta WHERE key='art_style'").fetchone()
+        # Settings page choice (stored in meta) wins over the config default.
+        self.art_style = art.normalize(row[0] if row else cfg.art_style)
+
+    def set_art_style(self, style: str) -> str:
+        if style not in art.LEVELS:
+            raise ValueError(f"unknown art style {style!r}")
+        with self.conn() as c:
+            c.execute("INSERT OR REPLACE INTO meta VALUES ('art_style', ?)", (style,))
+        self.art_style = style
+        return style
 
     def start_sync(self) -> None:
         """Edition check in the background every ``check_days`` (default weekly).
@@ -142,14 +153,14 @@ class App:
             if not editions.locked_at(c):
                 for p in prov:
                     p["edition"], p["retired"], p["provisional"] = None, None, True
-                    art.annotate(p, self.cfg.art_style)
+                    art.annotate(p, self.art_style)
                 return prov
             editions.ensure_first_editions(c, prov)
             eds = editions.by_hex(c)
             pending = dict(c.execute("SELECT hex, rarity FROM edition_pending").fetchall())
         out = editions.apply(prov, eds, POINTS, pending, self._relabel)
         for d in out:
-            art.annotate(d, self.cfg.art_style)
+            art.annotate(d, self.art_style)
         return sorted(out, key=lambda d: d["card_no"])
 
     def summary(self) -> dict:
@@ -378,7 +389,7 @@ class App:
 
     def _art_row(self, r: dict) -> dict:
         """Binder sleeves always show the side profile."""
-        art.annotate(r, self.cfg.art_style)
+        art.annotate(r, self.art_style)
         r["art_img"] = r.get("art_side")
         return r
 
@@ -511,12 +522,15 @@ def make_handler(app: App):
                     limit = q.get("limit", ["200"])[0]
                     return self._json(app.log(float(before) if before else None,
                                               int(limit) if limit.isdigit() else 200))
+                if p == "/api/settings":
+                    return self._json({"art_style": app.art_style, "art_levels": art.LEVELS})
                 if p == "/api/art":
-                    return self._json({"style": app.cfg.art_style, "version": art.VERSION,
+                    return self._json({"style": app.art_style, "version": art.VERSION,
                                        "views": art.VIEWS, "items": art.catalogue()})
                 m = re.fullmatch(r"/art/([A-Za-z0-9_]+(?:-F)?)/(side|top|front|below)\.svg", p)
                 if m:
-                    body = art.svg(m.group(1), m.group(2))
+                    style = parse_qs(url.query).get("s", ["traced"])[0]
+                    body = art.svg(m.group(1), m.group(2), art.normalize(style))
                     if not body:
                         self.send_error(404)
                         return
@@ -562,6 +576,14 @@ def make_handler(app: App):
             self.wfile.write(body)
 
         def do_POST(self):
+            if urlparse(self.path).path == "/api/settings":
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+                    style = app.set_art_style(str(body.get("art_style", "")))
+                    return self._json({"ok": True, "art_style": style})
+                except (ValueError, json.JSONDecodeError) as e:
+                    return self._json({"error": str(e)}, 400)
             ms = re.fullmatch(r"/api/card/([0-9a-fA-F]{6})/special", urlparse(self.path).path)
             if ms:
                 try:

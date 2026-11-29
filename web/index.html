@@ -30,6 +30,7 @@
   <button role="tab" data-tab="airlines">Airlines</button>
   <button role="tab" data-tab="live"><span class="lbl-long">In range now</span><span class="lbl-short">Live</span> <span id="live-count" class="pill">0</span></button>
   <button role="tab" data-tab="log">Log</button>
+  <button role="tab" data-tab="settings" aria-label="Settings"><span class="lbl-long">Settings</span><span class="lbl-short">⚙</span></button>
 </nav>
 
 <main>
@@ -90,6 +91,18 @@
       <tbody id="log-body"></tbody>
     </table></div>
     <p class="load-more"><button id="log-more" hidden>Load older sightings</button></p>
+  </section>
+
+  <section id="settings" class="panel">
+    <h2>Card art</h2>
+    <p class="hint">How aircraft are drawn on cards, in the binder and in the card details. If a more detailed style has no drawing for a type or view, the next simpler style is used for it.</p>
+    <form id="art-style" class="art-styles">
+      <label><input type="radio" name="art_style" value="generic"><span><b>Generic</b>Simple silhouette per aircraft class: jet, four-engined, prop, helicopter, glider, balloon.</span></label>
+      <label><input type="radio" name="art_style" value="parametric"><span><b>Parametric</b>A drawing per type and variant, built from its real dimensions.</span></label>
+      <label><input type="radio" name="art_style" value="traced"><span><b>Traced</b>Outlines traced from reference drawings, where available (parametric otherwise).</span></label>
+    </form>
+    <p class="hint" id="art-style-status" role="status"></p>
+    <p class="hint"><a href="/art.html">Gallery of all drawings</a></p>
   </section>
 
   <section id="live" class="panel">

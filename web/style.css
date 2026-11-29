@@ -458,3 +458,13 @@ table.editions tr.sel td { background: rgba(255,181,71,.10); }
 .tier-dot.uncommon { background: var(--uncommon); } .tier-dot.rare { background: var(--rare); }
 .tier-dot.epic { background: var(--epic); } .tier-dot.legendary { background: var(--legendary); }
 @media (max-width: 640px) { .retired-stamp { font-size: 15px; padding: 3px 7px; border-width: 2px; } }
+
+/* settings */
+#settings h2 { font-size: 1.05rem; margin: 0.4rem 0 0.2rem; }
+.art-styles { display: grid; gap: 0.5rem; max-width: 40rem; margin: 0.6rem 0; }
+.art-styles label { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line, #d7dbe0); border-radius: 0.5rem; cursor: pointer; }
+.art-styles label:has(input:checked) { border-color: currentColor; }
+.art-styles input { margin-top: 0.2rem; }
+.art-styles b { display: block; }
+#settings a { color: var(--accent, #f5a524); }

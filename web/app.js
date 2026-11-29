@@ -429,6 +429,7 @@ document.querySelectorAll(".tabs button").forEach((b) =>
     if (b.dataset.tab === "airlines") renderAirlines();
     if (b.dataset.tab === "live") renderLive();
     if (b.dataset.tab === "log") loadLog();
+    if (b.dataset.tab === "settings") loadSettings();
     history.replaceState(null, "", b.dataset.tab === "binder" ? location.pathname : `#${b.dataset.tab}`);
   })
 );
@@ -447,6 +448,27 @@ function closeModal() {
 }
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" || e.target.classList.contains("close")) closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+// ---------- settings ----------
+async function loadSettings() {
+  const s = await api("/api/settings");
+  const r = $(`#art-style input[value="${CSS.escape(s.art_style)}"]`);
+  if (r) r.checked = true;
+}
+$("#art-style").addEventListener("change", async (e) => {
+  const status = $("#art-style-status");
+  status.textContent = "Saving…";
+  try {
+    const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ art_style: e.target.value }) }).then((r) => r.json());
+    if (res.error) throw new Error(res.error);
+    status.textContent = `Card art set to ${res.art_style}.`;
+    refresh();
+  } catch (err) {
+    status.textContent = `Could not save: ${err.message}`;
+    loadSettings();
+  }
+});
 
 refresh();
 setInterval(refresh, 30000);

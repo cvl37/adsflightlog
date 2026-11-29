@@ -67,9 +67,11 @@ refresh_days = 7
 [web]
 host = "0.0.0.0"
 port = 8642
-# Card art: "vector" (a drawing per type and variant, see /art.html) or "classic"
-# (the original generic silhouettes). Switch and restart the web service to roll back.
-art = "vector"
+# Default card art style: "generic" (simple silhouette per aircraft class),
+# "parametric" (a drawing per type built from its dimensions) or "traced" (outlines
+# traced from reference drawings, parametric where none exists). The Settings tab in
+# the web UI overrides this and remembers the choice.
+art = "traced"
 
 [backup]
 # Optional daily backup via rclone (python3 -m adsflightlog.backup).
