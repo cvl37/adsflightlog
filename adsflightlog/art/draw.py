@@ -153,6 +153,31 @@ class Engine:
     gc: float = 0.0              # wing fan: nacelle ground clearance (m), overrides drop
     blades: int = 4
     over: bool = False           # turboprop nacelle sits over a high wing
+    core: float = 0.12           # fan: core cowl length behind the fan nozzle (fraction of length)
+
+
+@dataclass
+class Tip:
+    """A measured wingtip device (fence, winglet, sharklet, split winglet).
+
+    Side-view geometry in metres: x is measured aft of the wing-tip leading edge,
+    heights from the tip chord. The upper element runs from ``x0`` (where its
+    leading edge leaves the wing) up to a tip chord ``up_c`` starting at ``up_le``,
+    and back down to ``x1`` (where its trailing edge meets the wing or, for a
+    fence, its rear notch). The lower element does the same below the wing.
+    ``blend`` rounds the junction with the wing (sharklets) over that many metres.
+    """
+    up: float = 0.0
+    up_le: float = 0.0
+    up_c: float = 0.0
+    down: float = 0.0
+    down_le: float = 0.0
+    down_c: float = 0.0
+    x0: float = 0.0
+    x1: float = 0.0
+    blend: float = 0.0
+    cant: float = 0.0            # outward lean from vertical (deg), head-on and plan views
+    reach: float = 0.0           # extra span the device adds per side (m), head-on and plan views
 
 
 @dataclass
@@ -186,6 +211,15 @@ class Spec:
     wingtip: str = "plain"
     winglet_h: float = 0.0
     strut: bool = False
+    tipdev: Tip | None = None    # measured wingtip device; overrides the wingtip preset when set
+    wing_y: float = 0.0          # root height above the fuselage bottom (fraction of D); 0 = from wing_pos
+    wing_t: float = 0.11         # side view: visible root thickness (fraction of root chord)
+    flap_tracks: tuple = ()      # flap-track fairings, at fractions of the semispan
+    track_len: float = 0.8       # how far they reach behind the trailing edge (m)
+    root_fairing: tuple = ()     # side view: wing-root fairing outline on the fuselage side:
+                                 # (m ahead of the root LE, m behind it, top height as fraction of D)
+    look_up: float = -1.0        # side view: near wing drops this much per metre of depth (seen from
+                                 # slightly below); 0 = true side view; -1 = classic 0.12 / 0.08
     # tail
     fin_x: float = 0.83
     fin_root: float = 5.5
@@ -193,6 +227,9 @@ class Spec:
     fin_h: float = 6.0
     fin_sweep: float = 38.0
     dorsal: float = 0.0          # dorsal fillet length (fraction of fin root)
+    dorsal_h: float = 0.22       # height where the fillet joins the straight LE (fraction of fin_h)
+    fin_tip_r: float = 0.0       # rounded corner between fin LE and fin tip (m)
+    rudder: float = 0.0          # rudder chord (fraction of fin chord); 0 = classic hinge line
     ttail: bool = False
     stab_on_fin: float = 0.0     # 1.0 = T-tail, 0.3-0.6 = cruciform (set from ttail)
     stab_x: float = 0.86
@@ -201,6 +238,10 @@ class Spec:
     stab_tip: float = 1.2
     stab_sweep: float = 32.0
     stab_y: float = 0.62
+    stab_dihedral: float = -1.0  # degrees; -1 = classic side-view approximation
+    stab_body: float = 0.4       # tail-cone half-width at the stabiliser root (m)
+    stab_fairing: float = 0.0    # root fairing nose ahead of the stabiliser LE (m)
+    elevator: float = 0.0        # elevator chord (fraction of stab chord); 0 = classic hinge line
     # cabin
     win_y: float = 0.60
     win_from: float = 0.12
@@ -221,6 +262,8 @@ class Spec:
     door_w: float = 0.85
     door_h: float = 0.47         # fraction of D
     door_y: float = 0.32
+    floor_doors: bool = False    # doors sit on the cabin floor (door_y above the belly datum, not the local
+                                 # belly line) and overwing exits replace cabin windows
     cockpit: str = "airliner"    # airliner | bizjet | ga | heli
     cockpit_x: float = 0.0       # override: start as fraction of nose length
     # measured windscreen (side view): x0, x1 in metres from the nose tip;
@@ -231,6 +274,7 @@ class Spec:
     # measured nose contour: (metres from tip, fraction of D) traced from drawings
     nose_top: tuple = ()
     nose_bot: tuple = ()
+    belly_line: float = 0.0      # side view: lowest height of the belly shade line (fraction of D); 0 = classic
     # light aircraft glazing: windshield (x0, x1, base frac D) rising to the roof, side windows
     # ((x0, x1, bottom, top), ...), or a bubble canopy (x0, x1, base frac D); metres from the tip
     ga_ws: tuple = ()
@@ -338,10 +382,11 @@ def side(s: Spec) -> str:
     c = Canvas(s.L / 330)
     b = Body(s)
     D, L = s.D, s.L
-    K = 0.12 if s.wing_pos == "low" else 0.08  # view from slightly below: near side drops by K per metre of depth
+    # view from slightly below: the near side drops by K per metre of depth (0 = true side view)
+    K = s.look_up if s.look_up >= 0 else (0.12 if s.wing_pos == "low" else 0.08)
 
     semi = s.span / 2 - s.W / 2
-    wy = {"low": 0.12 * D, "mid": 0.45 * D, "high": D + 0.05 * s.root}[s.wing_pos]
+    wy = s.wing_y * D if s.wing_y else {"low": 0.12 * D, "mid": 0.45 * D, "high": D + 0.05 * s.root}[s.wing_pos]
     wx = s.wing_x * L
     tand = math.tan(math.radians(s.dihedral))
     tans = math.tan(math.radians(s.sweep))
@@ -361,6 +406,8 @@ def side(s: Spec) -> str:
 
     # ---- far horizontal stabiliser (behind the body)
     def stab(near: bool):
+        if s.stab_dihedral >= 0:
+            return stab_measured(near)
         semi_s = s.stab_span / 2 - (0.4 if not s.ttail else 0)
         if s.stab_on_fin:
             fr = s.stab_on_fin
@@ -382,6 +429,36 @@ def side(s: Spec) -> str:
             c.line([(sx + s.stab_root * 0.72, sy), (tx + s.stab_tip * 0.65, sy - dz + 0.02)], sw=0.6)
         else:
             c.poly(pts, fill=SHADE2)
+
+    def stab_measured(near: bool):
+        """Stabiliser projected with its real dihedral: the tip rises above the root."""
+        semi_s = s.stab_span / 2 - (s.stab_body if not s.stab_on_fin else 0.15)
+        if s.stab_on_fin:
+            fr = s.stab_on_fin
+            sx = s.fin_x * L + fr * s.fin_h * math.tan(math.radians(s.fin_sweep)) + 0.1 * s.fin_root * (1 - 0.5 * (1 - fr))
+            sy = b.top(s.fin_x * L) + fr * s.fin_h - 0.05
+        else:
+            sx, sy = s.stab_x * L, s.stab_y * D
+        ts = math.tan(math.radians(s.stab_sweep))
+        rise = semi_s * (math.tan(math.radians(s.stab_dihedral)) + (-K if near else K))
+        tx, ty = sx + semi_s * ts, sy + rise
+        th = s.stab_root * 0.05
+        pts = [(sx, sy + th), (tx, ty + th * 0.25), (tx + s.stab_tip, ty), (sx + s.stab_root, sy - th * 0.2),
+               (sx + 0.12 * s.stab_root, sy - th * 0.6)]
+        if not near:
+            c.poly(pts, fill=SHADE2)
+            return
+        if s.stab_fairing:
+            # root fairing: a slim pod under the root chord with a rounded nose
+            x0, x1, t = sx - s.stab_fairing, sx + 0.98 * s.stab_root, 0.075 * s.stab_root
+            pod = sweep_curve(0, 1, 24, lambda u: (x0 + (x1 - x0) * u,
+                                                    sy - t * superq(min(u / 0.12, 1.0), 2.0) * (1 - u ** 4)))
+            nose = sweep_curve(0, 1, 8, lambda u: (x0 + (sx + 0.1 * s.stab_root - x0) * u,
+                                                    sy + th * 0.9 * superq(u, 2.0)))
+            c.poly(list(reversed(nose)) + pod, fill=WHITE, stroke=LINE, sw=0.6)
+        c.poly(pts, fill=WING, stroke=LINE, sw=0.7)
+        e = s.elevator or 0.30
+        c.line([(sx + (1 - e) * s.stab_root, sy), (tx + (1 - e) * s.stab_tip, ty)], sw=0.6)
 
     stab(False)
 
@@ -427,22 +504,35 @@ def side(s: Spec) -> str:
     tf = math.tan(math.radians(s.fin_sweep))
     ftx = fx + s.fin_h * tf
     fte = min(fx + s.fin_root, L - 0.02 * L)
-    fin = [(fx, fy - 0.1), (ftx, fy + s.fin_h), (ftx + s.fin_tip, fy + s.fin_h), (fte, b.top(fte) - 0.05)]
+    top_le = [(ftx, fy + s.fin_h)]
+    if s.fin_tip_r:
+        # rounded corner: quadratic curve from the LE into the tip chord
+        r = s.fin_tip_r
+        n = math.hypot(s.fin_h * tf, s.fin_h)
+        p0 = (ftx - r * s.fin_h * tf / n, fy + s.fin_h - r * s.fin_h / n)
+        p2 = (ftx + min(r, 0.45 * s.fin_tip), fy + s.fin_h)
+        top_le = [((1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * ftx + u * u * p2[0],
+                   (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * (fy + s.fin_h) + u * u * p2[1]) for u in (i / 8 for i in range(9))]
+    fin = [(fx, fy - 0.1)] + top_le + [(ftx + s.fin_tip, fy + s.fin_h), (fte, b.top(fte) - 0.05)]
     if s.dorsal:
         dx = fx - s.dorsal * s.fin_root
+        dh = s.dorsal_h * s.fin_h
         fin = [(dx, b.top(dx) - 0.05)] + sweep_curve(0, 1, 10, lambda t: (
-            dx + (fx + 0.22 * s.fin_h * tf - dx) * t,
-            b.top(dx) + (0.22 * s.fin_h) * t ** 2.2)) + fin[1:]
+            dx + (fx + dh * tf - dx) * t,
+            b.top(dx) + dh * t ** 2.2)) + fin[1:]
     c.poly(fin, fill=WHITE, stroke=LINE, sw=0.8)
     # rudder hinge line
-    c.line([(fx + 0.68 * s.fin_root, b.top(fx + 0.68 * s.fin_root) + 0.15),
-            (ftx + 0.62 * s.fin_tip, fy + s.fin_h - 0.08)], sw=0.6)
+    hr, ht = (1 - s.rudder, 1 - s.rudder) if s.rudder else (0.68, 0.62)
+    c.line([(fx + hr * s.fin_root, b.top(fx + hr * s.fin_root) + 0.15),
+            (ftx + ht * s.fin_tip, fy + s.fin_h - 0.08)], sw=0.6)
 
     # ---- fuselage
     pts, xs = b.outline()
     c.poly(pts, fill=WHITE)
     # belly shade (lower third), deeper strip at the very bottom
     band = [(x, b.bot(x) + 0.36 * (b.top(x) - b.bot(x))) for x in xs]
+    if s.belly_line:  # keep the shade line level under the nose instead of dipping with the chin
+        band = [(x, max(b.bot(x), min(b.top(x) - 0.03 * D, max(y, s.belly_line * D)))) for x, y in band]
     c.poly(band + [(x, b.bot(x)) for x in reversed(xs)], fill=SHADE)
     band2 = [(x, b.bot(x) + 0.10 * (b.top(x) - b.bot(x))) for x in xs]
     c.poly(band2 + [(x, b.bot(x)) for x in reversed(xs)], fill=SHADE2, opacity=0.7)
@@ -451,14 +541,26 @@ def side(s: Spec) -> str:
     c.poly(pts, fill="none", stroke=LINE, sw=0.8)
     if s.belly_fairing:
         fx0, fx1 = wx - 0.15 * s.root, wx + s.root * 1.15
+        if s.root_fairing:
+            fx0, fx1 = wx - s.root_fairing[0], wx + s.root_fairing[1]
         curve = sweep_curve(fx0, fx1, 30, lambda x: (x, -s.belly_fairing * max(0.0, math.sin(math.pi * (x - fx0) / (fx1 - fx0))) ** 0.6))
         c.poly(curve + [(fx1, 0.02), (fx0, 0.02)], fill=SHADE2)
         c.line(curve, sw=0.6)
+    if s.root_fairing:
+        # wing-root fairing outline: rounded nose, flat top, long tapering tail
+        fa, fb, ft = s.root_fairing
+        x0, x1, top, nose, tail = wx - fa, wx + fb, ft * D, 0.10 * D, 0.14 * D
+
+        def fair(u):
+            if u < 0.2:
+                return nose + (top - nose) * superq(u / 0.2, 2.0)
+            return top - (top - tail) * ((u - 0.2) / 0.8) ** 2.2
+        c.line([(x0 + 0.05, 0.0)] + sweep_curve(0, 1, 48, lambda u: (x0 + (x1 - x0) * u, fair(u))) + [(x1 - 0.3, 0.02)], sw=0.6)
 
     # ---- doors and overwing exits
     for dxf in s.doors:
         dx = dxf * L
-        dyb = max(b.bot(dx), b.bot(dx + s.door_w)) + s.door_y * D
+        dyb = (0.0 if s.floor_doors else max(b.bot(dx), b.bot(dx + s.door_w))) + s.door_y * D
         dh = s.door_h * D
         c.rrect(dx, dyb, s.door_w, dh, s.door_w * 0.22, fill="none", stroke=LINE, sw=0.7)
     for exf in s.exits:
@@ -476,7 +578,8 @@ def side(s: Spec) -> str:
         def row(y, x0, x1):
             x = x0
             while x < x1:
-                if not any(d * L - 0.25 < x < d * L + s.door_w + 0.25 for d in s.doors):
+                if not any(d * L - 0.25 < x < d * L + s.door_w + 0.25 for d in s.doors) and \
+                        not (s.floor_doors and any(e * L - 0.2 < x < e * L + 0.7 for e in s.exits)):
                     c.rrect(x - s.win_w / 2, y - s.win_h / 2, s.win_w, s.win_h, s.win_w * s.win_round, fill=WINDOW)
                 x += s.win_pitch
         row(s.win_y * D, s.win_from * L, s.win_to * L)
@@ -515,7 +618,7 @@ def side(s: Spec) -> str:
     if zk:
         te.append((wing_le(zk) + wing_chord(zk), wing_y(zk)))
     te.append((wx + s.root, wing_y(0)))
-    th = 0.11 * s.root
+    th = s.wing_t * s.root
     if s.wing_pos == "high":
         th = 0.16 * s.root
         wpts = [(le[0][0], le[0][1] + th * 0.5)] + le[1:] + te + [(le[0][0] + 0.1 * s.root, le[0][1] - th * 0.4)]
@@ -531,8 +634,26 @@ def side(s: Spec) -> str:
         c.line([(wx + 0.3 * s.root, 0.12 * D), (sx, wing_y(0.55 * semi))], stroke=LINE, sw=1.6)
         c.line([(wx + 0.3 * s.root, 0.12 * D), (sx, wing_y(0.55 * semi))], stroke=WHITE, sw=0.8)
 
+    # ---- flap-track fairings under the near wing (inboard first)
+    for fz in s.flap_tracks:
+        z = fz * semi
+        ch = wing_chord(z)
+        x0, xte, y = wing_le(z) + 0.5 * ch, wing_le(z) + ch, wing_y(z)
+        x1 = xte + s.track_len
+        d = 0.06 * ch + 0.08
+
+        def depth(u):  # slim canoe: deepest just behind the trailing edge, pointed tail
+            return d * (math.sin(math.pi * min(u / 0.7, 1.0) / 2) ** 0.8) * (1 - 0.75 * max(0.0, (u - 0.7) / 0.3) ** 1.3)
+        under = sweep_curve(0, 1, 16, lambda u: (x0 + (x1 - x0) * u, y - depth(u)))
+        c.poly([(x0, y)] + under + [(x1, y - depth(1.0) * 0.4), (xte, y)], fill=WHITE, stroke=LINE, sw=0.55)
+
     # ---- winglet at the near tip
-    winglet_side(c, s, wing_le(zt), wing_y(zt), s.tip)
+    if s.tipdev:
+        le_dir = (zt * tans, zt * (tand - K))
+        te_dir = (wing_le(zt) + s.tip - te[1][0], wing_y(zt) - te[1][1])
+        tipdev_side(c, s.tipdev, wing_le(zt), wing_y(zt), le_dir, te_dir)
+    else:
+        winglet_side(c, s, wing_le(zt), wing_y(zt), s.tip)
 
     # ---- wing engines (inboard first; outboard is nearer the eye)
     for e in sorted([e for e in s.engines if e.mount == "wing"], key=lambda e: e.z):
@@ -572,10 +693,13 @@ def nacelle_side(c: Canvas, ex: float, ey: float, e: Engine):
     body = top + list(reversed(bot))
     # exhaust: core cowl then plug
     rc = prof(1) * 0.78
-    c.poly([(ex + noz - 0.05, ey + rc), (ex + noz + 0.12 * Ln, ey + rc * 0.62), (ex + noz + 0.12 * Ln, ey - rc * 0.62),
+    ce = ex + noz + e.core * Ln   # end of the core cowl
+    xtra = (e.core - 0.12) * Ln
+    c.poly([(ex + noz - 0.05, ey + rc), (ce, ey + rc * 0.62), (ce, ey - rc * 0.62),
             (ex + noz - 0.05, ey - rc)], fill=SHADE, stroke=LINE, sw=0.5)
     pr = rc * 0.55
-    c.poly([(ex + noz + 0.11 * Ln, ey + pr), (ex + Ln + 0.06 * Ln, ey), (ex + noz + 0.11 * Ln, ey - pr)], fill=METAL, stroke=LINE, sw=0.4)
+    c.poly([(ex + noz + 0.11 * Ln + xtra, ey + pr), (ex + Ln + 0.06 * Ln + xtra, ey), (ex + noz + 0.11 * Ln + xtra, ey - pr)],
+           fill=METAL, stroke=LINE, sw=0.4)
     c.poly(body, fill=WHITE)
     c.poly([(x, ey - 0.15 * (y - ey)) for x, y in top] + list(reversed(bot)), fill=SHADE)
     c.poly([(x, ey - 0.75 * (y - ey)) for x, y in top] + list(reversed(bot)), fill=SHADE2, opacity=0.6)
@@ -753,6 +877,45 @@ def windscreen_side(c: Canvas, s: Spec, b: Body):
                 c.rrect(x - 0.12, yy - 0.05, 0.3, 0.12, 0.05, fill=GLASS, stroke=DARK, sw=0.4)
 
 
+def _bez(p0, p1, p2, n=10):
+    return [((1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0],
+             (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]) for u in (i / n for i in range(n + 1))]
+
+
+def _toward(a, b, d):
+    n = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+    return (a[0] + (b[0] - a[0]) * d / n, a[1] + (b[1] - a[1]) * d / n)
+
+
+def tipdev_side(c: Canvas, T: Tip, x: float, y: float, le_dir, te_dir):
+    """Measured wingtip device at the near tip; (x, y) is the tip leading edge.
+
+    le_dir / te_dir point along the wing's leading / trailing edge towards the tip,
+    so a blended device can curve smoothly out of them."""
+    A, B = (x + T.x0, y), (x + T.x1, y)
+    if T.blend and T.up:
+        b = T.blend
+        U1, U2 = (x + T.up_le, y + T.up), (x + T.up_le + T.up_c, y + T.up)
+        le = _bez(_toward(A, (A[0] - le_dir[0], A[1] - le_dir[1]), b), A, _toward(A, U1, b)) + [U1]
+        if T.up_c:
+            le += _bez(U1, ((U1[0] + U2[0]) / 2, U1[1] + 0.06 * T.up_c), U2, 4)[1:]
+        te = [U2] + _bez(_toward(B, U2, b * 1.4), B, _toward(B, (B[0] - te_dir[0], B[1] - te_dir[1]), b * 1.4))
+        c.poly(le + te[1:], fill=WHITE)
+        c.line(le + te[1:], sw=0.6)
+        # blend line where the device meets the wing
+        c.line(_bez(_toward(A, U1, b * 0.9), (A[0] + 0.5 * (B[0] - A[0]), y + 0.15 * b), _toward(B, U2, b * 1.2), 6), sw=0.4)
+    else:
+        pts = [A]
+        if T.up:
+            pts += [(x + T.up_le, y + T.up)] + ([(x + T.up_le + T.up_c, y + T.up)] if T.up_c else [])
+        pts.append(B)
+        if T.down:
+            pts += ([(x + T.down_le + T.down_c, y - T.down)] if T.down_c else []) + [(x + T.down_le, y - T.down)]
+        c.poly(pts, fill=WHITE, stroke=LINE, sw=0.6)
+    if T.blend and T.down:
+        c.poly([A, (x + T.down_le, y - T.down), (x + T.down_le + T.down_c, y - T.down), B], fill=WHITE, stroke=LINE, sw=0.6)
+
+
 def winglet_side(c: Canvas, s: Spec, x: float, y: float, chord: float):
     t = s.wingtip
     h = s.winglet_h or {"winglet": 2.4, "blended": 2.4, "scimitar": 2.4, "at": 2.0, "sharklet": 2.4,
@@ -869,8 +1032,20 @@ def top(s: Spec, below: bool = False) -> str:
         c.line([P(le(z) + 0.78 * chord(z), sign * (W / 2 + z)) for z in fz[1:]], sw=0.55)
         for z in fz[:2]:
             c.line([P(le(z) + 0.76 * chord(z), sign * (W / 2 + z)), P(le(z) + chord(z), sign * (W / 2 + z))], sw=0.45)
+        for fz in s.flap_tracks:  # flap-track fairings poking out behind the trailing edge
+            z = fz * semi
+            xt, zz, w = le(z) + chord(z), sign * (W / 2 + z), 0.16 + 0.03 * chord(z)
+            c.poly([P(xt - 0.3, zz - w), P(xt + 0.45 * s.track_len, zz - w * 0.9), P(xt + s.track_len, zz),
+                    P(xt + 0.45 * s.track_len, zz + w * 0.9), P(xt - 0.3, zz + w)], fill=WHITE, stroke=LINE, sw=0.5)
+        if s.tipdev:
+            T = s.tipdev
+            x0, zz = le(semi), W / 2 + semi
+            xr = x0 + max(T.up_le + T.up_c, T.down_le + T.down_c, T.x1)
+            wd = max(0.1, T.reach)
+            c.poly([P(x0 + T.x0, sign * zz), P(x0 + T.x0 + 0.6 * (xr - x0 - T.x0) * (1 if T.reach else 0.3), sign * (zz + wd)),
+                    P(xr, sign * (zz + wd)), P(x0 + T.x1, sign * zz)], fill=SHADE, stroke=LINE, sw=0.5)
         # winglet seen from above: small swept tip
-        if s.wingtip in ("winglet", "blended", "scimitar", "sharklet", "at", "canted", "fence"):
+        elif s.wingtip in ("winglet", "blended", "scimitar", "sharklet", "at", "canted", "fence"):
             x0 = le(semi)
             zz = W / 2 + semi
             ww = 0.12 if s.wingtip == "fence" else 0.28
@@ -891,10 +1066,13 @@ def top(s: Spec, below: bool = False) -> str:
             z0 = 0.15
         else:
             sx = s.stab_x * L
-            z0 = hw(sx) * 0.9
+            z0 = s.stab_body if s.stab_dihedral >= 0 else hw(sx) * 0.9
         pts = [(sx, z0), (sx + (semi_s - z0) * ts, semi_s), (sx + (semi_s - z0) * ts + s.stab_tip, semi_s), (sx + s.stab_root, z0)]
+        if s.stab_dihedral >= 0 and not s.stab_on_fin:  # root tucked inside a tail cone narrower than stab_body
+            pts = [(sx, min(z0, hw(sx) * 0.9))] + pts[1:3] + [(sx + s.stab_root, min(z0, hw(sx + s.stab_root) * 0.9))]
         c.poly([P(x, sign * z) for x, z in pts], fill=WHITE, stroke=LINE, sw=0.7)
-        c.line([P(sx + 0.7 * s.stab_root, sign * z0), P(sx + (semi_s - z0) * ts + 0.6 * s.stab_tip, sign * semi_s * 0.97)], sw=0.5)
+        e1, e2 = (1 - s.elevator, 1 - s.elevator) if s.elevator else (0.7, 0.6)
+        c.line([P(sx + e1 * s.stab_root, sign * z0), P(sx + (semi_s - z0) * ts + e2 * s.stab_tip, sign * semi_s * 0.97)], sw=0.5)
 
     # engines under the wing (from above the wing covers their rear)
     def wing_engines():
@@ -1179,7 +1357,7 @@ def front(s: Spec) -> str:
     c = Canvas(s.span / 330)
     D, W, L = s.D, s.W, s.L
     semi = s.span / 2 - W / 2
-    wy = {"low": 0.14 * D, "mid": 0.45 * D, "high": 0.95 * D}[s.wing_pos]
+    wy = s.wing_y * D if s.wing_y else {"low": 0.14 * D, "mid": 0.45 * D, "high": 0.95 * D}[s.wing_pos]
     tand = math.tan(math.radians(s.dihedral))
     gy = -s.gear_h
 
@@ -1196,10 +1374,11 @@ def front(s: Spec) -> str:
     ss = s.stab_span / 2
     sy = (D * 0.9 + s.stab_on_fin * s.fin_h - 0.1) if s.stab_on_fin else s.stab_y * D
     st = max(0.12, s.stab_root * 0.09)
-    sd = math.tan(math.radians(0 if s.stab_on_fin else 6))
+    sd = math.tan(math.radians(0 if s.stab_on_fin else (s.stab_dihedral if s.stab_dihedral >= 0 else 6)))
+    z0 = s.stab_body if (s.stab_dihedral >= 0 and not s.stab_on_fin) else 0.0
     for k in (1, -1):
-        c.poly([(0, sy + st / 2), (k * ss, sy + ss * sd + st * 0.2), (k * ss, sy + ss * sd - st * 0.2), (0, sy - st / 2)],
-               fill=SHADE, stroke=LINE, sw=0.6)
+        c.poly([(0, sy - z0 * sd + st / 2), (k * ss, sy + (ss - z0) * sd + st * 0.2), (k * ss, sy + (ss - z0) * sd - st * 0.2),
+                (0, sy - z0 * sd - st / 2)], fill=SHADE, stroke=LINE, sw=0.6)
 
     # wings
     rt, tt = 0.12 * s.root, 0.12 * s.tip
@@ -1217,7 +1396,9 @@ def front(s: Spec) -> str:
         t = s.wingtip
         h = s.winglet_h or {"winglet": 2.4, "blended": 2.4, "scimitar": 2.4, "at": 2.0, "sharklet": 2.4,
                             "fence": 0.9, "canted": 1.8, "tipwing": 0.9}.get(t, 0)
-        if h and t not in ("plain", "raked", "tank"):
+        if s.tipdev:
+            tipdev_front(c, s.tipdev, x, y, k, max(0.12, tt * 0.6))
+        elif h and t not in ("plain", "raked", "tank"):
             cant = {"sharklet": 0.25, "canted": 0.45, "winglet": 0.15, "blended": 0.15, "scimitar": 0.15, "at": 0.1}.get(t, 0.0)
             w = max(0.12, tt * 0.6)
             if t == "sharklet" or t == "canted":
@@ -1314,6 +1495,30 @@ def front(s: Spec) -> str:
         elif e.mount == "nose":
             engine_face(c, 0, s.nose_tip * D, e)
     return c.svg(title=s.name)
+
+
+def tipdev_front(c: Canvas, T: Tip, x: float, y: float, k: int, w: float):
+    """Measured wingtip device seen head-on at the tip (x, y); k = +1 right, -1 left."""
+    ct = math.tan(math.radians(T.cant))
+    if T.up:
+        h, b = T.up, T.blend
+        if b:
+            # curves out of the wing over the blend, then a straight canted blade
+            r = min(b, T.reach or b)
+            base = sweep_curve(0, 1, 10, lambda u: (x + k * r * math.sin(u * math.pi / 2),
+                                                    y + r * (1 - math.cos(u * math.pi / 2))))
+            bx, by = base[-1]
+            outer = base + [(bx + k * ct * (h - r), y + h)]
+            inner = [(bx + k * (ct * (h - r) - w), y + h), (bx - k * w, by)] + \
+                [(px - k * w * (1 - u / 10), py) for u, (px, py) in reversed(list(enumerate(base)))]
+            c.poly(outer + inner, fill=WHITE, stroke=LINE, sw=0.6)
+        else:
+            c.poly([(x, y), (x + k * ct * h, y + h), (x + k * (ct * h - w), y + h), (x - k * w * 1.4, y)],
+                   fill=WHITE, stroke=LINE, sw=0.6)
+    if T.down:
+        h = T.down
+        c.poly([(x, y), (x + k * ct * h * 0.5, y - h), (x - k * (w - ct * h * 0.5), y - h), (x - k * w * 1.4, y)],
+               fill=WHITE, stroke=LINE, sw=0.6)
 
 
 def engine_face(c: Canvas, x: float, y: float, e: Engine):

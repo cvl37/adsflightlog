@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .draw import Engine, Spec
+from .draw import Engine, Spec, Tip
 
 SPECS: dict[str, Spec] = {}
 
@@ -60,34 +60,76 @@ add("B39M", replace(B737MAX, name="Boeing 737 MAX 9", L=42.2, doors=(0.09, 0.83)
 add("B3XM", replace(B737MAX, name="Boeing 737 MAX 10", L=43.8, doors=(0.09, 0.84), exits=(0.39, 0.43, 0.71), gear_h=1.4))
 
 # ------------------------------------------------------------ Airbus A320 family
+# Sources: Airbus A321 "Aircraft Characteristics - Airport and Maintenance Planning" (Mar 2022:
+# nose gear 5.07 m, wheelbase 16.90 m, door centres 5.02 / 13.84 / 24.79 / 36.58 m, engine inlet
+# 15.46 m (CFM56) / 15.40 m (LEAP), tip chord 1.50 m, fence 1.82 m long, ground clearances); published
+# wheelbases A318 10.25 / A319 11.04 / A320 12.64 m; wing, tail and tail-cone shapes measured off
+# Julien.scavini's A318-A321 "v1.0" 3-views (Wikimedia Commons, CC BY-SA 3.0); sharklet from the
+# doc8643 A20N 3-view and the A321neo clearances (top 2.6 m above the tip).
+#
+# Wing and tail are common to the family. A variant adds or removes fuselage ahead of the wing
+# (moving wing, engines, main gear and overwing exits) and behind it (moving the tail), so
+# positions are kept in metres for the A320 and converted per variant.
+A320_FENCE = Tip(up=0.52, up_le=1.82, down=0.45, down_le=1.50, x0=0.85, x1=1.55)
+A320_SHARKLET = Tip(up=2.6, up_le=2.38, up_c=0.40, x0=0.0, x1=1.5, blend=0.85, cant=4, reach=0.85)
+
+_A320_M = dict(wing=12.68, fin=29.77, stab=32.07, nose_gear=5.07, main_gear=5.07 + 12.64)
+
+
+def _a320(name, L, fwd, doors, exits, base=None, **kw):
+    """A320-family variant. fwd: fuselage added ahead of the wing (m, vs the A320); doors: door
+    centres from the nose (m); exits: overwing exit front edges, metres behind the wing root LE
+    (A321neo-ACF: exit centres 18.70 / 19.54 m with the wing root LE at 16.95 m)."""
+    aft = L - 37.57
+    m = _A320_M
+    wing = m["wing"] + fwd
+    return replace(base or A320, name=name, L=L,
+                   wing_x=wing / L, fin_x=(m["fin"] + aft) / L, stab_x=(m["stab"] + aft) / L,
+                   nose_gear=m["nose_gear"] / L, main_gear=((m["main_gear"] + fwd) / L,),
+                   doors=tuple((c - 0.405) / L for c in doors), exits=tuple((wing + e) / L for e in exits),
+                   # cabin windows from behind door 1 to just ahead of the last door
+                   win_from=(doors[0] + 0.95) / L, win_to=(doors[-1] - 0.75) / L, **kw)
+
+
 A320 = Spec(
     "Airbus A320", L=37.57, D=4.14, W=3.95, span=34.1,
-    nose_top=((0.0, 0.4), (0.25, 0.49), (0.5, 0.53), (0.75, 0.57), (1.0, 0.59), (1.25, 0.62), (1.5, 0.68),
-              (1.75, 0.74), (2.0, 0.79), (2.5, 0.86), (3.0, 0.92), (3.5, 0.96), (4.0, 0.98), (4.5, 1.0)),
-    nose_bot=((0.0, 0.32), (0.25, 0.23), (0.5, 0.2), (1.0, 0.14), (1.5, 0.11), (2.0, 0.09), (3.0, 0.07),
-              (4.0, 0.04), (5.0, 0.0)),
-    ck=(1.35, 3.45, 0.59, 0.75, 0.75, 0.59, 0.60), ck_frames=(0.38, 0.72),
-    tail_len=3.0, tail_top=0.80, tail_bot=0.63,
-    wing_x=0.39, root=7.0, kink=0.34, kink_chord=4.4, tip=1.5, sweep=27, dihedral=5.1,
-    wingtip="fence",
-    fin_x=0.80, fin_root=6.1, fin_tip=2.0, fin_h=6.0, fin_sweep=34, dorsal=0.18,
-    stab_x=0.875, stab_span=12.45, stab_root=3.5, stab_tip=1.2, stab_sweep=30, stab_y=0.62,
+    nose_top=((0.0, 0.34), (0.1, 0.42), (0.25, 0.48), (0.5, 0.525), (0.75, 0.57), (1.0, 0.59), (1.25, 0.62),
+              (1.5, 0.68), (1.75, 0.74), (2.0, 0.79), (2.5, 0.86), (3.0, 0.92), (3.5, 0.96), (4.0, 0.98), (4.5, 1.0)),
+    nose_bot=((0.0, 0.30), (0.05, 0.25), (0.1, 0.233), (0.25, 0.183), (0.5, 0.142), (0.75, 0.108), (1.0, 0.083),
+              (1.5, 0.05), (2.0, 0.031), (2.5, 0.016), (3.0, 0.006), (3.6, 0.0)),
+    ck=(1.35, 3.45, 0.59, 0.75, 0.75, 0.59, 0.60), ck_frames=(0.38, 0.72), belly_line=0.32,
+    tail_len=2.9, tail_top=0.866, tail_bot=0.725, tail_te=2.8, tail_be=1.5,
+    # wing: root chord at the side of the body, unswept inboard trailing edge to the kink
+    root=6.27, kink=0.305, kink_chord=3.79, tip=1.50, sweep=27.3, dihedral=5.9, wing_y=0.21,
+    wingtip="fence", tipdev=A320_FENCE, flap_tracks=(0.20, 0.44, 0.69), track_len=0.8, look_up=0.0, wing_t=0.04,
+    root_fairing=(2.23, 8.77, 0.41),
+    fin_root=5.47, fin_tip=2.0, fin_h=5.9, fin_sweep=40.2, dorsal=0.27, dorsal_h=0.18, fin_tip_r=0.3, rudder=0.32,
+    stab_span=12.45, stab_root=3.43, stab_tip=1.25, stab_sweep=33.3, stab_y=0.66,
+    stab_dihedral=11, stab_body=1.0, stab_fairing=0.3, elevator=0.33,
     win_y=0.66, win_from=0.16, win_to=0.80, win_pitch=0.53,
-    doors=(0.125, 0.82), exits=(0.41, 0.44), door_y=0.39, door_h=0.46,
-    engines=[Engine("wing", z=0.25, dia=2.1, length=4.1, fwd=0.62, gc=0.58)],
-    gear_h=1.60, nose_gear=0.12, main_gear=(0.47,), wheel_d=1.17,
-    belly_fairing=0.3,
+    # Type C doors (0.81 x 1.85 m) with the sill on the cabin floor (Airbus: ~1.7 m above the belly)
+    door_y=0.40, door_h=0.45, door_w=0.81, floor_doors=True,
+    # CFM56-5: inlet at 11.19 m, fan cowl ends 3.45 m behind it, long core cowl; low point ~0.65 m
+    engines=[Engine("wing", z=0.2504, dia=2.1, length=4.3, fwd=0.80, gc=0.65, core=0.44)],
+    gear_h=1.85, wheel_d=1.17, track=7.59,
+    belly_fairing=0.2,
 )
+# door and exit layouts: A320 door 1, two overwing exits, aft door; A318/A319 one overwing exit;
+# A321ceo four doors and no overwing exits; A321neo Cabin Flex (ACF, standard since ~2020) deletes door 2,
+# adds two overwing exits and moves door 3 aft (Airbus A321 AC, figure 2-7-0-991-047)
+A320 = _a320("Airbus A320", 37.57, 0.0, (5.02, 29.64), (1.50, 2.34))
 add("A320", A320)
-add("A319", replace(A320, name="Airbus A319", L=33.84, doors=(0.11, 0.80), exits=(0.43,), wing_x=0.375))
-add("A318", replace(A320, name="Airbus A318", L=31.44, doors=(0.12, 0.79), exits=(0.44,), wing_x=0.36, fin_h=6.8))
-add("A321", replace(A320, name="Airbus A321", L=44.51, doors=(0.08, 0.27, 0.56, 0.84), wing_x=0.40, main_gear=(0.48,)))
+add("A319", _a320("Airbus A319", 33.84, -1.60, (5.02, 25.91), (1.95,)))
+add("A318", _a320("Airbus A318", 31.44, -2.39, (5.02, 23.51), (1.69,),
+                  fin_h=6.7))  # taller fin: 12.56 m overall height vs 11.76 m
+add("A321", _a320("Airbus A321", 44.51, 4.27, (5.02, 13.84, 24.79, 36.58), ()))
 
-A20N = replace(A320, name="Airbus A320neo", span=35.8, wingtip="sharklet", winglet_h=2.4,
-               engines=[Engine("wing", z=0.25, dia=2.45, length=4.6, fwd=0.70, gc=0.50)])
+# neo: LEAP-1A / PW1100G nacelle, inlet 11.13 m, low point ~0.52 m; sharklets
+A20N = replace(A320, name="Airbus A320neo", wingtip="sharklet", winglet_h=2.6, tipdev=A320_SHARKLET,
+               engines=[Engine("wing", z=0.2504, dia=2.45, length=4.6, fwd=0.76, gc=0.52, core=0.30)])
 add("A20N", A20N)
-add("A19N", replace(A20N, name="Airbus A319neo", L=33.84, doors=(0.11, 0.80), exits=(0.43,), wing_x=0.375))
-add("A21N", replace(A20N, name="Airbus A321neo", L=44.51, doors=(0.08, 0.27, 0.56, 0.84), wing_x=0.40, main_gear=(0.48,)))
+add("A19N", _a320("Airbus A319neo", 33.84, -1.60, (5.02, 25.91), (1.95,), base=A20N))
+add("A21N", _a320("Airbus A321neo", 44.51, 4.27, (5.04, 26.82, 36.47), (1.50, 2.34), base=A20N))
 
 # ------------------------------------------------------------ Embraer E-Jets
 E190 = Spec(
