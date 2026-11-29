@@ -1039,7 +1039,7 @@ for _c, (_t, _n) in {"B743": ("B742", "drawn from the 747-200"), "CRJ9": ("CRJ7"
                      "CRJX": ("CRJ7", "drawn from the CRJ700"), "CRJ1": ("CRJ2", "")}.items():
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
-SPECS["B748"] = replace(SPECS["B748"], traced="B748")   # plan and head-on traced; side stays parametric
+SPECS["B748"] = replace(SPECS["B748"], traced="B748")
 
 # tail and wing shapes fitted against doc8643 3-views (tools: silhouette fit of side and plan view)
 _FIT = {
@@ -1168,3 +1168,8 @@ for _c, _n in {"B789": "stretched from the 787-8 drawing", "B78X": "stretched fr
                "B37M": "stretched from the 737-700 drawing", "B3XM": "stretched from the 737-900 drawing",
                "B779": "stretched from the 777-300ER drawing"}.items():
     SPECS[_c] = replace(SPECS[_c], traced=_c, note=_n)
+
+# A300 and 747 traced from Commons sheets (see CREDITS.md)
+SPECS["A306"] = replace(SPECS["A306"], traced="A306")
+SPECS["A30B"] = replace(SPECS["A30B"], traced="A306", note="drawn from the A300-600")
+SPECS["B744"] = replace(SPECS["B744"], traced="B744")
