@@ -1145,3 +1145,5 @@ SPECS["H25B"] = replace(SPECS["H25B"], traced="H25B")
 SPECS["H25C"] = replace(SPECS["H25C"], traced="H25B", note="drawn from the Hawker 800XP")
 for _c in ("SR20", "SR22", "S22T"):
     SPECS[_c] = replace(SPECS[_c], traced="SR22", **({"note": "drawn from the SR22"} if _c == "SR20" else {}))
+SPECS["C68A"] = replace(SPECS["C68A"], traced="C68A")
+SPECS["TBM9"] = replace(SPECS["TBM9"], traced="TBM9")
