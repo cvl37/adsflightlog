@@ -1058,3 +1058,21 @@ for _c, _p in _FIT.items():
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], **_p)
 SPECS["A359"] = replace(SPECS["A359"], traced="A359")   # side and head-on traced; plan view fitted
+
+# binder GA and bizjet types: tail and wing shapes fitted against doc8643 3-views
+_FIT2 = {
+    'C172': {"wing_x": 0.23, "root": 1.907, "tip": 1.302, "stab_x": 0.81, "stab_span": 3.642, "stab_root": 1.157, "stab_tip": 0.88, "stab_sweep": 1.0, "fin_x": 0.815, "fin_root": 1.997, "fin_tip": 0.894, "fin_h": 1.207, "fin_sweep": 42.5, "dorsal": 0.375, "tail_len": 4.102, "tail_top": 0.46, "tail_bot": 0.133, "tail_te": 0.713, "tail_be": 2.737},
+    'P28A': {"wing_x": 0.275, "root": 1.722, "tip": 1.331, "sweep": 1.75, "stab_x": 0.895, "stab_span": 3.895, "stab_root": 1.125, "stab_tip": 0.77, "fin_x": 0.84, "fin_root": 2.065, "fin_tip": 0.493, "fin_h": 1.053, "fin_sweep": 40.0, "tail_len": 2.887, "tail_top": 0.46, "tail_bot": 0.115, "tail_te": 0.8, "tail_be": 2.388},
+    'DA40': {"wing_x": 0.275, "root": 1.461, "tip": 1.048, "stab_span": 3.696, "stab_root": 1.009, "stab_tip": 0.394, "stab_sweep": 14.0},
+    'DA62': {"fin_x": 0.83, "fin_root": 1.979, "fin_tip": 1.053, "fin_h": 0.985, "fin_sweep": 26.25, "dorsal": 0.637, "tail_len": 4.941, "tail_top": 0.372, "tail_bot": 0.237, "tail_te": 1.413, "tail_be": 0.725},
+    'DA50': {"fin_x": 0.825, "fin_root": 1.582, "fin_tip": 1.058, "fin_h": 0.921, "fin_sweep": 32.5, "dorsal": 0.487, "tail_len": 6.467, "tail_top": 0.338, "tail_bot": 0.255, "tail_te": 1.062, "tail_be": 1.25},
+    'PC24': {"fin_root": 4.136, "fin_tip": 2.448, "fin_h": 2.349, "dorsal": 0.988, "tail_len": 2.167, "tail_top": 0.762},
+    'C510': {"root": 1.903, "tip": 1.44, "sweep": 4.5, "stab_x": 0.87, "stab_root": 1.495, "stab_sweep": 28.0, "fin_x": 0.79, "fin_root": 4.277, "fin_tip": 2.509, "fin_h": 2.717, "dorsal": 0.988, "tail_len": 2.33, "tail_top": 0.762, "tail_bot": 0.725, "tail_te": 1.562, "tail_be": 1.7},
+    'BE33': {"wing_x": 0.235, "root": 2.048, "tip": 1.226, "stab_x": 0.88, "stab_span": 3.6, "stab_root": 1.204, "stab_tip": 0.756, "stab_sweep": 8.0, "fin_x": 0.82, "fin_root": 1.982, "fin_tip": 0.813, "fin_h": 1.296, "fin_sweep": 33.75, "dorsal": 0.225, "tail_len": 3.12, "tail_top": 0.565, "tail_bot": 0.325, "tail_te": 0.8, "tail_be": 2.3},
+    'SIRA': {"wing_x": 0.245, "root": 1.625, "tip": 1.141, "stab_x": 0.88, "stab_span": 3.03, "stab_root": 0.897, "stab_tip": 0.72, "stab_sweep": 8.0},
+    'GY80': {"fin_x": 0.775, "fin_root": 1.694, "fin_h": 1.502, "fin_sweep": 33.75, "dorsal": 0.15, "tail_len": 2.702, "tail_top": 0.583, "tail_bot": 0.273, "tail_te": 1.062},
+    'F8L': {"fin_x": 0.78, "fin_root": 1.505, "fin_tip": 0.444, "fin_h": 0.972, "fin_sweep": 40.0, "tail_len": 3.699, "tail_top": 0.53, "tail_bot": 0.343, "tail_te": 0.8, "tail_be": 2.3, "wing_x": 0.27, "root": 1.597, "tip": 0.864, "stab_span": 2.237, "stab_root": 0.54, "stab_tip": 0.448, "stab_sweep": 6.0},
+}
+for _c, _p in _FIT2.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], **_p)
