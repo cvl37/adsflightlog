@@ -1162,3 +1162,9 @@ _FIT4 = {
 for _c, _p in _FIT4.items():
     SPECS[_c] = replace(SPECS[_c], **_p)
 SPECS["A35K"] = replace(SPECS["A35K"], traced="A35K", note="stretched from the A350-900 drawing")
+
+# stretched variants derived from a sibling's trace with fuselage plugs (tools/vplug.py)
+for _c, _n in {"B789": "stretched from the 787-8 drawing", "B78X": "stretched from the 787-8 drawing",
+               "B37M": "stretched from the 737-700 drawing", "B3XM": "stretched from the 737-900 drawing",
+               "B779": "stretched from the 777-300ER drawing"}.items():
+    SPECS[_c] = replace(SPECS[_c], traced=_c, note=_n)

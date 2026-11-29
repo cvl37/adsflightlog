@@ -104,3 +104,4 @@ C68A and TBM9 are traced from 3-views found via image search (TBM9 from Daher's 
 BR23 is traced from the doc8643.com B23 3-view, used as reference with the repository owner's approval.
 TFUN (Valentin Taifun 17E) is traced from the doc8643.com Taifun 3-view, used as reference with the repository owner's approval.
 A35K is derived from the A359 trace with fuselage plugs (+4.0 m ahead of the wing, +3.0 m behind it).
+B789, B78X (787-8), B37M (737-700), B3XM (737-900) and B779 (777-300ER, wing widened to the 777-9 span) are derived from the named traces with fuselage plugs (tools/vplug.py).
