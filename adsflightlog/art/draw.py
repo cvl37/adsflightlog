@@ -154,6 +154,9 @@ class Engine:
     blades: int = 4
     over: bool = False           # turboprop nacelle sits over a high wing
     core: float = 0.12           # fan: core cowl length behind the fan nozzle (fraction of length)
+    cowl: tuple = ()             # fan: measured fan-cowl outline ((t, r / r_max), ...), t = 0 (inlet lip) .. 1 (nozzle);
+                                 # shapes the nacelle in side, plan and head-on views (empty = classic)
+    wide: float = 1.0            # fan with cowl: plan / head-on width over the side-view height (oval nacelles)
 
 
 @dataclass
@@ -271,6 +274,12 @@ class Spec:
     ck: tuple = ()
     ck_frames: tuple = (0.36, 0.68)
     eyebrow: bool = False        # 737 Classic/early NG eyebrow windows
+    # measured cockpit glazing per view, replacing ck / the generic panes there: panes as
+    # (corner radius m, ((a, b), ...)); side (x m from the tip, y frac D), plan (x m, z m out from the
+    # centreline, mirrored), head-on (z m right of the centreline, y frac D, mirrored)
+    ck_side: tuple = ()
+    ck_top: tuple = ()
+    ck_front: tuple = ()
     # measured nose contour: (metres from tip, fraction of D) traced from drawings
     nose_top: tuple = ()
     nose_bot: tuple = ()
@@ -687,6 +696,11 @@ def nacelle_side(c: Canvas, ex: float, ey: float, e: Engine):
         lip = 0.88 + 0.12 * superq(min(t / 0.22, 1), 2.2)
         taper = 1 - 0.30 * max(0.0, (t - 0.40) / 0.60) ** 1.7
         return r * lip * taper
+    if e.cowl:
+        cw = pchip(e.cowl)
+
+        def prof(t):  # noqa: F811 - measured outline
+            return r * cw(min(max(t, 0.0), 1.0))
 
     top = sweep_curve(0, 1, 24, lambda t: (ex + t * noz, ey + prof(t)))
     bot = [(x, ey - (y - ey)) for x, y in top]
@@ -719,6 +733,34 @@ def nacelle_side(c: Canvas, ex: float, ey: float, e: Engine):
             y = yr - 2 * yr * i / n
             pts.append((xr + (0.05 * Ln if i % 2 else 0), y))
         c.line(pts, stroke=LINE, sw=0.6)
+
+
+def nacelle_top(c: Canvas, P, ex: float, zc: float, e: Engine):
+    """Turbofan nacelle seen from above with a measured cowl outline: exhaust core and plug,
+    the cowl (wider than tall by e.wide), inlet lip and the pylon along its top."""
+    r, Ln = e.dia / 2 * e.wide, e.length
+    noz = 0.80 * Ln
+    cw = pchip(e.cowl)
+    rc = r * cw(1.0) * 0.78
+    ce = ex + noz + e.core * Ln
+    xtra = (e.core - 0.12) * Ln
+    c.poly([P(ex + noz - 0.05, zc + rc), P(ce, zc + rc * 0.62), P(ce, zc - rc * 0.62), P(ex + noz - 0.05, zc - rc)],
+           fill=SHADE, stroke=LINE, sw=0.5)
+    pr = rc * 0.55
+    c.poly([P(ex + noz + 0.11 * Ln + xtra, zc + pr), P(ex + Ln + 0.06 * Ln + xtra, zc), P(ex + noz + 0.11 * Ln + xtra, zc - pr)],
+           fill=METAL, stroke=LINE, sw=0.4)
+    side = sweep_curve(0, 1, 24, lambda t: (ex + t * noz, r * cw(t)))
+    body = [P(x, zc + w) for x, w in side] + [P(x, zc - w) for x, w in reversed(side)]
+    c.poly(body, fill=WHITE, stroke=LINE, sw=0.7)
+    c.poly([P(x, zc + 0.55 * w) for x, w in side] + [P(x, zc + w) for x, w in reversed(side)], fill=SHADE, opacity=0.5)
+    # inlet lip and fan-cowl split line
+    c.poly([P(ex, zc - r * cw(0) * 0.96), P(ex, zc + r * cw(0) * 0.96), P(ex + 0.05 * Ln, zc + r * cw(0.06) * 0.97),
+            P(ex + 0.05 * Ln, zc - r * cw(0.06) * 0.97)], fill=DARK)
+    c.line([P(ex + 0.45 * Ln, zc + r * cw(0.56) * 0.98), P(ex + 0.45 * Ln, zc - r * cw(0.56) * 0.98)], sw=0.45)
+    # pylon: a slim rounded strip from just behind the lip back to the wing
+    pw = 0.24 * r
+    pylon = [(ex + 0.12 * Ln, zc - pw), (ex + Ln * 1.1, zc - pw * 0.9), (ex + Ln * 1.1, zc + pw * 0.9), (ex + 0.12 * Ln, zc + pw)]
+    c.poly(rounded([P(x, y) for x, y in pylon], pw), fill=WHITE, stroke=LINE, sw=0.6)
 
 
 def prop_nacelle_side(c: Canvas, s: Spec, e: Engine, lx: float, wyz: float, chord: float):
@@ -760,6 +802,9 @@ def nose_prop_side(c: Canvas, s: Spec, b: Body, e: Engine):
 
 def cockpit_side(c: Canvas, s: Spec, b: Body):
     D = s.D
+    if s.ck_side:
+        panes(c, s.ck_side, lambda x, y, k: (x, y * D))
+        return
     if s.ck and s.cockpit != "ga":
         return windscreen_side(c, s, b)
     if s.cockpit == "ga" and (s.ga_ws or s.ga_canopy):
@@ -837,6 +882,26 @@ def ga_glass_side(c: Canvas, s: Spec, b: Body):
         r = 0.08
         pts = [(x0 + r, yb * D)] + [(x0, yb * D + r)] + top + [(x1, yb * D + r), (x1 - r, yb * D)]
         c.poly(pts, fill=GLASS, stroke=DARK, sw=0.6)
+
+
+def rounded(pts, r):
+    """Closed polygon with its corners rounded (quadratic curves, radius about r)."""
+    if r <= 0:
+        return list(pts)
+    out, n = [], len(pts)
+    for i in range(n):
+        p0, p1, p2 = pts[i - 1], pts[i], pts[(i + 1) % n]
+        d0 = min(r, math.dist(p0, p1) / 2.2)
+        d2 = min(r, math.dist(p1, p2) / 2.2)
+        out += _bez(_toward(p1, p0, d0), p1, _toward(p1, p2, d2), 4)
+    return out
+
+
+def panes(c: Canvas, ps, fn, mirror=False):
+    """Measured glazing panes; fn maps a pane point to drawing coordinates."""
+    for k in ((1, -1) if mirror else (1,)):
+        for r, pts in ps:
+            c.poly(rounded([fn(a, b, k) for a, b in pts], r), fill=GLASS, stroke=DARK, sw=0.6)
 
 
 def windscreen_side(c: Canvas, s: Spec, b: Body):
@@ -1082,7 +1147,9 @@ def top(s: Spec, below: bool = False) -> str:
         z = e.z * semi
         for sign in (1, -1):
             zc = sign * (W / 2 + z)
-            if e.kind == "fan":
+            if e.kind == "fan" and e.cowl:
+                nacelle_top(c, P, le(z) - e.fwd * e.length, zc, e)
+            elif e.kind == "fan":
                 ex = le(z) - e.fwd * e.length
                 r = e.dia / 2
                 pts = [P(ex + 0.02, zc - r * 0.92), P(ex + 0.78 * e.length, zc - r * 0.78), P(ex + e.length, zc - r * 0.3),
@@ -1147,6 +1214,8 @@ def top(s: Spec, below: bool = False) -> str:
     # cockpit windows
     if below:
         pass
+    elif s.ck_top:
+        panes(c, s.ck_top, lambda x, z, k: P(x, k * z), mirror=True)
     elif s.ck and s.cockpit != "ga":
         # windscreen seen from above: front panes across the nose, side panes along it
         x0, x1 = s.ck[0], s.ck[1]
@@ -1449,7 +1518,9 @@ def front(s: Spec) -> str:
     cy = (D * (1 + s.upper_h) - 0.12 * D) if s.upper_deck else (0.70 * D if s.cockpit != "ga" else 0.74 * D)
     if s.ck and s.cockpit != "ga":
         cy = (s.ck[2] + s.ck[3]) / 2 * D
-    if s.cockpit == "ga":
+    if s.ck_front:
+        panes(c, s.ck_front, lambda z, y, k: (k * z, y * D), mirror=True)
+    elif s.cockpit == "ga":
         c.poly([(-W * 0.4, cy - D * 0.12), (-W * 0.3, cy + D * 0.17), (W * 0.3, cy + D * 0.17), (W * 0.4, cy - D * 0.12)], fill=GLASS, stroke=DARK, sw=0.6)
     else:
         pw = W * 0.13
@@ -1524,7 +1595,7 @@ def tipdev_front(c: Canvas, T: Tip, x: float, y: float, k: int, w: float):
 def engine_face(c: Canvas, x: float, y: float, e: Engine):
     r = e.dia / 2
     if e.kind == "fan":
-        c.ellipse(x, y, r, r, fill=WHITE, stroke=LINE, sw=0.7)
+        c.ellipse(x, y, r * (e.wide if e.cowl else 1.0), r, fill=WHITE, stroke=LINE, sw=0.7)
         c.ellipse(x, y, r * 0.84, r * 0.84, fill=INK)
         c.ellipse(x, y, r * 0.78, r * 0.78, fill=DARK)
         n = 18
