@@ -63,7 +63,7 @@ def _inside(pt, polys):
 def render(code: str, view: str, name: str = "") -> str:
     data = load(code)
     below = view == "below"
-    if view == "front" and "front" not in data and "top" in data:   # no head-on trace: plan view instead
+    if view == "front" and "front" not in data and "top" in data and not data.get("param_front"):   # no head-on trace: plan view instead
         view = "top"
     v = data.get("top" if below else view)
     if v is None:
@@ -120,7 +120,7 @@ def render(code: str, view: str, name: str = "") -> str:
         w, h = bx1 - bx0, by1 - by0
         if not _inside(((bx0 + bx1) / 2, (by0 + by1) / 2), outline) and not _inside(pts[0], outline):
             continue
-        if kind == "cell" and view == "side" and by0 - ground < 0.06 * hgt and 0.6 < (w / h if h else 0) < 1.6 and h < 0.25 * hgt:
+        if kind == "cell" and view == "side" and by0 - ground < 0.06 * hgt and 0.6 < (w / h if h else 0) < 1.6 and h < 0.15 * hgt:
             kind = "tyre"
         # solid black blobs on the ground line are tyres, never glazing
         if kind == "glass" and not plan and by0 - ground < 0.06 * hgt and h < 0.25 * hgt:

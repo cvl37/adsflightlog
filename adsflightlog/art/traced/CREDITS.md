@@ -11,11 +11,35 @@ each source (CC BY-SA where noted).
 | A139 | [AW-139.jpg](https://commons.wikimedia.org/wiki/File:AW-139.jpg) | CC BY-SA 4.0, Saggittarius A |
 | A169 | [AW-169.jpg](https://commons.wikimedia.org/wiki/File:AW-169.jpg) | CC BY-SA 4.0, Saggittarius A |
 | A189 | [AW-189.jpg](https://commons.wikimedia.org/wiki/File:AW-189.jpg) | CC BY-SA 4.0, Saggittarius A |
+| A310 | [Airbus A310 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A310_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A318 | [Airbus A318 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A318_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A319 | [Airbus A319 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A319_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A320 | [Airbus A320 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A320_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A321 | [Airbus A321 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A321_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A332 | [Airbus A330-200 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A330-200_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A333 | [Airbus A330-300 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A330-300_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A342 | [Airbus A340-200 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A340-200_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A343 | [Airbus A340-300 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A340-300_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A345 | [Airbus A340-500 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A340-500_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A346 | [Airbus A340-600 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A340-600_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| A388 | [Airbus A380-800 v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A380-800_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | A400 | [A400M ATLAS - illustration.svg](https://commons.wikimedia.org/wiki/File:A400M_ATLAS_-_illustration.svg) | CC BY-SA 4.0, Six Plus by Libé |
 | AS32 (also used for EC25, H225) | [Eurocopter AS332 Super Puma Line Drawing.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_AS332_Super_Puma_Line_Drawing.svg) | CC BY 3.0, Jetijones |
 | AS65 | [Eurocopter AS365 Dauphin orthographical image.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_AS365_Dauphin_orthographical_image.svg) | CC BY-SA 4.0, FOX 52 |
+| AT76, AT46 | [ATR family v1.0.png](https://commons.wikimedia.org/wiki/File:ATR_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | B06 | [Bell 206A orthographical image.svg](https://commons.wikimedia.org/wiki/File:Bell_206A_orthographical_image.svg) | CC BY-SA 4.0, FOX 52 |
 | B407 | [Bell 407 orthographical image.svg](https://commons.wikimedia.org/wiki/File:Bell_407_orthographical_image.svg) | CC BY-SA 4.0, FOX 52 |
+| B733 | [Boeing 737-300 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-300_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B734 | [Boeing 737-400 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-400_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B735 | [Boeing 737-500 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-500_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B736 | [Boeing 737-600 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-600_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B737 | [Boeing 737 family v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B738 | [Boeing 737-800 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-800_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B739 | [Boeing 737-900 v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_737-900_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B752, B753 | [Boeing 757 family v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_757_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B762, B763, B764 | [Boeing 767 family v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_767_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B772, B77W (also B77L, B773, B779) | [Boeing 777 family v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_777_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
+| B788 | [Boeing 787-800 Dreamliner v1.0.png](https://commons.wikimedia.org/wiki/File:Boeing_787-800_Dreamliner_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | BE20 (also used for BE30) | [Beechcraft B200 King Air 3-view line drawing.gif](https://commons.wikimedia.org/wiki/File:Beechcraft_B200_King_Air_3-view_line_drawing.gif) | Public domain (NASA) |
 | BE9L | [Beechcraft U-21A Ute 3-view line drawing.png](https://commons.wikimedia.org/wiki/File:Beechcraft_U-21A_Ute_3-view_line_drawing.png) | Public domain (US Army) |
 | C130 | [Lockheed C-130H Hercules Line Drawing.svg](https://commons.wikimedia.org/wiki/File:Lockheed_C-130H_Hercules_Line_Drawing.svg) | CC BY 3.0, Jetijones |
@@ -23,6 +47,7 @@ each source (CC BY-SA where noted).
 | C208 | [Caravan three views.png](https://commons.wikimedia.org/wiki/File:Caravan_three_views.png) | CC BY-SA 4.0, Marc Lacoste |
 | C30J | [Lockheed C-130J Hercules 3-view drawing.svg](https://commons.wikimedia.org/wiki/File:Lockheed_C-130J_Hercules_3-view_drawing.svg) | CC0, Marek Cel |
 | D328, J328 (side views) | [Dornier Do 328 and Fairchild Dornier 328JET profile line drawing.svg](https://commons.wikimedia.org/wiki/File:Dornier_Do_328_and_Fairchild_Dornier_328JET_profile_line_drawing.svg) | CC0, Olivier Cleynen |
+| E135, E145 | [Embraer ERJ family v1.0.png](https://commons.wikimedia.org/wiki/File:Embraer_ERJ_family_v1.0.png) | CC BY-SA 3.0, Julien.scavini |
 | EC20 | [Eurocopter EC120 orthographical image.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_EC120_orthographical_image.svg) | CC BY-SA 4.0, FOX 52 |
 | EC35 | [Eurcopter EC135 orthographical image.svg](https://commons.wikimedia.org/wiki/File:Eurcopter_EC135_orthographical_image.svg) | CC BY-SA 3.0, FOX 52 |
 | EC55 | [Eurocopter EC155 orthographical image.svg](https://commons.wikimedia.org/wiki/File:Eurocopter_EC155_orthographical_image.svg) | CC BY 3.0, FOX 52 |
@@ -72,3 +97,10 @@ EC25 (H225) is traced from the Eurocopter EC225 3-view on the-blueprints.com (re
 EC45 (also H145) side is traced from the Airbus H145 (EC145 T2) profile, plan and head-on from the EC145 3-view, both on the-blueprints.com.
 S76, A119, SF50 and C441 are traced from the 3-views on doc8643.com (found via image search), used as reference with the repository owner's approval.
 FA7X (also used for FA8X), F2TH, F900, FA50 and FA6X are traced from the 3-views on doc8643.com (found via image search), used as reference with the repository owner's approval.
+\nB742 (also B743), CRJ7 (also CRJ9, CRJX), CRJ2 (also CRJ1; plan and head-on), DH8D (plan) and F70 (side) are traced from the-blueprints.com 3-views, used as reference with the repository owner's approval.\nB748 plan and head-on views are traced from a 747-8I 3-view on drawingdatabase.com (found via image search), used as reference with the repository owner's approval.
+A359 side and head-on views are traced from an A350-900 3-view on drawingdatabase.com (found via image search), used as reference with the repository owner's approval. Tail and wing shapes of the E-Jets, A220 and the A350 plan view are fitted against the doc8643.com 3-views.
+H25B (also H25C) and SR22 (also SR20, S22T) are traced from 3-views found via image search, used as reference with the repository owner's approval.
+C68A and TBM9 are traced from 3-views found via image search (TBM9 from Daher's technical drawing), used as reference with the repository owner's approval.
+BR23 is traced from the doc8643.com B23 3-view, used as reference with the repository owner's approval.
+TFUN (Valentin Taifun 17E) is traced from the doc8643.com Taifun 3-view, used as reference with the repository owner's approval.
+A35K is derived from the A359 trace with fuselage plugs (+4.0 m ahead of the wing, +3.0 m behind it).

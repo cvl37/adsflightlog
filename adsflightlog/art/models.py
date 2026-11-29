@@ -1007,3 +1007,158 @@ for _c in ("S76", "A119", "SF50", "C441"):
 for _c in ("FA7X", "F2TH", "F900", "FA50", "FA6X"):
     SPECS[_c] = replace(SPECS[_c], traced=_c)
 SPECS["FA8X"] = replace(SPECS["FA8X"], traced="FA7X", note="drawn from the 7X")
+
+# airliners traced from Julien.scavini's 3-view sheets on Wikimedia Commons (CC BY-SA 3.0)
+_JS_OWN = ("A318", "A319", "A320", "A321", "A332", "A333", "A342", "A343", "A345", "A346", "A310", "A388",
+           "B733", "B734", "B735", "B736", "B737", "B738", "B739", "B788", "B752", "B753", "AT76", "AT46", "E135", "E145")
+for _c in _JS_OWN:
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+_JS_FROM = {  # variant: (trace, note)
+    "A19N": ("A319", "drawn from the A319ceo"), "A20N": ("A320", "drawn from the A320ceo"),
+    "A21N": ("A321", "drawn from the A321ceo"), "A338": ("A332", "drawn from the A330-200"),
+    "A339": ("A333", "drawn from the A330-300"), "MRTT": ("A332", "drawn from the A330-200"),
+    "B37M": ("B737", "drawn from the 737-700"), "B38M": ("B738", "drawn from the 737-800"),
+    "B39M": ("B739", "drawn from the 737-900"), "B3XM": ("B739", "drawn from the 737-900"),
+    "B789": ("B788", "drawn from the 787-8"), "B78X": ("B788", "drawn from the 787-8"),
+    "AT72": ("AT76", ""), "AT75": ("AT76", ""), "AT43": ("AT46", ""), "AT45": ("AT46", ""),
+    "E35L": ("E135", "drawn from the ERJ-135"), "E45X": ("E145", "drawn from the ERJ-145"),
+}
+for _c, (_t, _n) in _JS_FROM.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
+for _c in ("B762", "B763", "B764", "B772", "B77W"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+for _c, (_t, _n) in {"B77L": ("B772", ""), "B773": ("B77W", "drawn from the 777-300ER"),
+                     "B779": ("B77W", "drawn from the 777-300ER")}.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
+# the-blueprints.com 3-views (views that did not trace cleanly stay parametric)
+for _c in ("B742", "CRJ7", "CRJ2", "DH8D", "F70"):
+    SPECS[_c] = replace(SPECS[_c], traced=_c)
+for _c, (_t, _n) in {"B743": ("B742", "drawn from the 747-200"), "CRJ9": ("CRJ7", "drawn from the CRJ700"),
+                     "CRJX": ("CRJ7", "drawn from the CRJ700"), "CRJ1": ("CRJ2", "")}.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
+SPECS["B748"] = replace(SPECS["B748"], traced="B748")   # plan and head-on traced; side stays parametric
+
+# tail and wing shapes fitted against doc8643 3-views (tools: silhouette fit of side and plan view)
+_FIT = {
+    'E190': {"fin_x": 0.83, "fin_root": 6.77, "fin_tip": 1.6, "fin_h": 4.536, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "tip": 1.56, "sweep": 28.0, "stab_root": 3.311, "stab_tip": 1.44},
+    'E195': {"fin_x": 0.815, "fin_root": 4.988, "fin_tip": 1.482, "fin_h": 5.166, "fin_sweep": 43.5, "dorsal": 0.388, "tail_len": 3.653, "tail_bot": 0.69, "wing_x": 0.38, "root": 5.248, "tip": 1.589, "sweep": 25.75, "stab_tip": 1.056},
+    'E295': {"fin_x": 0.82, "fin_root": 5.529, "fin_tip": 1.814, "fin_h": 6.27, "fin_sweep": 41.0, "dorsal": 0.05, "tail_len": 2.595, "tail_top": 0.835, "tail_bot": 0.655, "tail_te": 2.175, "tail_be": 1.087, "wing_x": 0.345, "root": 6.111, "tip": 1.856, "sweep": 26.5, "stab_span": 11.162, "stab_tip": 1.361, "stab_sweep": 31.0},
+    'BCS3': {"fin_x": 0.78, "fin_root": 5.355, "fin_tip": 1.672, "fin_sweep": 43.0, "dorsal": 0.487, "tail_len": 3.68, "tail_top": 0.695, "tail_bot": 0.7, "tail_be": 1.0},
+    'BCS1': {},
+    'A359': {"fin_x": 0.865, "fin_root": 6.602, "fin_tip": 2.72, "fin_h": 8.1, "dorsal": 0.263, "tail_len": 2.55, "tail_top": 0.73, "tail_bot": 0.605, "tail_te": 1.65, "tail_be": 1.262, "wing_x": 0.34, "root": 12.854, "tip": 2.342, "stab_x": 0.875, "stab_span": 20.79, "stab_root": 5.673, "stab_tip": 2.42},
+    'E170': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
+    'E75L': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
+    'E75S': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
+    'E290': {"fin_x": 0.82, "fin_sweep": 41.0, "dorsal": 0.05, "tail_top": 0.835, "tail_bot": 0.655, "tail_te": 2.175, "tail_be": 1.087, "wing_x": 0.345, "sweep": 26.5},
+}
+for _c, _p in _FIT.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], **_p)
+SPECS["A359"] = replace(SPECS["A359"], traced="A359")
+
+# binder GA and bizjet types: tail and wing shapes fitted against doc8643 3-views
+_FIT2 = {
+    'C172': {"wing_x": 0.23, "root": 1.907, "tip": 1.302, "stab_x": 0.81, "stab_span": 3.642, "stab_root": 1.157, "stab_tip": 0.88, "stab_sweep": 1.0, "fin_x": 0.815, "fin_root": 1.997, "fin_tip": 0.894, "fin_h": 1.207, "fin_sweep": 42.5, "dorsal": 0.375, "tail_len": 4.102, "tail_top": 0.46, "tail_bot": 0.133, "tail_te": 0.713, "tail_be": 2.737},
+    'P28A': {"wing_x": 0.275, "root": 1.722, "tip": 1.331, "sweep": 1.75, "stab_x": 0.895, "stab_span": 3.895, "stab_root": 1.125, "stab_tip": 0.77, "fin_x": 0.84, "fin_root": 2.065, "fin_tip": 0.493, "fin_h": 1.053, "fin_sweep": 40.0, "tail_len": 2.887, "tail_top": 0.46, "tail_bot": 0.115, "tail_te": 0.8, "tail_be": 2.388},
+    'DA40': {"wing_x": 0.275, "root": 1.461, "tip": 1.048, "stab_span": 3.696, "stab_root": 1.009, "stab_tip": 0.394, "stab_sweep": 14.0},
+    'DA62': {"fin_x": 0.83, "fin_root": 1.979, "fin_tip": 1.053, "fin_h": 0.985, "fin_sweep": 26.25, "dorsal": 0.637, "tail_len": 4.941, "tail_top": 0.372, "tail_bot": 0.237, "tail_te": 1.413, "tail_be": 0.725},
+    'DA50': {"fin_x": 0.825, "fin_root": 1.582, "fin_tip": 1.058, "fin_h": 0.921, "fin_sweep": 32.5, "dorsal": 0.487, "tail_len": 6.467, "tail_top": 0.338, "tail_bot": 0.255, "tail_te": 1.062, "tail_be": 1.25},
+    'PC24': {"fin_root": 4.136, "fin_tip": 2.448, "fin_h": 2.349, "dorsal": 0.988, "tail_len": 2.167, "tail_top": 0.762},
+    'C510': {"root": 1.903, "tip": 1.44, "sweep": 4.5, "stab_x": 0.87, "stab_root": 1.495, "stab_sweep": 28.0, "fin_x": 0.79, "fin_root": 4.277, "fin_tip": 2.509, "fin_h": 2.717, "dorsal": 0.988, "tail_len": 2.33, "tail_top": 0.762, "tail_bot": 0.725, "tail_te": 1.562, "tail_be": 1.7},
+    'BE33': {"wing_x": 0.235, "root": 2.048, "tip": 1.226, "stab_x": 0.88, "stab_span": 3.6, "stab_root": 1.204, "stab_tip": 0.756, "stab_sweep": 8.0, "fin_x": 0.82, "fin_root": 1.982, "fin_tip": 0.813, "fin_h": 1.296, "fin_sweep": 33.75, "dorsal": 0.225, "tail_len": 3.12, "tail_top": 0.565, "tail_bot": 0.325, "tail_te": 0.8, "tail_be": 2.3},
+    'SIRA': {"wing_x": 0.245, "root": 1.625, "tip": 1.141, "stab_x": 0.88, "stab_span": 3.03, "stab_root": 0.897, "stab_tip": 0.72, "stab_sweep": 8.0},
+    'GY80': {"fin_x": 0.775, "fin_root": 1.694, "fin_h": 1.502, "fin_sweep": 33.75, "dorsal": 0.15, "tail_len": 2.702, "tail_top": 0.583, "tail_bot": 0.273, "tail_te": 1.062},
+    'F8L': {"fin_x": 0.78, "fin_root": 1.505, "fin_tip": 0.444, "fin_h": 0.972, "fin_sweep": 40.0, "tail_len": 3.699, "tail_top": 0.53, "tail_bot": 0.343, "tail_te": 0.8, "tail_be": 2.3, "wing_x": 0.27, "root": 1.597, "tip": 0.864, "stab_span": 2.237, "stab_root": 0.54, "stab_tip": 0.448, "stab_sweep": 6.0},
+}
+for _c, _p in _FIT2.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], **_p)
+SPECS["SR20"] = replace(SPECS["SR20"], wing_x=0.29, root=1.4925, tip=0.768, stab_x=0.82, stab_root=0.7068, stab_tip=0.532)
+for _c in ("SR22", "S22T"):
+    SPECS[_c] = replace(SPECS[_c], wing_x=0.29, stab_x=0.82)
+
+# other parametric types: tail and wing shapes fitted against doc8643 3-views
+_FIT3 = {
+    'A306': {"wing_x": 0.35, "root": 9.328, "tip": 3.056, "sweep": 29.25, "stab_x": 0.87, "stab_span": 17.034, "stab_root": 5.199, "stab_tip": 2.592, "stab_sweep": 37.0},
+    'A30B': {"wing_x": 0.35, "root": 9.856, "tip": 3.16, "stab_span": 17.482, "stab_root": 5.254, "stab_tip": 2.495, "stab_sweep": 37.0},
+    'A35K': {"fin_x": 0.81, "fin_root": 8.157, "fin_tip": 3.672, "fin_sweep": 44.5, "dorsal": 0.0, "tail_len": 3.45, "tail_bot": 0.693, "tail_te": 1.65, "tail_be": 1.438},
+    'ASTR': {"fin_root": 4.684, "fin_tip": 0.788, "fin_h": 2.592, "fin_sweep": 50.0, "dorsal": 0.463, "tail_len": 3.191, "tail_bot": 0.655, "tail_te": 1.65, "tail_be": 1.175},
+    'B744': {"fin_root": 12.937, "fin_tip": 4.032, "fin_h": 10.89, "fin_sweep": 50.0, "dorsal": 0.175, "tail_len": 3.45, "tail_top": 0.89, "tail_bot": 0.677},
+    'BE35': {"wing_x": 0.225, "root": 2.108, "tip": 1.301, "stab_x": 0.86, "stab_span": 3.6, "stab_root": 1.046, "stab_tip": 0.882, "stab_sweep": 0.0, "fin_root": 1.61, "fin_tip": 0.303, "fin_h": 0.976, "fin_sweep": 47.5, "dorsal": 0.0, "tail_len": 2.902, "tail_top": 0.67, "tail_bot": 0.482, "tail_te": 0.975, "tail_be": 1.688},
+    'BE36': {"wing_x": 0.245, "root": 2.046, "tip": 1.219, "stab_x": 0.81, "stab_span": 3.598, "stab_root": 1.126, "stab_tip": 0.849, "stab_sweep": 0.0, "fin_root": 1.42, "fin_tip": 0.751, "fin_h": 1.166, "fin_sweep": 42.5, "dorsal": 0.338, "tail_len": 4.146, "tail_top": 0.425, "tail_bot": 0.08, "tail_te": 0.8, "tail_be": 2.737},
+    'BE58': {"wing_x": 0.305, "root": 2.045, "tip": 0.919, "stab_x": 0.81, "stab_span": 4.777, "stab_root": 1.084, "stab_tip": 0.926, "stab_sweep": 1.0, "fin_x": 0.82, "fin_root": 2.361, "fin_tip": 0.924, "fin_h": 1.62, "dorsal": 0.6, "tail_len": 3.035, "tail_top": 0.495, "tail_bot": 0.517, "tail_te": 1.85, "tail_be": 1.163},
+    'C150': {"fin_x": 0.825, "fin_root": 1.438, "fin_tip": 0.704, "fin_h": 1.264, "fin_sweep": 40.0, "dorsal": 0.338, "tail_len": 4.711, "tail_top": 0.407, "tail_bot": 0.168, "tail_te": 0.8, "tail_be": 2.388},
+    'C152': {"fin_x": 0.82, "fin_root": 1.243, "fin_tip": 0.71, "fin_h": 1.204, "fin_sweep": 45.0, "dorsal": 0.0, "tail_len": 4.102, "tail_top": 0.443, "tail_bot": 0.133, "tail_te": 0.713, "tail_be": 2.388},
+    'C182': {"wing_x": 0.25, "root": 1.819, "tip": 1.367, "stab_x": 0.8, "stab_span": 3.829, "stab_root": 1.224, "stab_tip": 0.968, "stab_sweep": 0.0, "fin_x": 0.835, "fin_root": 2.189, "fin_tip": 0.95, "fin_h": 1.595, "fin_sweep": 41.25, "dorsal": 0.713, "tail_len": 4.327, "tail_bot": 0.482, "tail_be": 1.95},
+    'C206': {"wing_x": 0.22, "root": 1.847, "tip": 1.313, "stab_x": 0.755, "stab_span": 4.299, "stab_root": 1.156, "stab_tip": 1.022, "stab_sweep": 0.0, "fin_x": 0.815, "fin_root": 2.335, "fin_tip": 0.953, "fin_h": 1.68, "fin_sweep": 40.0, "dorsal": 0.562, "tail_len": 4.102, "tail_top": 0.477, "tail_bot": 0.343, "tail_te": 0.8, "tail_be": 2.038},
+    'C210': {"wing_x": 0.245, "root": 1.807, "tip": 1.253, "sweep": 0.25, "stab_x": 0.78, "stab_span": 4.396, "stab_root": 1.312, "stab_tip": 0.929, "stab_sweep": 0.0, "fin_x": 0.825, "fin_root": 1.679, "fin_tip": 0.813, "fin_h": 1.754, "fin_sweep": 38.75, "dorsal": 0.863, "tail_len": 3.086, "tail_top": 0.705, "tail_bot": 0.535, "tail_te": 0.8, "tail_be": 1.163},
+    'C25C': {"fin_x": 0.84, "fin_root": 3.061, "fin_tip": 1.829, "fin_h": 2.581, "fin_sweep": 47.5, "dorsal": 0.425, "tail_len": 2.264, "tail_top": 0.57, "tail_bot": 0.603, "tail_te": 1.562, "tail_be": 1.525},
+    'C25M': {"fin_root": 3.67, "fin_tip": 1.829, "fin_h": 2.47, "fin_sweep": 42.5, "dorsal": 0.988, "tail_len": 2.182, "tail_top": 0.552, "tail_bot": 0.603, "tail_te": 0.95},
+    'C525': {"fin_x": 0.8, "fin_root": 2.824, "fin_tip": 1.97, "fin_h": 2.106, "fin_sweep": 46.25, "dorsal": 0.275, "tail_len": 2.167, "tail_top": 0.623, "tail_bot": 0.69, "tail_te": 1.3, "tail_be": 1.262},
+    'C550': {"wing_x": 0.445, "root": 2.769, "tip": 1.386, "stab_x": 0.835, "stab_root": 2.132, "stab_tip": 0.832, "fin_x": 0.81, "fin_root": 3.848, "fin_tip": 0.896, "fin_h": 2.349, "fin_sweep": 45.0, "dorsal": 0.425, "tail_len": 3.321, "tail_top": 0.833, "tail_te": 1.387},
+    'C560': {"fin_x": 0.8, "fin_root": 3.499, "fin_tip": 0.851, "fin_h": 2.349, "fin_sweep": 50.0, "dorsal": 0.463, "tail_len": 3.112, "tail_te": 2.35},
+    'C650': {"fin_root": 3.071, "fin_tip": 2.216, "fin_h": 2.401, "fin_sweep": 45.0, "dorsal": 0.237, "tail_len": 2.505, "tail_top": 0.797, "tail_bot": 0.69, "tail_te": 1.65},
+    'C680': {"wing_x": 0.455, "root": 3.991, "tip": 1.22, "stab_span": 9.02, "stab_root": 2.417, "stab_tip": 0.898, "fin_x": 0.8, "fin_root": 3.617, "fin_h": 2.807, "fin_sweep": 45.0, "dorsal": 0.087, "tail_len": 2.386, "tail_top": 0.657, "tail_te": 2.175, "tail_be": 1.262},
+    'C82R': {"wing_x": 0.22, "root": 1.899, "tip": 1.378, "stab_x": 0.775, "stab_span": 3.74, "stab_root": 1.213, "stab_tip": 0.922, "stab_sweep": 0.0, "fin_x": 0.82, "fin_root": 1.744, "fin_tip": 0.903, "fin_h": 1.798, "fin_sweep": 37.5, "dorsal": 0.863, "tail_len": 3.5, "tail_top": 0.512, "tail_bot": 0.43, "tail_te": 0.8, "tail_be": 2.038},
+    'CH7A': {"wing_x": 0.195, "root": 1.713, "tip": 1.549, "stab_x": 0.835, "stab_span": 3.3, "stab_root": 0.978, "stab_tip": 0.735},
+    'DH8A': {"fin_x": 0.77, "fin_root": 8.17, "fin_tip": 3.024, "fin_h": 4.418, "dorsal": 1.137, "tail_bot": 0.69, "tail_te": 1.3},
+    'DH8B': {"fin_x": 0.78, "fin_root": 6.796, "fin_tip": 2.88, "fin_h": 4.293, "dorsal": 1.137, "tail_len": 2.33, "tail_top": 0.715, "tail_bot": 0.585, "tail_te": 2.175},
+    'DH8C': {"fin_x": 0.77, "fin_root": 9.762, "fin_tip": 3.168, "dorsal": 1.137, "tail_len": 2.775, "tail_top": 0.767, "tail_bot": 0.655, "tail_te": 1.475},
+    'E50P': {"fin_x": 0.79, "fin_root": 3.516, "fin_tip": 2.203, "fin_h": 1.813, "fin_sweep": 37.0, "dorsal": 0.988, "tail_len": 2.947, "tail_top": 0.605, "tail_bot": 0.41, "tail_te": 0.775, "tail_be": 1.875},
+    'E55P': {"fin_x": 0.78, "fin_root": 4.265, "fin_tip": 2.313, "fin_h": 2.232, "fin_sweep": 37.0, "dorsal": 0.988, "tail_len": 2.55, "tail_top": 0.885, "tail_bot": 0.55, "tail_te": 2.525, "tail_be": 1.525},
+    'EA50': {"fin_x": 0.795, "fin_root": 3.438, "fin_tip": 1.44, "fin_h": 2.34, "fin_sweep": 45.0, "dorsal": 0.988, "tail_len": 3.709, "tail_top": 0.675, "tail_bot": 0.69, "tail_te": 2.35, "tail_be": 1.0},
+    'F100': {"fin_x": 0.84, "fin_root": 6.401, "fin_tip": 3.84, "fin_h": 3.158, "fin_sweep": 47.0, "dorsal": 0.688, "tail_len": 2.55, "tail_top": 0.92, "tail_bot": 0.568, "tail_te": 1.825, "tail_be": 1.0},
+    'GA5C': {"fin_x": 0.79, "fin_root": 5.52, "fin_tip": 3.557, "fin_h": 3.324, "fin_sweep": 50.0, "dorsal": 0.988, "tail_len": 3.042, "tail_top": 0.57, "tail_bot": 0.585, "tail_te": 1.125},
+    'GA6C': {"fin_x": 0.805, "fin_root": 8.182, "fin_tip": 3.557, "fin_h": 3.601, "fin_sweep": 43.75, "dorsal": 0.988, "tail_len": 3.021, "tail_top": 0.675, "tail_te": 0.775},
+    'GLF4': {"fin_x": 0.785, "fin_root": 5.712, "fin_tip": 4.043, "fin_h": 3.241, "fin_sweep": 40.0, "dorsal": 0.425, "tail_len": 3.119, "tail_top": 0.693, "tail_bot": 0.69, "tail_te": 1.475, "tail_be": 1.7},
+    'GLF5': {"fin_x": 0.81, "fin_root": 5.496, "fin_tip": 3.37, "fin_h": 3.324, "dorsal": 0.988, "tail_len": 3.57, "tail_top": 0.693, "tail_bot": 0.655, "tail_te": 1.65, "tail_be": 2.225},
+    'HDJT': {"root": 1.995, "tip": 0.96, "sweep": 6.0, "stab_span": 4.848, "stab_root": 1.848, "stab_tip": 0.604, "fin_root": 3.424, "fin_tip": 1.996, "fin_h": 2.106, "fin_sweep": 43.75, "dorsal": 0.988, "tail_len": 2.362, "tail_top": 0.552, "tail_bot": 0.672, "tail_te": 2.438, "tail_be": 1.7},
+    'J3': {"wing_x": 0.19, "root": 1.621, "tip": 1.549, "stab_x": 0.82, "stab_span": 2.835, "stab_root": 1.046, "stab_tip": 0.84, "stab_sweep": 0.0},
+    'LJ35': {"fin_x": 0.785, "fin_root": 3.337, "fin_tip": 2.859, "fin_h": 1.738, "fin_sweep": 26.75, "dorsal": 0.688, "tail_len": 3.6, "tail_top": 0.43, "tail_bot": 0.55, "tail_te": 0.775, "tail_be": 1.175},
+    'LJ40': {"wing_x": 0.49, "root": 3.134, "tip": 1.108, "sweep": 19.0, "stab_span": 4.463, "stab_root": 1.102, "stab_tip": 0.436, "stab_sweep": 30.4},
+    'LJ45': {"wing_x": 0.48, "root": 3.331, "tip": 1.231, "sweep": 19.0, "stab_span": 5.562, "stab_root": 1.24, "stab_tip": 0.349, "stab_sweep": 27.4},
+    'P208': {"wing_x": 0.27, "root": 1.596, "tip": 1.296, "stab_x": 0.86, "stab_root": 0.749, "stab_tip": 0.684, "fin_x": 0.81, "fin_root": 1.439, "fin_tip": 0.726, "fin_h": 1.134, "fin_sweep": 40.0, "dorsal": 0.188, "tail_len": 4.201, "tail_top": 0.53, "tail_bot": 0.168, "tail_te": 0.8, "tail_be": 2.737},
+    'P28B': {"fin_x": 0.805, "fin_root": 1.694, "fin_tip": 0.616, "fin_sweep": 40.0, "tail_len": 2.511, "tail_top": 0.547, "tail_bot": 0.325},
+    'P28R': {"wing_x": 0.3, "root": 1.678, "tip": 1.331, "stab_x": 0.87, "stab_span": 4.075, "stab_root": 0.929, "stab_tip": 0.718, "stab_sweep": 6.0},
+    'P28T': {"wing_x": 0.32, "root": 1.786, "tip": 1.452, "stab_span": 4.477, "stab_tip": 0.77, "stab_sweep": 3.0},
+    'P32R': {"wing_x": 0.285, "root": 1.683, "tip": 1.27, "stab_x": 0.885, "stab_span": 4.049, "stab_root": 1.007, "stab_tip": 0.756, "stab_sweep": 8.0, "fin_x": 0.83, "fin_root": 1.91, "fin_tip": 0.616, "fin_h": 1.17, "fin_sweep": 40.0, "dorsal": 0.45, "tail_len": 3.064, "tail_top": 0.512, "tail_bot": 0.378, "tail_te": 0.8, "tail_be": 1.512},
+    'PA18': {"wing_x": 0.21, "root": 1.621, "tip": 1.382, "stab_x": 0.8, "stab_root": 1.167, "stab_tip": 0.808, "stab_sweep": 6.0, "fin_x": 0.78, "fin_tip": 0.543, "fin_h": 0.948, "fin_sweep": 38.75, "dorsal": 0.075, "tail_len": 2.995, "tail_top": 0.547, "tail_bot": 0.343, "tail_te": 0.8, "tail_be": 0.988},
+    'PA31': {"fin_x": 0.82, "fin_root": 2.065, "fin_tip": 0.702, "fin_sweep": 40.0, "dorsal": 0.75, "tail_len": 2.436, "tail_top": 0.512, "tail_bot": 0.675, "tail_te": 2.2},
+    'PA34': {"wing_x": 0.3, "root": 1.594, "tip": 1.478, "stab_x": 0.86, "stab_span": 3.895, "stab_root": 0.876, "stab_tip": 0.77, "stab_sweep": 2.0, "fin_x": 0.825, "fin_root": 1.713, "fin_tip": 0.82, "fin_h": 1.52, "dorsal": 0.6, "tail_len": 2.912, "tail_top": 0.39, "tail_bot": 0.325, "tail_te": 0.8, "tail_be": 1.775},
+    'PA44': {"wing_x": 0.29, "root": 1.956, "tip": 1.459, "sweep": 2.5, "stab_span": 3.414, "stab_root": 0.876, "stab_tip": 0.735, "fin_x": 0.805, "fin_root": 1.492, "fin_tip": 0.998, "fin_h": 1.09, "fin_sweep": 37.5, "dorsal": 0.263, "tail_len": 2.982, "tail_top": 0.32, "tail_bot": 0.29, "tail_te": 0.8, "tail_be": 0.812},
+    'PA46': {"wing_x": 0.32, "root": 1.696, "tip": 1.056, "stab_x": 0.86, "stab_span": 4.499, "stab_root": 0.968, "stab_tip": 0.63, "stab_sweep": 6.0, "fin_x": 0.78, "fin_root": 1.347, "fin_tip": 0.878, "fin_h": 1.43, "fin_sweep": 40.0, "dorsal": 0.263, "tail_len": 2.134, "tail_top": 0.565, "tail_bot": 0.535, "tail_te": 1.85},
+    'PC12': {"wing_x": 0.36, "root": 2.29, "stab_span": 5.38, "stab_root": 1.651, "stab_tip": 0.599, "stab_sweep": 0.0, "fin_x": 0.82, "fin_root": 3.608, "fin_tip": 1.378, "fin_h": 1.908, "fin_sweep": 45.0, "dorsal": 1.137, "tail_len": 2.505, "tail_top": 0.54, "tail_bot": 0.463, "tail_te": 0.775, "tail_be": 1.962},
+    'PC21': {"fin_x": 0.78, "fin_root": 1.688, "fin_tip": 0.695, "fin_h": 1.71, "fin_sweep": 32.5, "dorsal": 1.012, "tail_len": 3.059, "tail_top": 0.583, "tail_bot": 0.5, "tail_te": 1.587, "tail_be": 1.075},
+    'PC7': {"wing_x": 0.33, "root": 1.925, "tip": 1.21, "stab_x": 0.86, "stab_span": 3.402, "stab_root": 1.291, "stab_tip": 0.855, "stab_sweep": 8.0, "fin_x": 0.745, "fin_root": 1.804, "fin_tip": 0.764, "fin_h": 1.494, "fin_sweep": 26.25, "dorsal": 0.637, "tail_len": 4.333, "tail_top": 0.39, "tail_bot": 0.062, "tail_te": 0.8, "tail_be": 2.737},
+    'PRM1': {"fin_x": 0.76, "fin_root": 4.614, "fin_tip": 2.448, "fin_h": 1.908, "fin_sweep": 39.5, "dorsal": 0.988, "tail_len": 2.713, "tail_top": 0.99, "tail_te": 1.3, "tail_be": 1.438},
+    'RV10': {"wing_x": 0.255, "root": 1.506, "tip": 1.44, "stab_x": 0.82, "stab_span": 3.793, "stab_root": 0.876, "stab_tip": 0.878, "stab_sweep": 2.0, "fin_x": 0.795, "fin_root": 1.61, "fin_tip": 0.689, "fin_h": 1.072, "fin_sweep": 28.75, "dorsal": 0.0, "tail_len": 3.764, "tail_top": 0.425, "tail_bot": 0.115, "tail_te": 0.713, "tail_be": 2.65},
+    'TBM7': {"wing_x": 0.35, "root": 1.499, "tip": 1.056, "stab_x": 0.89, "stab_span": 5.058, "stab_root": 1.252, "stab_tip": 0.765, "stab_sweep": 5.0},
+    'TBM8': {"wing_x": 0.35, "root": 2.052, "tip": 1.162, "stab_x": 0.92, "stab_span": 4.598, "stab_root": 1.252, "stab_tip": 0.878, "stab_sweep": 2.0, "fin_x": 0.79, "fin_root": 2.96, "fin_tip": 1.034, "fin_h": 1.98, "fin_sweep": 43.75, "dorsal": 0.65, "tail_len": 2.08, "tail_top": 0.698, "tail_bot": 0.655, "tail_be": 1.875},
+}
+for _c, _p in _FIT3.items():
+    if _c in SPECS and not SPECS[_c].traced:
+        SPECS[_c] = replace(SPECS[_c], **_p)
+SPECS["H25B"] = replace(SPECS["H25B"], traced="H25B")
+SPECS["H25C"] = replace(SPECS["H25C"], traced="H25B", note="drawn from the Hawker 800XP")
+for _c in ("SR20", "SR22", "S22T"):
+    SPECS[_c] = replace(SPECS[_c], traced="SR22", **({"note": "drawn from the SR22"} if _c == "SR20" else {}))
+SPECS["C68A"] = replace(SPECS["C68A"], traced="C68A")
+SPECS["TBM9"] = replace(SPECS["TBM9"], traced="TBM9")
+
+# Bristell B23 (seen in the binder; drawn from a doc8643 B23 3-view)
+add("BR23", ga("BRM Aero Bristell B23", 6.585, 10.14, root=1.35, tip=1.0, fin_h=1.3, fin_root=1.3, stab_span=2.9, wing_x=0.30))
+SPECS["BR23"] = replace(SPECS["BR23"], traced="BR23")
+SPECS["TFUN"] = replace(SPECS["TFUN"], traced="TFUN")
+
+# last binder types: tail and wing shapes fitted against doc8643 3-views
+_FIT4 = {
+    'C25A': {"root": 2.162, "stab_root": 1.848, "fin_root": 3.691, "fin_tip": 1.663, "fin_h": 2.717, "fin_sweep": 45.0, "dorsal": 0.463, "tail_len": 2.454, "tail_top": 0.71, "tail_bot": 0.69, "tail_te": 1.3, "tail_be": 2.4},
+    'C56X': {"wing_x": 0.45, "root": 2.93, "tip": 1.069, "stab_root": 1.002, "stab_tip": 0.594, "fin_x": 0.795, "fin_root": 3.45, "fin_tip": 0.681, "fin_h": 2.408, "fin_sweep": 45.0, "dorsal": 0.912, "tail_len": 2.55, "tail_top": 0.64, "tail_bot": 0.795, "tail_te": 1.3, "tail_be": 1.613},
+    'DA42': {"fin_x": 0.795, "fin_root": 1.587, "fin_tip": 1.053, "fin_h": 0.985, "dorsal": 0.0, "tail_len": 4.876, "tail_top": 0.233, "tail_bot": 0.168, "tail_te": 1.062, "tail_be": 0.725, "wing_x": 0.34, "root": 1.474, "tip": 1.08, "stab_span": 3.24, "stab_tip": 0.632, "stab_sweep": 6.0},
+}
+for _c, _p in _FIT4.items():
+    SPECS[_c] = replace(SPECS[_c], **_p)
+SPECS["A35K"] = replace(SPECS["A35K"], traced="A35K", note="stretched from the A350-900 drawing")
