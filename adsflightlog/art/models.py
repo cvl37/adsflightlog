@@ -1040,3 +1040,21 @@ for _c, (_t, _n) in {"B743": ("B742", "drawn from the 747-200"), "CRJ9": ("CRJ7"
     if _c in SPECS:
         SPECS[_c] = replace(SPECS[_c], traced=_t, **({"note": _n} if _n else {}))
 SPECS["B748"] = replace(SPECS["B748"], traced="B748")   # plan and head-on traced; side stays parametric
+
+# tail and wing shapes fitted against doc8643 3-views (tools: silhouette fit of side and plan view)
+_FIT = {
+    'E190': {"fin_x": 0.83, "fin_root": 6.77, "fin_tip": 1.6, "fin_h": 4.536, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "tip": 1.56, "sweep": 28.0, "stab_root": 3.311, "stab_tip": 1.44},
+    'E195': {"fin_x": 0.815, "fin_root": 4.988, "fin_tip": 1.482, "fin_h": 5.166, "fin_sweep": 43.5, "dorsal": 0.388, "tail_len": 3.653, "tail_bot": 0.69, "wing_x": 0.38, "root": 5.248, "tip": 1.589, "sweep": 25.75, "stab_tip": 1.056},
+    'E295': {"fin_x": 0.82, "fin_root": 5.529, "fin_tip": 1.814, "fin_h": 6.27, "fin_sweep": 41.0, "dorsal": 0.05, "tail_len": 2.595, "tail_top": 0.835, "tail_bot": 0.655, "tail_te": 2.175, "tail_be": 1.087, "wing_x": 0.345, "root": 6.111, "tip": 1.856, "sweep": 26.5, "stab_span": 11.162, "stab_tip": 1.361, "stab_sweep": 31.0},
+    'BCS3': {"fin_x": 0.78, "fin_root": 5.355, "fin_tip": 1.672, "fin_sweep": 43.0, "dorsal": 0.487, "tail_len": 3.68, "tail_top": 0.695, "tail_bot": 0.7, "tail_be": 1.0},
+    'BCS1': {},
+    'A359': {"fin_x": 0.865, "fin_root": 6.602, "fin_tip": 2.72, "fin_h": 8.1, "dorsal": 0.263, "tail_len": 2.55, "tail_top": 0.73, "tail_bot": 0.605, "tail_te": 1.65, "tail_be": 1.262, "wing_x": 0.34, "root": 12.854, "tip": 2.342, "stab_x": 0.875, "stab_span": 20.79, "stab_root": 5.673, "stab_tip": 2.42},
+    'E170': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
+    'E75L': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
+    'E75S': {"fin_x": 0.83, "fin_sweep": 41.0, "tail_top": 0.73, "tail_bot": 0.655, "tail_te": 1.65, "wing_x": 0.38, "sweep": 28.0},
+    'E290': {"fin_x": 0.82, "fin_sweep": 41.0, "dorsal": 0.05, "tail_top": 0.835, "tail_bot": 0.655, "tail_te": 2.175, "tail_be": 1.087, "wing_x": 0.345, "sweep": 26.5},
+}
+for _c, _p in _FIT.items():
+    if _c in SPECS:
+        SPECS[_c] = replace(SPECS[_c], **_p)
+SPECS["A359"] = replace(SPECS["A359"], traced="A359")   # side and head-on traced; plan view fitted
