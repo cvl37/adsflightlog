@@ -29,6 +29,10 @@ class ArtTest(unittest.TestCase):
         self.assertEqual(art.key_for("B77L", "L2J", "H", "MPH"), "B77L-F")
         self.assertEqual(art.key_for("B77L", "L2J", "H", "KLM"), "B77L")
         self.assertEqual(art.key_for("C172", "L1P", "L", "MPH"), "C172")  # no freighter of a Cessna
+        self.assertEqual(art.key_for("B748", "L4J", "H", "CPA"), "B748-F")  # Cathay's 747-8s are all freighters
+        self.assertEqual(art.key_for("B748", "L4J", "H", "DLH"), "B748")
+        self.assertEqual(art.spec("B748-F").name, "Boeing 747-8F")
+        self.assertTrue(art.spec("B748-F").freighter)
 
     def test_special_angles_only_for_epic_and_up(self):
         self.assertEqual(art.view_for("484abc", "rare"), "side")

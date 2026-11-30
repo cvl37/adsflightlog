@@ -1515,3 +1515,12 @@ _FIT_A220 = {
 }
 for _c, _p in _FIT_A220.items():
     SPECS[_c] = replace(SPECS[_c], **_p)
+
+# Dedicated freighter drawings (used for "<code>-F" keys instead of only dropping the windows): the 747-400F
+# and 747-8F keep the short 747-200 upper deck (Boeing 747-8 ACAPS D6-58326-3, 747-8F 3-view) and have the
+# nose cargo door. Drawn parametric in every style, as the traced outlines are the passenger versions.
+FREIGHTER: dict[str, Spec] = {
+    code: replace(SPECS[code], name=name, freighter=True, traced="", nose_top=hump(16.5, 23.0), upper_deck=0.30,
+                  upper_win_to=0.0, note="")
+    for code, name in (("B744", "Boeing 747-400F"), ("B748", "Boeing 747-8F"))
+}

@@ -647,8 +647,9 @@ def side(s: Spec) -> str:
         cw = min(3.6, 0.07 * L)
         cx = 0.74 * L if not s.upper_deck else 0.70 * L
         c.rrect(cx, 0.36 * D, cw, 0.5 * D, 0.25, fill="none", stroke=LINE, sw=0.8)
-        if s.upper_deck:  # 747F nose door hinge line
-            c.line([(b.Ln * 0.95, b.top(b.Ln * 0.95) - 0.02), (b.Ln * 1.05, b.bot(b.Ln * 1.05) + 0.4 * D)], sw=0.7)
+        if s.upper_deck:  # 747F nose cargo door: break line just behind the flight deck, down to the chin
+            k = L / 70.0
+            c.line([(6.9 * k, 0.88 * D), (6.4 * k, 0.45 * D), (5.6 * k, b.bot(5.6 * k) + 0.03 * D)], sw=0.7)
     if s.windows and not s.freighter:
         def row(y, x0, x1):
             x = x0

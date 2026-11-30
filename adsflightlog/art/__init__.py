@@ -51,6 +51,9 @@ CARGO = {
     "ABX", "PAC", "SOO", "NPT", "AZG", "CTJ", "FRH", "TMN", "LCO",
 }
 
+# Airline fleets of a type that are all freighters although the airline also flies passengers.
+FREIGHTER_FLEETS = {("CPA", "B748")}
+
 _generic_specs = {
     "_JET": replace(models.SPECS["A320"], name="Twin-engined jet", wingtip="plain", doors=(0.1, 0.82), exits=()),
     "_WIDE": replace(models.SPECS["B763"], name="Twin-engined widebody"),
@@ -63,7 +66,7 @@ def spec(key: str) -> draw.Spec | None:
     base = key[:-2] if freighter else key
     s = models.SPECS.get(base) or _generic_specs.get(base)
     if s and freighter:
-        s = replace(s, freighter=True, name=s.name + " (freighter)")
+        s = models.FREIGHTER.get(base) or replace(s, freighter=True, name=s.name + " (freighter)")
     return s
 
 
@@ -85,7 +88,8 @@ def key_for(type_code: str | None, desc: str | None = None, wtc: str | None = No
             key = GENERIC.get(f"{d[:3]}/{w}") or GENERIC.get(d[:3])
         key = key or "_JET"
     s = spec(key)
-    if operator and operator.upper() in CARGO and s and has_freighter(s):
+    cargo = operator and (operator.upper() in CARGO or (operator.upper(), t) in FREIGHTER_FLEETS)
+    if cargo and s and has_freighter(s):
         key += "-F"
     return key
 
