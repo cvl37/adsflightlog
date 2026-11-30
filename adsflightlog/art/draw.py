@@ -181,6 +181,7 @@ class Tip:
     blend: float = 0.0
     cant: float = 0.0            # outward lean from vertical (deg), head-on and plan views
     reach: float = 0.0           # extra span the device adds per side (m), head-on and plan views
+    down_cant: float | None = None  # outward lean of the lower element from vertical (deg); None = half the upper
 
 
 @dataclass
@@ -208,6 +209,8 @@ class Spec:
     root: float = 6.0
     tip: float = 1.5
     sweep: float = 25.0
+    sweep_in: float | None = None  # inboard leading-edge sweep (deg) out to le_break; None = sweep (straight LE)
+    le_break: float = 0.0        # where the inboard LE meets the outboard one (fraction of the semispan); 0 = kink
     dihedral: float = 5.0
     kink: float = 0.0            # TE kink at fraction of semispan (0 = none)
     kink_chord: float = 0.0      # chord at the kink
@@ -319,6 +322,22 @@ class Spec:
 
 
 # ---------------------------------------------------------------- class defaults
+def wing_le_fn(s: Spec, wx: float, semi: float):
+    """Leading edge x at z metres outboard of the wing root: straight at `sweep`, or cranked (a more
+    swept inboard part out to `le_break`, then `sweep`)."""
+    tans = math.tan(math.radians(s.sweep))
+    if s.sweep_in is None:
+        return lambda z: wx + z * tans
+    zb = (s.le_break or s.kink) * semi
+    tin = math.tan(math.radians(s.sweep_in))
+    return lambda z: wx + min(z, zb) * tin + max(0.0, z - zb) * tans
+
+
+def le_pts(s: Spec, semi: float) -> list:
+    """Spanwise stations (m outboard of the root) where the leading edge bends."""
+    return [(s.le_break or s.kink) * semi] if s.sweep_in is not None else []
+
+
 def stab_dih(s: Spec) -> float:
     """Stabiliser dihedral (deg): measured, or a typical value for the class."""
     if s.stab_dihedral is not None and s.stab_dihedral != -1:
@@ -446,8 +465,7 @@ def side(s: Spec) -> str:
     tand = math.tan(math.radians(s.dihedral))
     tans = math.tan(math.radians(s.sweep))
 
-    def wing_le(z):  # z = metres outboard of the root
-        return wx + z * tans
+    wing_le = wing_le_fn(s, wx, semi)  # z = metres outboard of the root
 
     def wing_chord(z):
         r = z / semi if semi else 0
@@ -674,7 +692,7 @@ def side(s: Spec) -> str:
     # ---- near wing
     zt = semi
     zk = s.kink * semi if s.kink else None
-    le = [(wing_le(0), wing_y(0)), (wing_le(zt), wing_y(zt))]
+    le = [(wing_le(z), wing_y(z)) for z in [0.0] + le_pts(s, semi) + [zt]]
     te = [(wing_le(zt) + s.tip, wing_y(zt))]
     if zk:
         te.append((wing_le(zk) + wing_chord(zk), wing_y(zk)))
@@ -684,10 +702,10 @@ def side(s: Spec) -> str:
         th = 0.16 * s.root
         wpts = [(le[0][0], le[0][1] + th * 0.5)] + le[1:] + te + [(le[0][0] + 0.1 * s.root, le[0][1] - th * 0.4)]
     else:
-        wpts = [(le[0][0], le[0][1] + th)] + [(le[1][0], le[1][1] + th * 0.25)] + te
+        wpts = [(le[0][0], le[0][1] + th)] + [(x, y + th * 0.25) for x, y in le[1:]] + te
     c.poly(wpts, fill=WING, stroke=LINE, sw=0.7)
     # leading-edge highlight & flap line
-    c.line([(le[0][0] + 0.02 * s.root, le[0][1] + th * 0.7), (le[1][0] + 0.05, le[1][1] + th * 0.15)], stroke="#ffffff", sw=1.0)
+    c.line([(le[0][0] + 0.02 * s.root, le[0][1] + th * 0.7), (le[-1][0] + 0.05, le[-1][1] + th * 0.15)], stroke="#ffffff", sw=1.0)
     fl = [(wing_le(z) + 0.72 * wing_chord(z), wing_y(z)) for z in (0.05 * semi, 0.7 * semi)]
     c.line(fl, sw=0.55)
     if s.strut:
@@ -1120,14 +1138,13 @@ def top(s: Spec, below: bool = False) -> str:
         c0, r0 = (s.kink_chord, s.kink) if s.kink else (s.root, 0.0)
         return c0 + (s.tip - c0) * (r - r0) / (1 - r0)
 
-    def le(z):
-        return wx + z * tans
+    le = wing_le_fn(s, wx, semi)
 
     rake = s.wingtip == "raked"
 
     def half_wing(sign):
         zs = [0.0] + ([s.kink * semi] if s.kink else []) + [semi]
-        lep = [(le(0), W / 2 * 0.95)]
+        lep = [(le(0), W / 2 * 0.95)] + [(le(z), W / 2 + z) for z in le_pts(s, semi)]
         if rake:
             lep.append((le(semi * 0.9), W / 2 + semi * 0.9))
             lep.append((le(semi) + s.tip * 0.75, W / 2 + semi))
@@ -1628,7 +1645,8 @@ def tipdev_front(c: Canvas, T: Tip, x: float, y: float, k: int, w: float):
                    fill=WHITE, stroke=LINE, sw=0.6)
     if T.down:
         h = T.down
-        c.poly([(x, y), (x + k * ct * h * 0.5, y - h), (x - k * (w - ct * h * 0.5), y - h), (x - k * w * 1.4, y)],
+        cd = math.tan(math.radians(T.down_cant)) if T.down_cant is not None else ct * 0.5
+        c.poly([(x, y), (x + k * cd * h, y - h), (x - k * (w - cd * h), y - h), (x - k * w * 1.4, y)],
                fill=WHITE, stroke=LINE, sw=0.6)
 
 
