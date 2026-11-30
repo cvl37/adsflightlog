@@ -70,8 +70,10 @@ While doing so:
   - what was wrong, with numbers;
   - sources and caveats;
   - which siblings stayed on the old spec;
-  - any new opt-in `draw.py` field. A new field goes in before the family that needs it.
-    The regression check must still show only the families of this pass.
+  - any new `draw.py` field. A field that helps every type gets a class default (see
+    generate-three-view-vector-image step 3). It goes in as its own commit before the
+    family, with before/after sheets across classes. The family's regression check then
+    runs against that commit, so it shows only the families of this pass.
 - Keep the user posted with a short line when a family is measured and when it fits.
 - Don't commit between families. If a family runs into trouble, stop that family, report
   what's missing, and carry on with the others. Examples of trouble: no usable references,

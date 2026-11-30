@@ -151,10 +151,19 @@ Field meanings that are easy to get wrong:
 | `root_fairing` | (m ahead of `wing_x`, m behind, top fraction of D); `belly_fairing` = its bulge below the keel (m) |
 | `gear_h` | keel above the ground; `nose_gear` / `main_gear` from the gear lines; `wheel_d` and `nose_wheel_d` from the tyre sizes; `track` |
 
-If the aircraft has a feature the Spec can't express, add an **opt-in** field to
-`draw.py`. Its default must reproduce the old output exactly, so other types stay
-byte-identical. Wire it into every view it shows in. Never change an existing default as
-part of a family pass.
+If the aircraft has a feature the Spec can't express, add a field to `draw.py`. **Improvements
+are for every type** (the user's choice). Give the field a default that is right for most aircraft,
+by class where needed: jet/prop/light aircraft/helicopter, T-tail, high wing. See the resolvers next
+to `Body`: `stab_dih`, `flap_tracks`, `root_fairing`, `belly_line` and `cowl_fn`. Measured values
+then refine it per type. A type opts out only where the default is wrong for it. Wire the field
+into every view it shows in. Such a change moves many types, so:
+- check a sample of every class with before/after sheets
+  (`sheet.py <codes> --old <base>`: airliners, regional jets, bizjets, turboprops, light aircraft);
+- run `regress.py` without `--expect` and read the list of changed types;
+- show the user before merging.
+
+Keep a family pass (values only) separate from a defaults change (draw.py), so each can be judged
+on its own.
 
 ## 4. Check against the references
 
