@@ -24,40 +24,126 @@ def fan(z, dia, length, fwd=0.65, drop=0.2, chevrons=False):
     return Engine("wing", z=z, dia=dia, length=length, fwd=fwd, drop=drop, chevrons=chevrons)
 
 
-# ------------------------------------------------------------ Boeing 737
-B737NG = Spec(
-    "Boeing 737-800", L=39.5, D=4.01, W=3.76, span=35.8,
-    nose_top=((0.0, 0.33), (0.25, 0.41), (0.5, 0.46), (1.0, 0.52), (1.5, 0.57), (1.75, 0.63), (2.0, 0.69),
-              (2.5, 0.77), (3.0, 0.81), (3.5, 0.85), (4.0, 0.88), (4.5, 0.91), (5.0, 0.94), (6.0, 0.97), (7.0, 0.98),
-              (8.25, 1.0)),
-    nose_bot=((0.0, 0.31), (0.25, 0.22), (0.5, 0.19), (1.0, 0.13), (1.5, 0.09), (2.0, 0.05), (2.5, 0.02), (3.0, 0.0)),
-    ck=(1.5, 2.95, 0.58, 0.65, 0.65, 0.53),
-    tail_len=3.1, tail_top=0.80, tail_bot=0.62,
-    wing_x=0.385, root=7.3, kink=0.33, kink_chord=4.3, tip=1.25, sweep=27, dihedral=6,
-    wingtip="winglet", winglet_h=2.4,
-    fin_x=0.80, fin_root=6.6, fin_tip=1.6, fin_h=6.6, fin_sweep=37, dorsal=0.45,
-    stab_x=0.875, stab_span=14.35, stab_root=3.8, stab_tip=1.1, stab_sweep=31, stab_y=0.62,
-    win_y=0.60, win_from=0.13, win_to=0.81, win_pitch=0.51,
-    doors=(0.11, 0.82), exits=(0.415, 0.445),
-    engines=[Engine("wing", z=0.19, dia=2.0, length=3.6, fwd=0.72, gc=0.46)],
-    gear_h=1.10, nose_gear=0.101, main_gear=(0.47,), wheel_d=1.14,
-    belly_fairing=0.25,
-)
-add("B738", B737NG)
-add("B737", replace(B737NG, name="Boeing 737-700", L=33.6, doors=(0.11, 0.81), exits=(0.43,), wing_x=0.37))
-add("B739", replace(B737NG, name="Boeing 737-900", L=42.1, doors=(0.09, 0.83), exits=(0.40, 0.44, 0.71)))
-add("B736", replace(B737NG, name="Boeing 737-600", L=31.2, wingtip="plain", span=34.3, doors=(0.12, 0.81), exits=(0.43,), wing_x=0.36))
+def wing_abs(L, W, span, root, kink, tip, z_kink, *, crank=True):
+    """Wing fields from a measured planform in absolute metres (x from the nose tip, z from the
+    centreline): root = (LE, TE) at the side of the body (z = W/2), kink = (LE, TE) at z_kink (where
+    the unswept inboard trailing edge ends and, with crank, the more swept inboard leading edge
+    meets the outboard one), tip = (LE, TE) at z = span/2 with the LE extended to the tip."""
+    import math
+    semi = span / 2 - W / 2
+    zk = z_kink - W / 2
+    sw = math.degrees(math.atan((tip[0] - kink[0]) / (span / 2 - z_kink)))
+    sw_in = math.degrees(math.atan((kink[0] - root[0]) / zk))
+    out = dict(span=span, wing_x=root[0] / L, root=round(root[1] - root[0], 3), kink=round(zk / semi, 4),
+               kink_chord=round(kink[1] - kink[0], 3), tip=round(tip[1] - tip[0], 3))
+    if crank:
+        out.update(sweep=round(sw, 2), sweep_in=round(sw_in, 2))
+    else:
+        out.update(sweep=round(math.degrees(math.atan((tip[0] - root[0]) / semi)), 2))
+    return out
 
-B737MAX = replace(
-    B737NG, name="Boeing 737 MAX 8", span=35.9, wingtip="at", winglet_h=2.0,
-    tail_len=3.3, tail_top=0.78, tail_bot=0.66,
-    engines=[Engine("wing", z=0.19, dia=2.25, length=4.2, fwd=0.80, gc=0.43, chevrons=True)],
-    gear_h=1.25,
+
+def fan_abs(w, L, W, z, inlet, cowl_end, dia, gc, *, core_end=None, **kw):
+    """Wing-mounted fan placed in metres: nacelle centre z from the centreline, inlet lip and fan-cowl
+    end x from the nose; w = the wing fields from wing_abs (length = fan cowl / 0.8, as Engine expects)."""
+    import math
+    semi = w["span"] / 2 - W / 2
+    zz = z - W / 2
+    zb = w["kink"] * semi
+    tin = math.tan(math.radians(w.get("sweep_in", w["sweep"])))
+    le = w["wing_x"] * L + min(zz, zb) * tin + max(0.0, zz - zb) * math.tan(math.radians(w["sweep"]))
+    length = (cowl_end - inlet) / 0.8
+    core = (core_end - cowl_end) / length if core_end else 0.12
+    return Engine("wing", z=round(zz / semi, 4), dia=dia, length=round(length, 3), fwd=round((le - inlet) / length, 3),
+                  gc=gc, core=round(core, 3), **kw)
+
+
+# ------------------------------------------------------------ Boeing 737
+# Sources: Boeing "737 Airplane Characteristics for Airport Planning" D6-58325-7 Rev C (Oct 2025,
+# 737-600/-700/-800/-900, incl. winglet versions) and D6-58325-6 Rev E (Nov 2023, 737-300/-400/-500): their
+# 3-views are vector drawings in the PDF, so outlines were cut numerically (nose, tail cone, fin, stabiliser,
+# planform, doors, exits, nacelle, head-on dihedral); 737 MAX D6-38A004 Rev K (Jul 2025, raster 3-views:
+# windows, tail cone, LEAP-1B nacelle, split winglet, keel 1.27-1.55 m). Plugs from the labelled fuselage
+# lengths, wheelbases and inlet positions. L is the FUSELAGE length (38.02 m on the -800); the 39.47 m
+# overall length runs to the stabiliser tips. Fin, stabiliser and wing differ per generation (the
+# Classic has a 6.2 m fin and a 28.9 m wing). Both wings have a more swept inboard leading edge out to
+# the engine. Positions are metres from the nose tip of the -800 / -300 / MAX 8 and move with the plugs
+# ahead of (fwd) and behind (aft) the wing.
+_NG_NOSE = dict(
+    nose_top=((0.0, 0.367), (0.05, 0.428), (0.1, 0.448), (0.25, 0.487), (0.5, 0.527), (0.75, 0.560), (1.0, 0.596),
+              (1.25, 0.637), (1.5, 0.690), (1.75, 0.739), (2.0, 0.777), (2.5, 0.836), (3.0, 0.876), (3.5, 0.902),
+              (4.0, 0.918), (4.5, 0.937), (5.0, 0.952), (5.5, 0.963), (6.0, 0.973), (7.0, 0.994), (8.0, 1.0)),
+    nose_bot=((0.0, 0.367), (0.05, 0.307), (0.1, 0.283), (0.25, 0.245), (0.5, 0.209), (0.75, 0.177), (1.0, 0.146),
+              (1.25, 0.117), (1.5, 0.094), (1.75, 0.074), (2.0, 0.057), (2.5, 0.023), (3.0, 0.007), (3.5, 0.0)),
+    ck=(1.5, 2.95, 0.58, 0.65, 0.65, 0.53), belly_line=0.30,
 )
-add("B38M", B737MAX)
-add("B37M", replace(B737MAX, name="Boeing 737 MAX 7", L=35.6, doors=(0.11, 0.81), exits=(0.43,), wing_x=0.37))
-add("B39M", replace(B737MAX, name="Boeing 737 MAX 9", L=42.2, doors=(0.09, 0.83), exits=(0.40, 0.44, 0.71)))
-add("B3XM", replace(B737MAX, name="Boeing 737 MAX 10", L=43.8, doors=(0.09, 0.84), exits=(0.39, 0.43, 0.71), gear_h=1.4))
+# 737NG blended winglet (-800W page): 2.85 m above the tip chord, top chord 0.56 m starting 1.84 m aft
+# of the tip LE, ~14 deg cant, adds 0.74 m a side (35.79 m)
+NG_WINGLET = Tip(up=2.85, up_le=1.84, up_c=0.56, x0=0.0, x1=1.5, blend=1.0, cant=14, reach=0.74)
+# MAX "AT" split winglet: the blades split at z = 16.65 m; upper blade 2.2 m up, leaning out 31 deg; lower
+# blade 0.74 m down, leaning out 61 deg; 35.92 m over the blade tips
+MAX_AT = Tip(up=2.2, up_le=1.7, up_c=0.35, x0=0.05, x1=1.6, down=0.74, down_le=1.15, down_c=0.3,
+             cant=31, down_cant=61, reach=1.31)
+
+
+def _b737(base, name, fwd, aft, doors, exits, main_gear, *, ref_L, ref_fin, ref_stab, ref_wing, win_from=None, win_to=None,
+          ng=4.09, **kw):
+    """737 variant: fwd / aft = fuselage plugs (m) ahead of and behind the wing vs the reference
+    (ref_* in metres from the nose on the reference type); doors and exits as absolute front edges (m)."""
+    L = ref_L + fwd + aft
+    return replace(base, name=name, L=L, wing_x=(ref_wing + fwd) / L, fin_x=(ref_fin + fwd + aft) / L,
+                   stab_x=(ref_stab + fwd + aft) / L, nose_gear=ng / L, main_gear=(main_gear / L,), doors=tuple(d / L for d in doors),
+                   exits=tuple(e / L for e in exits), win_from=(win_from or doors[0] + 1.5) / L,
+                   win_to=(win_to or doors[-1] - 1.35) / L, **kw)
+
+
+# --- Next Generation (-600/-700/-800/-900): measured on the -800 (fuselage 38.02 m)
+_NGW = wing_abs(38.02, 3.76, 34.32, root=(14.98, 21.45), kink=(17.62, 21.45), tip=(23.44, 24.95), z_kink=5.70)
+B737NG = Spec(
+    "Boeing 737-800", L=38.02, D=4.01, W=3.76, **_NG_NOSE,
+    # tail cone: keel turns up 12.5 m from the end, APU cap 0.67-0.85 D
+    tail_len=3.11, tail_top=0.853, tail_bot=0.672, tail_te=6.0, tail_be=1.73,
+    # wing: LE 34.6 deg inboard, 26.9 deg outboard of the engine, unswept inboard TE to z = 5.70 m
+    **_NGW, dihedral=6.0, wing_y=0.18, wingtip="plain", look_up=0.0, wing_t=0.04,
+    flap_tracks=(0.145, 0.293, 0.468), track_len=0.9,
+    # fin: LE 35.7 deg, 7.6 m above the crown (7.78 m on the NG drawing, 7.0 m on the MAX one), long dorsal fillet
+    fin_root=5.23, fin_tip=1.18, fin_h=7.6, fin_sweep=35.7, dorsal=0.572, dorsal_h=0.204, fin_tip_r=0.6,
+    # stabiliser: 14.35 m span, 36.4 deg LE, ~8 deg dihedral (head-on view)
+    stab_span=14.35, stab_root=3.95, stab_tip=1.33, stab_sweep=36.4, stab_y=0.82, stab_dihedral=8, stab_body=0.95,
+    win_y=0.616, win_pitch=0.508,
+    # Type I doors 0.86 x 1.84 m, sill 1.41 m above the keel
+    door_w=0.86, door_y=0.358, door_h=0.467, floor_doors=True,
+    # CFM56-7B: inlet 13.52 m, fan cowl 3.24 m, flattened nacelle (1.85 m tall, ~2.3 m wide)
+    engines=[fan_abs(_NGW, 38.02, 3.76, 4.83, 13.52, 16.76, 1.85, 0.50, core_end=17.60, wide=1.35)],
+    gear_h=1.06, nose_gear=4.09 / 38.02, wheel_d=1.14, nose_wheel_d=0.69, track=5.72, belly_fairing=0.10,
+)
+_NG = dict(ref_L=38.02, ref_fin=31.84, ref_stab=33.54, ref_wing=14.98)
+B737NG = _b737(B737NG, "Boeing 737-800", 0.0, 0.0, (4.325, 31.525), (16.57, 17.66), 19.69, **_NG)
+add("B738", replace(B737NG, tipdev=NG_WINGLET, wingtip="winglet", winglet_h=2.85))
+add("B737", _b737(SPECS["B738"], "Boeing 737-700", -3.00, -2.84, (4.325, 25.69), (14.67,), 16.69, **_NG))
+add("B736", _b737(B737NG, "Boeing 737-600", -4.37, -3.86, (4.34, 23.54), (13.23,), 15.32, **_NG))
+add("B739", _b737(SPECS["B738"], "Boeing 737-900", 1.57, 1.08, (4.32, 34.21), (17.86, 18.94), 21.26, **_NG))
+add("P8", replace(_b737(B737NG, "Boeing P-8 Poseidon", 0.0, 0.0, (4.325,), (), 19.69, **_NG),
+                  span=37.64, wingtip="raked", windows=False))
+
+# --- MAX: MAX 8 = -800 fuselage with a 1.1 m longer, pointed tail cone (39.12 m), LEAP-1B, AT winglet,
+# taller nose gear (keel 1.28 m above the ground)
+_MXW = wing_abs(39.12, 3.76, 33.30, root=(14.98, 21.45), kink=(17.62, 21.45), tip=(23.18, 24.79), z_kink=5.70)
+B737MAX = replace(
+    B737NG, name="Boeing 737 MAX 8", L=39.12, **_MXW, tipdev=MAX_AT, wingtip="at", winglet_h=2.2,
+    tail_len=2.90, tail_top=0.87, tail_bot=0.74, tail_te=6.0, tail_be=1.55,
+    # LEAP-1B: inlet 13.07 m, fan cowl to 16.85 m, 2.38 m tall, nearly round head-on, chevrons
+    engines=[fan_abs(_MXW, 39.12, 3.76, 4.82, 13.07, 16.85, 2.38, 0.43, core_end=17.5, wide=1.04, chevrons=True)],
+    gear_h=1.28,
+)
+_MX = dict(ref_L=39.12, ref_fin=31.84, ref_stab=33.54, ref_wing=14.98)
+add("B38M", _b737(B737MAX, "Boeing 737 MAX 8", 0.0, 0.0, (4.63, 31.56), (16.65, 17.65), 19.69, win_to=29.95 + 0.25, **_MX))
+add("B37M", _b737(B737MAX, "Boeing 737 MAX 7", -2.23, -1.69, (4.63, 27.65), (14.42, 15.42), 17.45, **_MX))
+# MAX 9 / MAX 10: a mid-cabin exit door behind the wing
+add("B39M", _b737(B737MAX, "Boeing 737 MAX 9", 1.58, 1.06, (4.63, 26.49, 34.20), (18.23, 19.23), 21.26,
+                  win_past_doors=True, **_MX))
+add("B3XM", _b737(B737MAX, "Boeing 737 MAX 10", 2.60, 1.71, (4.63, 27.52, 35.89), (19.25, 20.25), 22.43,
+                  win_past_doors=True, gear_h=1.35, **_MX))
 
 # ------------------------------------------------------------ Airbus A320 family
 # Sources: Airbus A321 "Aircraft Characteristics - Airport and Maintenance Planning" (Mar 2022:
@@ -244,29 +330,55 @@ add("E75S", E75S)
 add("E290", E290)
 add("E295", E295)
 
-add("B733", replace(B737NG, name="Boeing 737-300", L=33.4, span=28.9, root=6.6, kink_chord=3.9, tip=1.6, sweep=26,
-                    wingtip="plain", dorsal=0.25, fin_h=6.3, stab_span=12.7, nose_tip=0.34,
-                    doors=(0.11, 0.81), exits=(0.43,), wing_x=0.37,
-                    engines=[Engine("wing", z=0.19, dia=2.0, length=3.3, fwd=0.75, gc=0.46)], gear_h=1.1))
-add("B734", replace(SPECS["B733"], name="Boeing 737-400", L=36.4, doors=(0.10, 0.82), exits=(0.42, 0.45), wing_x=0.38))
-add("B735", replace(SPECS["B733"], name="Boeing 737-500", L=31.0, doors=(0.115, 0.80), exits=(0.43,), wing_x=0.36))
-add("P8", replace(B737NG, name="Boeing P-8 Poseidon", L=39.5, span=37.6, wingtip="raked", windows=False, doors=(0.095,), exits=()))
+# --- Classic (-300/-400/-500): measured on the -300 (fuselage 32.18 m); 28.88 m wing, CFM56-3, shorter fin
+_CLW = wing_abs(32.18, 3.76, 28.88, root=(12.19, 18.40), kink=(14.78, 18.40), tip=(19.36, 20.93), z_kink=5.55)
+B733 = replace(
+    B737NG, name="Boeing 737-300", L=32.18, **_CLW, wingtip="plain", tipdev=None, winglet_h=0.0,
+    tail_len=3.04, tail_top=0.864, tail_bot=0.69, tail_te=6.0, tail_be=1.75,
+    fin_root=5.20, fin_tip=1.50, fin_h=6.24, fin_sweep=40.7, dorsal=0.50, dorsal_h=0.23, fin_tip_r=0.5,
+    stab_span=12.70, stab_root=3.89, stab_tip=1.9, stab_sweep=32.7, stab_y=0.80,
+    win_pitch=0.525, win_w=0.215,
+    # CFM56-3: inlet 10.45 m, fan cowl to 13.55 m, 1.87 m tall, flattened
+    engines=[fan_abs(_CLW, 32.18, 3.76, 4.83, 10.45, 13.55, 1.87, 0.50, core_end=14.4, wide=1.3)],
+    gear_h=1.05, nose_gear=4.06 / 32.18, flap_tracks=(0.15, 0.31, 0.50),
+)
+_CL = dict(ref_L=32.18, ref_fin=25.90, ref_stab=27.70, ref_wing=12.19, ng=4.06)
+add("B733", _b737(B733, "Boeing 737-300", 0.0, 0.0, (4.37, 25.65), (14.47,), 16.51, **_CL))
+add("B734", _b737(B733, "Boeing 737-400", 1.82, 1.23, (4.37, 28.70), (16.29, 17.26), 18.33, **_CL))
+add("B735", _b737(B733, "Boeing 737-500", -1.38, -1.01, (4.37, 23.26), (13.09,), 15.13, **_CL))
 
 # ------------------------------------------------------------ Airbus A220
+# Sources: Airbus "A220 Aircraft Characteristics Publication" (Nov 2026): table of general dimensions per
+# variant (fuselage 34.98 / 38.69 m, wing root LE 10.91 / 13.04 m, inlet 10.03 / 12.17 m, engine 6.68 m out,
+# nose gear 3.43 / 3.40 m, wheelbase 13.10 / 15.23 m, stabiliser 12.26 m, fuselage 3.72 m high); the
+# figures are not to scale, so only shapes measured off the side figure scaled by the fuselage height
+# (nose, tail cone, fin). Planform keeps the earlier fit to a high-resolution A220-300 3-view.
+_A220N = dict(
+    nose_top=((0.0, 0.28), (0.05, 0.325), (0.25, 0.387), (0.5, 0.444), (1.0, 0.538), (1.5, 0.626), (2.0, 0.718),
+              (2.5, 0.798), (3.0, 0.855), (3.5, 0.90), (4.0, 0.935), (5.0, 0.978), (6.0, 0.997), (7.0, 1.0)),
+    nose_bot=((0.0, 0.28), (0.05, 0.242), (0.25, 0.191), (0.5, 0.153), (1.0, 0.105), (1.5, 0.073), (2.0, 0.048),
+              (2.5, 0.032), (3.0, 0.022), (3.5, 0.013), (4.0, 0.008), (5.0, 0.0)),
+    ck=(1.3, 3.1, 0.58, 0.74, 0.74, 0.58, 0.62), ck_frames=(0.4, 0.75), belly_line=0.30,
+)
 BCS3 = Spec(
-    "Airbus A220-300", L=38.7, D=3.7, W=3.51, span=35.1,
-    nose_len=1.75, nose_blen=1.1, nose_tip=0.37, nose_e=1.85,
-    tail_len=3.2, tail_top=0.80, tail_bot=0.63,
-    wing_x=0.405, root=6.6, kink=0.33, kink_chord=4.0, tip=1.3, sweep=27, dihedral=5, wingtip="raked",
-    fin_x=0.80, fin_root=6.3, fin_tip=2.2, fin_h=6.4, fin_sweep=38, dorsal=0.3,
-    stab_x=0.875, stab_span=12.2, stab_root=3.3, stab_tip=1.2, stab_sweep=31,
-    win_y=0.60, win_from=0.13, win_to=0.81, win_pitch=0.52, win_w=0.30, win_h=0.42,
-    doors=(0.10, 0.83), exits=(0.43, 0.46),
-    engines=[Engine("wing", z=0.27, dia=2.3, length=4.3, fwd=0.70, gc=0.52)],
-    gear_h=1.3, nose_gear=0.08, main_gear=(0.50,), wheel_d=1.15, belly_fairing=0.25,
+    "Airbus A220-300", L=38.69, D=3.72, W=3.51, span=35.1, **_A220N,
+    # tail cone: keel turns up 11 m from the end, cap 0.66-0.86 D
+    tail_len=2.95, tail_top=0.86, tail_bot=0.66, tail_te=3.0, tail_be=1.3,
+    wing_x=13.04 / 38.69, root=5.58, kink=0.33, kink_chord=3.9, tip=2.09, sweep=24.75, dihedral=5,
+    wingtip="canted", winglet_h=1.4, wing_y=0.20, look_up=0.0, wing_t=0.04,
+    # fin: 41.7 deg LE, 5.95 m above the crown
+    fin_x=30.90 / 38.69, fin_root=5.27, fin_tip=1.8, fin_h=5.95, fin_sweep=41.7, dorsal=0.30, dorsal_h=0.12, fin_tip_r=0.4,
+    stab_x=0.855, stab_span=12.26, stab_root=3.05, stab_tip=1.58, stab_sweep=27.0, stab_y=0.80, stab_dihedral=6, stab_body=0.8,
+    win_y=0.66, win_from=0.17, win_to=0.81, win_pitch=0.52, win_w=0.30, win_h=0.42,
+    doors=(4.37 / 38.69, 32.1 / 38.69), exits=(16.6 / 38.69, 17.8 / 38.69), door_y=0.36, door_h=0.47, floor_doors=True,
+    # PW1500G: inlet 12.17 m, 6.68 m out
+    engines=[Engine("wing", z=(6.68 - 1.755) / (35.10 / 2 - 1.755), dia=2.3, length=4.3, fwd=0.70, gc=0.52, core=0.18)],
+    gear_h=1.3, nose_gear=3.40 / 38.69, main_gear=(18.63 / 38.69,), wheel_d=1.15, track=6.73, belly_fairing=0.25,
 )
 add("BCS3", BCS3)
-add("BCS1", replace(BCS3, name="Airbus A220-100", L=35.0, doors=(0.11, 0.82), exits=(0.44,), wing_x=0.39))
+add("BCS1", replace(BCS3, name="Airbus A220-100", L=34.98, wing_x=10.91 / 34.98, fin_x=27.19 / 34.98,
+                    stab_x=(0.855 * 38.69 - 3.71) / 34.98, nose_gear=3.43 / 34.98, main_gear=(16.53 / 34.98,),
+                    doors=(4.37 / 34.98, 28.4 / 34.98), exits=(14.5 / 34.98,), win_to=0.79, win_from=0.19))
 
 # ------------------------------------------------------------ Boeing 757
 B752 = Spec(
@@ -310,163 +422,304 @@ add("B764", replace(B763, name="Boeing 767-400ER", L=61.4, span=51.9, wingtip="r
                     gear_h=2.0, nose_gear=0.073))
 
 # ------------------------------------------------------------ Boeing 777
-B77W = Spec(
-    "Boeing 777-300ER", L=73.9, D=6.2, W=6.19, span=64.8,
-    nose_top=((0.0, 0.43), (0.25, 0.48), (0.5, 0.51), (1.0, 0.56), (1.5, 0.64), (2.0, 0.69), (2.5, 0.73),
-              (3.0, 0.77), (3.5, 0.81), (4.0, 0.83), (4.5, 0.85), (5.0, 0.87), (5.5, 0.89), (6.0, 0.91),
-              (6.5, 0.93), (7.0, 0.94), (7.5, 0.95), (8.0, 0.96), (8.75, 0.98), (10.0, 1.0)),
-    nose_bot=((0.0, 0.35), (0.25, 0.3), (0.5, 0.27), (1.0, 0.23), (1.5, 0.19), (2.0, 0.17), (2.5, 0.14),
-              (3.0, 0.12), (3.5, 0.09), (4.0, 0.07), (4.5, 0.04), (5.25, 0.0)),
-    ck=(1.2, 2.9, 0.55, 0.66, 0.65, 0.55, 0.55), ck_frames=(0.45,),
-    tail_len=2.9, tail_top=0.82, tail_bot=0.70, tail_be=1.2,
-    wing_x=0.37, root=13.6, kink=0.3, kink_chord=8.4, tip=2.2, sweep=33, dihedral=6, wingtip="raked",
-    fin_x=0.835, fin_root=11.0, fin_tip=3.6, fin_h=9.5, fin_sweep=42, dorsal=0.12,
-    stab_x=0.89, stab_span=21.5, stab_root=6.6, stab_tip=2.2, stab_sweep=35,
-    win_y=0.59, win_from=0.10, win_to=0.87, win_pitch=0.53, win_w=0.27, win_h=0.40,
-    doors=(0.081, 0.225, 0.48, 0.66, 0.84), door_w=1.07, door_y=0.40, door_h=0.36,
-    engines=[Engine("wing", z=0.22, dia=4.0, length=7.3, fwd=0.60, gc=0.9)],
-    gear_h=2.3, nose_gear=0.08, main_gear=(0.49,), axles=(3,), wheel_d=1.33, belly_fairing=0.45, track=11.0,
+# Sources: Boeing "777-200LR/-300ER/777F Airplane Characteristics for Airport Planning" D6-58329-2 Rev G and
+# "777-200/-200ER/-300" D6-58329 Rev E (Dec 2024), vector 3-views cut numerically: nose, tail cone, fin,
+# stabiliser, planform, doors, windows, GE90-115B nacelle, head-on dihedral; clearances (keel 2.42 m from
+# the engine clearance). 777X D6-86073 Rev G (Sep 2025): only a filled silhouette, so the 777-9 takes its
+# labelled positions (fuselage 75.21 m, wing root 26.24 m, 71.76 m span, GE9X inlet 25.96 m at 10.64 m out)
+# on the measured 777 shapes. Straight 34.3 deg leading edge; the unswept inboard TE ends at z = 10.0 m.
+# The -200/-200ER/-200LR share a fuselage 10.14 m shorter (5.31 m ahead of the wing); the -200/-300 have
+# the original 60.93 m wing without raked tips.
+_B777_NOSE = dict(
+    nose_top=((0.0, 0.40), (0.05, 0.426), (0.25, 0.473), (0.5, 0.508), (1.0, 0.565), (1.5, 0.627), (2.0, 0.698),
+              (2.5, 0.740), (3.0, 0.779), (3.5, 0.811), (4.0, 0.840), (5.0, 0.882), (6.0, 0.919), (7.0, 0.947),
+              (8.0, 0.973), (9.0, 0.990), (10.0, 0.995), (11.0, 1.0)),
+    nose_bot=((0.0, 0.40), (0.05, 0.377), (0.25, 0.324), (0.5, 0.294), (1.0, 0.244), (1.5, 0.210), (2.0, 0.184),
+              (2.5, 0.157), (3.0, 0.132), (3.5, 0.110), (4.0, 0.095), (5.0, 0.055), (6.0, 0.029), (7.0, 0.016), (8.0, 0.0)),
+    ck=(1.2, 2.9, 0.55, 0.66, 0.65, 0.55, 0.55), ck_frames=(0.45,), belly_line=0.30,
 )
+
+
+def _b777(base, name, fwd, aft, doors, *, ref=dict(L=73.08, fin=61.0, stab=63.85, wing=26.94, ng=5.89, mg=37.11), **kw):
+    """777 variant: fuselage plugs (m) ahead of / behind the wing vs the -300ER; door front edges absolute (m)."""
+    L = ref["L"] + fwd + aft
+    return replace(base, name=name, L=L, wing_x=(ref["wing"] + fwd) / L, fin_x=(ref["fin"] + fwd + aft) / L,
+                   stab_x=(ref["stab"] + fwd + aft) / L, nose_gear=ref["ng"] / L, main_gear=((ref["mg"] + fwd) / L,),
+                   doors=tuple(d / L for d in doors), win_from=(doors[0] + 1.9) / L, win_to=(doors[-1] - 0.6) / L, **kw)
+
+
+_77W = wing_abs(73.08, 6.20, 64.80, root=(26.94, 40.10), kink=(31.64, 40.27), tip=(46.90, 49.10), z_kink=10.0, crank=False)
+B77W = Spec(
+    "Boeing 777-300ER", L=73.08, D=6.20, W=6.20, **_B777_NOSE,
+    # tail cone: keel turns up 16.6 m from the end, APU cap 0.69-0.86 D
+    tail_len=2.67, tail_top=0.855, tail_bot=0.69, tail_te=1.6, tail_be=1.4,
+    **_77W, dihedral=6.0, wing_y=0.34, wingtip="raked", look_up=0.0, wing_t=0.04,
+    # fin: 45.2 deg LE, 9.65 m above the crown, curved dorsal from 56.8 m
+    fin_root=8.33, fin_tip=2.36, fin_h=9.65, fin_sweep=45.2, dorsal=0.50, dorsal_h=0.135, fin_tip_r=0.8,
+    stab_span=21.53, stab_root=6.45, stab_tip=2.37, stab_sweep=39.2, stab_y=0.72, stab_dihedral=7, stab_body=1.5,
+    win_y=0.56, win_pitch=0.56, win_w=0.28, win_h=0.40,
+    # Type A doors 1.07 x 1.88 m, sill 2.55 m above the keel
+    door_w=1.07, door_y=0.41, door_h=0.30, floor_doors=True,
+    # GE90-115B: inlet 25.6 m, fan cowl to 30.8 m, 3.87 m nacelle, 0.80 m above the ground
+    engines=[fan_abs(_77W, 73.08, 6.20, 9.61, 25.6, 30.8, 3.87, 0.80, core_end=33.5)],
+    gear_h=2.42, axles=(3,), wheel_d=1.32, nose_wheel_d=1.0, track=10.97, belly_fairing=0.35,
+)
+_77W_DOORS = (6.25, 16.59, 32.35, 45.79, 59.09)
+B77W = _b777(B77W, "Boeing 777-300ER", 0.0, 0.0, _77W_DOORS)
 add("B77W", B77W)
-add("B773", replace(B77W, name="Boeing 777-300", span=60.9, wingtip="plain", engines=[Engine("wing", z=0.22, dia=3.7, length=6.8, fwd=0.6, gc=0.95)]))
-add("B77L", replace(B77W, name="Boeing 777-200LR / 777F", L=63.7, doors=(0.094, 0.32, 0.62, 0.85), nose_gear=0.093,
-                    win_from=0.115))
-add("B772", replace(SPECS["B77L"], name="Boeing 777-200", span=60.9, wingtip="plain",
-                    engines=[Engine("wing", z=0.22, dia=3.6, length=6.7, fwd=0.6, gc=0.95)]))
-add("B779", replace(B77W, name="Boeing 777-9", L=76.7, span=71.8, wingtip="raked", root=14.2, tip=2.0, nose_gear=0.077,
-                    engines=[Engine("wing", z=0.22, dia=4.4, length=7.6, fwd=0.62, gc=0.8)], doors=(0.078, 0.26, 0.47, 0.66, 0.85)))
+add("B77L", _b777(B77W, "Boeing 777-200LR / 777F", -5.31, -4.83, (6.25, 16.59, 35.15, 48.95)))
+# original wing: 60.93 m, plain tips (tip LE 39.94 m on the -200); smaller engines (GE90-94B / PW4000 / Trent 800)
+_772W = wing_abs(62.94, 6.20, 60.93, root=(21.63, 34.79), kink=(26.33, 34.96), tip=(39.99, 42.11), z_kink=10.0, crank=False)
+add("B772", _b777(replace(B77W, **_772W, wingtip="plain",
+                          engines=[fan_abs(_772W, 62.94, 6.20, 9.61, 20.4, 25.3, 3.6, 0.95, core_end=27.6)]),
+                  "Boeing 777-200", -5.31, -4.83, (6.25, 16.59, 35.15, 48.95)))
+_773W = wing_abs(73.08, 6.20, 60.93, root=(26.94, 40.10), kink=(31.64, 40.27), tip=(45.31, 47.45), z_kink=10.0, crank=False)
+add("B773", _b777(replace(B77W, **_773W, wingtip="plain",
+                          engines=[fan_abs(_773W, 73.08, 6.20, 9.61, 25.5, 30.4, 3.6, 0.95, core_end=32.7)]),
+                  "Boeing 777-300", 0.0, 0.0, _77W_DOORS))
+# 777-9: 75.21 m fuselage, new 71.76 m wing (folding raked tips) with its root LE at 26.24 m, GE9X, taller gear
+_779W = wing_abs(75.21, 6.20, 71.76, root=(26.24, 40.44), kink=(31.39, 40.62), tip=(48.56, 51.38), z_kink=10.6, crank=False)
+add("B779", _b777(replace(B77W, **_779W, fin_h=10.0, gear_h=2.6,
+                          engines=[fan_abs(_779W, 75.21, 6.20, 10.64, 25.96, 31.8, 4.4, 0.85, core_end=34.6)]),
+                  "Boeing 777-9", -0.70, 2.83, (6.25, 19.0, 37.3, 49.5, 62.0),
+                  ref=dict(L=73.08, fin=61.0, stab=63.85, wing=26.94, ng=5.89, mg=38.92)))
 
 # ------------------------------------------------------------ Boeing 787
+# Sources: Boeing "787 Airplane Characteristics for Airport Planning" D6-58333 Rev Q (Oct 2025): raster
+# 3-views of the -8/-9/-10 measured in pixels on the 787-9 (16.40 px/m from the 60.12 m span and 62.00 m
+# fuselage lines): nose, tail cone, fin, stabiliser, planform, doors, windows (0.61 m pitch), nacelle;
+# keel 1.84 m above the ground. Labelled fuselage 55.91 / 62.00 / 67.48 m, wheelbase 22.78 / 25.83 / 28.88 m,
+# inlet 17.76 / 20.80 / 23.85 m at 9.9 m out. Straight 34.6 deg LE, unswept inboard TE to z = 11.0 m, raked tips.
+_B789W = wing_abs(62.00, 5.77, 60.12, root=(21.82, 34.0), kink=(27.42, 34.15), tip=(40.57, 43.36), z_kink=11.0, crank=False)
 B789 = Spec(
-    "Boeing 787-9 Dreamliner", L=62.8, D=5.9, W=5.77, span=60.1,
-    nose_top=((0.0, 0.31), (0.25, 0.38), (0.5, 0.42), (1.0, 0.51), (1.5, 0.58), (2.0, 0.65), (2.5, 0.71),
-              (3.0, 0.77), (3.5, 0.82), (4.0, 0.86), (4.5, 0.89), (5.0, 0.91), (5.5, 0.94), (6.0, 0.96),
-              (6.5, 0.97), (7.25, 0.99), (8.5, 1.0)),
-    nose_bot=((0.0, 0.26), (0.25, 0.2), (0.5, 0.18), (1.0, 0.14), (1.5, 0.11), (2.0, 0.09), (3.0, 0.06),
+    "Boeing 787-9 Dreamliner", L=62.00, D=5.94, W=5.77,
+    nose_top=((0.0, 0.33), (0.1, 0.364), (0.25, 0.405), (0.5, 0.447), (1.0, 0.529), (1.5, 0.590), (2.0, 0.662),
+              (2.5, 0.734), (3.0, 0.785), (3.5, 0.826), (4.0, 0.857), (5.0, 0.908), (6.0, 0.950), (7.0, 0.970),
+              (8.0, 0.991), (9.0, 1.0)),
+    nose_bot=((0.0, 0.33), (0.25, 0.2), (0.5, 0.18), (1.0, 0.14), (1.5, 0.11), (2.0, 0.09), (3.0, 0.06),
               (4.0, 0.04), (5.0, 0.02), (6.0, 0.01), (7.25, 0.0)),
-    ck=(1.6, 3.2, 0.55, 0.66, 0.66, 0.56, 0.56), ck_frames=(0.45,),
-    tail_len=3.0, tail_top=0.80, tail_bot=0.64,
-    wing_x=0.38, root=12.0, kink=0.3, kink_chord=7.2, tip=1.6, sweep=34, dihedral=7, wingtip="raked",
-    fin_x=0.83, fin_root=10.0, fin_tip=3.3, fin_h=9.0, fin_sweep=41, dorsal=0.15,
-    stab_x=0.885, stab_span=19.8, stab_root=6.0, stab_tip=2.0, stab_sweep=35,
-    win_y=0.63, win_from=0.11, win_to=0.86, win_pitch=0.62, win_w=0.29, win_h=0.47,
-    doors=(0.083, 0.31, 0.60, 0.85), door_w=1.07, door_y=0.40, door_h=0.38,
-    engines=[Engine("wing", z=0.22, dia=3.5, length=6.2, fwd=0.62, gc=0.85, chevrons=True)],
-    gear_h=1.8, nose_gear=0.083, main_gear=(0.50,), axles=(2,), wheel_d=1.28, belly_fairing=0.4, track=9.8,
+    ck=(1.6, 3.2, 0.55, 0.66, 0.66, 0.56, 0.56), ck_frames=(0.45,), belly_line=0.30,
+    # tail cone: keel turns up 15.5 m from the end
+    tail_len=2.61, tail_top=0.78, tail_bot=0.58, tail_te=2.0, tail_be=1.3,
+    **_B789W, dihedral=6.5, wing_y=0.30, wingtip="raked", look_up=0.0, wing_t=0.04,
+    # fin: 44.9 deg LE, 8.66 m above the crown
+    fin_root=7.66, fin_tip=2.46, fin_h=8.66, fin_sweep=44.9, dorsal=0.12, dorsal_h=0.08, fin_tip_r=0.6,
+    stab_span=19.81, stab_root=5.76, stab_tip=1.79, stab_sweep=40.0, stab_y=0.70, stab_dihedral=7, stab_body=1.5,
+    win_y=0.64, win_pitch=0.61, win_w=0.29, win_h=0.47,
+    door_w=1.07, door_y=0.446, door_h=0.31, floor_doors=True,
+    # GEnx-1B / Trent 1000: inlet 20.8 m, chevroned fan cowl to 26.5 m, 3.65 m, 0.84 m above the ground
+    engines=[fan_abs(_B789W, 62.00, 5.77, 9.91, 20.8, 26.5, 3.65, 0.84, core_end=27.9, chevrons=True)],
+    gear_h=1.84, axles=(2,), wheel_d=1.28, nose_wheel_d=1.0, track=9.80, belly_fairing=0.4,
 )
-add("B789", B789)
-add("B788", replace(B789, name="Boeing 787-8 Dreamliner", L=56.7, doors=(0.092, 0.33, 0.62, 0.85), nose_gear=0.092,
-                    win_from=0.12))
-add("B78X", replace(B789, name="Boeing 787-10 Dreamliner", L=68.3, doors=(0.076, 0.28, 0.58, 0.86), nose_gear=0.076,
-                    win_from=0.10))
+
+
+def _b787(base, name, fwd, aft, doors, **kw):
+    L = 62.00 + fwd + aft
+    return replace(base, name=name, L=L, wing_x=(21.82 + fwd) / L, fin_x=(50.9 + fwd + aft) / L,
+                   stab_x=(54.2 + fwd + aft) / L, nose_gear=5.41 / L, main_gear=((31.24 + fwd) / L,),
+                   doors=tuple(d / L for d in doors), win_from=9.8 / L, win_to=(doors[-1] - 0.7) / L, **kw)
+
+
+add("B789", _b787(B789, "Boeing 787-9 Dreamliner", 0.0, 0.0, (5.78, 17.98, 37.9, 49.15)))
+add("B788", _b787(B789, "Boeing 787-8 Dreamliner", -3.04, -3.05, (5.78, 14.94, 34.86, 43.06)))
+add("B78X", _b787(B789, "Boeing 787-10 Dreamliner", 3.05, 2.43, (5.78, 21.03, 40.95, 54.63)))
 
 # ------------------------------------------------------------ Boeing 747
+# Sources: Boeing "747-400 Airplane Characteristics for Airport Planning" D6-58326-1 Rev F (Dec 2024): vector
+# side view cut numerically (nose and upper-deck hump, keel 1.95 m above the ground, barrel 7.25 m high, tail
+# cone, fin LE 50 deg); labelled positions: fuselage 68.63 m, nose gear 7.75 m, body / wing gear 33.35 /
+# 30.28 m, inlets 23.01 / 32.19 m at 11.68 / 21.0 m out, wingtip LE 46.51 m, span 64.44 m. 747-8 D6-58326-3
+# Rev E (Jan 2026, raster): fuselage 74.22 m (4.05 m ahead of the wing, 1.54 m behind), span 68.40 m raked,
+# tip LE 51.94 m, inlets 27.25 / 35.86 m at 11.93 / 21.18 m out, gear 7.74 / 34.33 / 37.40 m. The 747-8
+# is drawn as the passenger 747-8I; the 747-8F has the short upper deck. -200/-300: the -400 shapes with the
+# 59.6 m wing and the shorter (-200) or stretched (-300) upper deck.
 def hump(flat_to: float, end: float) -> tuple:
-    """747 nose and upper-deck contour (traced): rise, flat 1.16 D crown, fairing back to the barrel."""
-    rise = ((0.0, 0.51), (0.5, 0.61), (1.0, 0.67), (1.5, 0.71), (2.0, 0.74), (2.5, 0.78), (3.0, 0.82),
-            (3.5, 0.85), (4.0, 0.89), (4.5, 0.93), (5.0, 1.0), (5.5, 1.06), (6.0, 1.1), (6.5, 1.13), (7.0, 1.15),
-            (7.5, 1.16))
-    fair = ((0.0, 1.16), (0.12, 1.13), (0.25, 1.12), (0.38, 1.09), (0.5, 1.06), (0.62, 1.04), (0.75, 1.02),
-            (0.88, 1.01), (1.0, 1.0))
+    """747 nose and upper-deck crown (fractions of the 7.25 m barrel; measured on the 747-400): rise to the
+    flat upper-deck crown at 1.12 D, fairing back to the barrel between flat_to and end (m)."""
+    rise = ((0.0, 0.46), (0.5, 0.55), (1.0, 0.61), (1.5, 0.66), (2.0, 0.70), (3.0, 0.77), (4.0, 0.84), (5.0, 0.94),
+            (6.0, 1.03), (7.0, 1.065), (8.0, 1.084), (10.0, 1.11), (12.0, 1.12))
+    fair = ((0.0, 1.121), (0.33, 1.083), (0.67, 1.04), (1.0, 1.0))
     return rise + tuple((round(flat_to + f * (end - flat_to), 2), y) for f, y in fair)
 
 
+_B747_BOT = ((0.0, 0.46), (0.5, 0.36), (1.0, 0.31), (2.0, 0.243), (3.0, 0.19), (4.0, 0.145), (6.0, 0.08), (8.0, 0.043),
+             (10.0, 0.017), (12.0, 0.003), (14.0, 0.0))
+_B744W = wing_abs(68.63, 6.5, 63.2, root=(21.10, 35.82), kink=(30.30, 39.17), tip=(46.22, 49.88), z_kink=13.36)
+_B748W = wing_abs(74.22, 6.5, 68.4, root=(25.15, 39.87), kink=(34.57, 43.3), tip=(51.0, 54.4), z_kink=13.6)
 B744 = Spec(
-    "Boeing 747-400", L=70.7, D=6.5, W=6.5, span=64.4,
-    nose_top=hump(22.5, 31.0),
-    nose_bot=((0.0, 0.48), (0.5, 0.38), (1.0, 0.32), (1.5, 0.28), (2.0, 0.24), (2.5, 0.21), (3.0, 0.17),
-              (3.5, 0.15), (4.0, 0.13), (4.5, 0.11), (5.0, 0.09), (5.5, 0.07), (6.0, 0.05), (6.5, 0.04), (7.0, 0.0)),
+    "Boeing 747-400", L=68.63, D=7.25, W=6.5,
+    nose_top=hump(22.0, 30.0), nose_bot=_B747_BOT,
     ck=(5.0, 6.3, 0.97, 1.05, 1.05, 0.96, 0.97), ck_frames=(0.55,),
-    tail_len=3.0, tail_top=0.82, tail_bot=0.66,
-    wing_x=0.36, root=15.0, kink=0.3, kink_chord=9.6, tip=3.6, sweep=40, dihedral=7, wingtip="winglet", winglet_h=1.8,
-    fin_x=0.80, fin_root=13.0, fin_tip=4.2, fin_h=9.9, fin_sweep=45, dorsal=0.1,
-    stab_x=0.875, stab_span=22.2, stab_root=7.0, stab_tip=2.4, stab_sweep=37,
-    win_y=0.58, win_from=0.017, win_to=0.84, win_pitch=0.53, win_w=0.27, win_h=0.40,
+    # tail cone: keel turns up 25.6 m from the end, nearly straight, cap at 0.71-0.93 D
+    tail_len=3.53, tail_top=0.93, tail_bot=0.71, tail_te=4.0, tail_be=1.2,
+    # wing (vector plan): LE 42.3 deg inboard, 41.1 deg outboard of z = 13.36 m, TE kink there
+    **_B744W, dihedral=7, wingtip="winglet", winglet_h=1.8, wing_y=0.22, look_up=0.0, wing_t=0.04,
+    fin_x=54.68 / 68.63, fin_root=12.94, fin_tip=4.03, fin_h=10.2, fin_sweep=50.0, dorsal=0.175,
+    # stabiliser (vector plan): 43 deg LE, 8.7 m root chord at 1.6 m from the centreline
+    stab_x=58.57 / 68.63, stab_span=22.17, stab_root=8.7, stab_tip=2.5, stab_sweep=43, stab_y=0.62, stab_body=1.6, stab_dihedral=7,
+    win_y=0.50, win_from=0.017, win_to=0.84, win_pitch=0.53, win_w=0.27, win_h=0.40,
     upper_deck=0.44, upper_win_to=0.31, upper_h=0.18, upper_win_from=9.8,
-    doors=(0.127, 0.26, 0.44, 0.63, 0.82), door_w=1.07, door_y=0.40, door_h=0.34,
-    engines=[Engine("wing", z=0.22, dia=2.9, length=5.3, fwd=0.62, gc=1.2),
-             Engine("wing", z=0.58, dia=2.9, length=5.3, fwd=0.62, drop=0.15)],
-    gear_h=2.2, nose_gear=0.113, main_gear=(0.47, 0.53), axles=(2, 2), wheel_d=1.25, belly_fairing=0.4, track=11.0,
+    doors=tuple(d / 68.63 for d in (8.98, 18.4, 31.1, 44.5, 58.0)), door_w=1.07, door_y=0.36, door_h=0.27,
+    floor_doors=True,
+    # CF6-80C2 / PW4056 / RB211-524: nacelles ahead of the wing, inlets 23.1 / 32.3 m
+    engines=[fan_abs(_B744W, 68.63, 6.5, 11.68, 23.1, 27.4, 2.9, 1.2, core_end=29.4),
+             fan_abs(_B744W, 68.63, 6.5, 21.0, 32.3, 36.5, 2.9, 2.0, core_end=38.4)],
+    gear_h=1.95, nose_gear=7.75 / 68.63, main_gear=(30.28 / 68.63, 33.35 / 68.63), axles=(2, 2), wheel_d=1.25,
+    belly_fairing=0.4, track=11.0,
 )
 add("B744", B744)
-add("B743", replace(B744, name="Boeing 747-300", span=59.6, wingtip="plain"))
-add("B742", replace(B744, name="Boeing 747-200", span=59.6, wingtip="plain", nose_top=hump(16.5, 24.0), upper_win_to=0.21))
-add("B748", replace(B744, name="Boeing 747-8", L=76.3, span=68.4, wingtip="raked", nose_top=hump(25.5, 33.5), upper_win_to=0.33,
-                    root=15.6, doors=(0.118, 0.26, 0.44, 0.63, 0.83), nose_gear=0.105,
-                    engines=[Engine("wing", z=0.22, dia=3.3, length=5.8, fwd=0.62, gc=1.0, chevrons=True),
-                             Engine("wing", z=0.58, dia=3.3, length=5.8, fwd=0.62, drop=0.12, chevrons=True)]))
+add("B743", replace(B744, name="Boeing 747-300", span=59.6, wingtip="plain", nose_top=hump(24.0, 31.5), upper_win_to=0.34))
+add("B742", replace(B744, name="Boeing 747-200", span=59.6, wingtip="plain", nose_top=hump(16.5, 23.0), upper_win_to=0.21))
+add("B748", replace(B744, name="Boeing 747-8", L=74.22, **_B748W, wingtip="raked", nose_top=hump(26.0, 34.0),
+                    upper_win_to=0.34,
+                    fin_x=(54.68 + 5.59) / 74.22, stab_x=(58.57 + 5.59) / 74.22,
+                    doors=tuple(d / 74.22 for d in (8.98, 18.4, 35.15, 48.55, 63.6)),
+                    nose_gear=7.74 / 74.22, main_gear=(34.33 / 74.22, 37.40 / 74.22),
+                    engines=[fan_abs(_B748W, 74.22, 6.5, 11.93, 27.25, 31.9, 3.3, 1.0, core_end=33.8, chevrons=True),
+                             fan_abs(_B748W, 74.22, 6.5, 21.18, 35.86, 40.5, 3.3, 1.8, core_end=42.4, chevrons=True)]))
 
 # ------------------------------------------------------------ Airbus widebodies
+# A330 / A340. Sources: Airbus "A330 Aircraft Characteristics - Airport and Maintenance Planning" (Dec 2025),
+# A340-200/-300 and A340-500/-600 AC (Dec 2025): vector 3-views (fuselage 5.64 m, -300 fuselage 63.67 m)
+# cut numerically for the nose, tail cone, fin, stabiliser, planform, doors, windows and nacelle; the
+# drawings sit ~0.4 deg nose-down, removed. Variants placed from their labelled lengths, inlets, gear and
+# wing-tip positions on the measured -300 shapes; the A330neo and A340 nacelles and the neo sharklet are
+# approximate (the neo drawings are raster pages without the detail).
+_A330_NOSE = dict(
+    nose_top=((0.0, 0.434), (0.05, 0.472), (0.25, 0.518), (0.5, 0.551), (1.0, 0.599), (1.5, 0.670), (2.0, 0.748),
+              (2.5, 0.798), (3.0, 0.835), (3.5, 0.863), (4.0, 0.888), (5.0, 0.927), (6.0, 0.957), (7.0, 0.979),
+              (8.0, 0.993), (9.0, 1.0)),
+    nose_bot=((0.0, 0.434), (0.05, 0.397), (0.25, 0.349), (0.5, 0.312), (1.0, 0.262), (1.5, 0.223), (2.0, 0.191),
+              (2.5, 0.163), (3.0, 0.137), (3.5, 0.113), (4.0, 0.094), (5.0, 0.062), (6.0, 0.035), (7.0, 0.018),
+              (8.0, 0.005), (9.0, 0.0)),
+    ck=(1.3, 3.45, 0.59, 0.70, 0.70, 0.59, 0.59), ck_frames=(0.38, 0.72), belly_line=0.30,
+)
+A330_WINGLET = Tip(up=1.45, up_le=1.0, up_c=0.7, x0=0.0, x1=2.0, blend=0.4, cant=10)
+A330NEO_SHARKLET = Tip(up=3.0, up_le=1.7, up_c=0.5, x0=0.0, x1=2.0, blend=1.0, cant=15, reach=1.85)
+
+
+def _a330(base, name, fwd, aft, doors, exits, main_gear, *, ref_L=63.67, **kw):
+    """A330/A340 variant: plugs (m) ahead of / behind the wing vs the A330-300; doors/exits absolute (m)."""
+    L = ref_L + fwd + aft
+    return replace(base, name=name, L=L, wing_x=(22.80 + fwd) / L, fin_x=(51.47 + fwd + aft) / L,
+                   stab_x=(56.06 + fwd + aft) / L, nose_gear=6.67 / L, main_gear=(main_gear / L,),
+                   doors=tuple(d / L for d in doors), exits=tuple(e / L for e in exits),
+                   win_from=(doors[0] + 1.94) / L, win_to=(doors[-1] - 0.6) / L, **kw)
+
+
+_A333W = wing_abs(63.67, 5.64, 60.3, root=(22.80, 33.33), kink=(27.06, 34.08), tip=(39.84, 42.01), z_kink=9.64, crank=False)
 A333 = Spec(
-    "Airbus A330-300", L=63.7, D=5.64, W=5.64, span=60.3,
-    nose_top=((0.0, 0.45), (0.25, 0.49), (0.5, 0.52), (1.0, 0.58), (1.25, 0.59), (1.5, 0.63), (1.75, 0.69),
-              (2.0, 0.71), (2.5, 0.77), (3.0, 0.81), (3.5, 0.84), (4.0, 0.87), (4.5, 0.89), (5.0, 0.92),
-              (5.5, 0.94), (6.0, 0.95), (6.75, 0.98), (7.5, 0.99), (8.5, 1.0)),
-    nose_bot=((0.0, 0.37), (0.25, 0.31), (0.5, 0.28), (1.0, 0.22), (1.5, 0.18), (2.0, 0.14), (2.5, 0.11),
-              (3.0, 0.08), (3.5, 0.06), (4.0, 0.04), (4.5, 0.02), (5.25, 0.0)),
-    ck=(1.3, 3.45, 0.59, 0.70, 0.70, 0.59, 0.59), ck_frames=(0.38, 0.72),
-    tail_len=3.0, tail_top=0.80, tail_bot=0.64,
-    wing_x=0.37, root=11.0, kink=0.3, kink_chord=7.0, tip=1.7, sweep=31, dihedral=5.5, wingtip="winglet", winglet_h=2.7,
-    fin_x=0.82, fin_root=9.0, fin_tip=3.1, fin_h=8.3, fin_sweep=42, dorsal=0.18,
-    stab_x=0.88, stab_span=19.4, stab_root=5.6, stab_tip=2.0, stab_sweep=33,
-    win_y=0.64, win_from=0.11, win_to=0.86, win_pitch=0.53,
-    doors=(0.079, 0.22, 0.54, 0.85), door_w=1.07, door_y=0.39, door_h=0.42,
-    engines=[Engine("wing", z=0.26, dia=3.0, length=5.4, fwd=0.62, gc=0.95)],
-    gear_h=2.4, nose_gear=0.106, main_gear=(0.50,), axles=(2,), wheel_d=1.27, belly_fairing=0.4, track=10.7,
+    "Airbus A330-300", L=63.67, D=5.64, W=5.64, **_A330_NOSE,
+    # tail cone: keel turns up 19.7 m from the end and sweeps up to a small APU cap high on the cone
+    tail_len=3.49, tail_top=0.95, tail_bot=0.86, tail_te=6.0, tail_be=1.45,
+    # wing: straight 31.9 deg LE, unswept inboard TE to z = 9.64 m, small blended winglet
+    **_A333W, dihedral=5.5, wing_y=0.25, wingtip="winglet", winglet_h=1.45, tipdev=A330_WINGLET,
+    look_up=0.0, wing_t=0.04, flap_tracks=(0.17, 0.29, 0.42, 0.54, 0.68),
+    # fin: 47 deg LE, 8.45 m above the crown; stabiliser 19.4 m, 34.2 deg
+    fin_root=8.61, fin_tip=2.9, fin_h=8.45, fin_sweep=47.0, dorsal=0.23, dorsal_h=0.08, fin_tip_r=0.6,
+    stab_span=19.4, stab_root=4.88, stab_tip=1.9, stab_sweep=34.2, stab_y=0.88, stab_dihedral=6, stab_body=1.4,
+    win_y=0.65, win_pitch=0.535, win_w=0.27, win_h=0.40,
+    # Type A doors 1.07 x 1.95 m, sill 2.59 m above the keel
+    door_w=1.07, door_y=0.46, door_h=0.345, floor_doors=True,
+    # Trent 700 / CF6-80E1 / PW4000 at 9.37 m out: inlet 21.2 m, long fan cowl to 28.4 m, 3.2 m, 0.82 m above the ground
+    engines=[fan_abs(_A333W, 63.67, 5.64, 9.37, 21.2, 28.4, 3.2, 0.82, core_end=29.6)],
+    gear_h=2.3, axles=(2,), wheel_d=1.27, nose_wheel_d=1.05, track=10.68, belly_fairing=0.4,
 )
+A333 = _a330(A333, "Airbus A330-300", 0.0, 0.0, (5.25, 17.04, 50.41), (35.40,), 32.05)
 add("A333", A333)
-add("A332", replace(A333, name="Airbus A330-200", L=58.8, fin_h=8.8, doors=(0.086, 0.24, 0.56, 0.85), wing_x=0.36,
-                    nose_gear=0.115))
-add("A339", replace(A333, name="Airbus A330-900", span=64.0, wingtip="sharklet", winglet_h=3.6,
-                    engines=[Engine("wing", z=0.26, dia=3.65, length=5.9, fwd=0.66, gc=0.75)]))
-add("A338", replace(SPECS["A332"], name="Airbus A330-800", span=64.0, wingtip="sharklet", winglet_h=3.6,
-                    engines=[Engine("wing", z=0.26, dia=3.65, length=5.9, fwd=0.66, gc=0.75)]))
-add("MRTT", replace(SPECS["A332"], name="Airbus A330 MRTT", doors=(0.085, 0.85), windows=True))
-A343 = replace(A333, name="Airbus A340-300", span=60.3,
-               engines=[Engine("wing", z=0.23, dia=2.2, length=4.2, fwd=0.65, gc=1.25),
-                        Engine("wing", z=0.56, dia=2.2, length=4.2, fwd=0.65, drop=0.2)],
-               main_gear=(0.48, 0.53), axles=(2, 1))
+A332 = _a330(replace(A333, fin_h=8.95), "Airbus A330-200", -3.20, -1.65, (5.25, 13.87, 45.5), (32.2,), 28.85)
+add("A332", A332)
+add("MRTT", replace(_a330(A332, "Airbus A330 MRTT", -3.20, -1.65, (5.25, 45.5), (), 28.85), windows=True))
+_A339E = [fan_abs(_A333W, 63.67, 5.64, 9.37, 20.7, 28.0, 3.75, 0.75, core_end=29.4)]
+add("A339", _a330(replace(A333, engines=_A339E, tipdev=A330NEO_SHARKLET, wingtip="sharklet", winglet_h=3.0),
+                  "Airbus A330-900", 0.0, 0.0, (5.25, 17.04, 50.41), (35.40,), 32.05))
+add("A338", _a330(replace(A332, engines=_A339E, tipdev=A330NEO_SHARKLET, wingtip="sharklet", winglet_h=3.0),
+                  "Airbus A330-800", -3.20, -1.65, (5.25, 13.87, 45.5), (32.2,), 28.85))
+# A340-200/-300: A330 airframe, four CFM56-5C (inlets 22.39 / 28.96 m on the -300), centre gear
+_A343E = [fan_abs(_A333W, 63.67, 5.64, 9.37, 22.39, 26.0, 2.3, 1.2, core_end=27.4),
+          fan_abs(_A333W, 63.67, 5.64, 19.0, 28.96, 32.4, 2.3, 2.0, core_end=33.8)]
+A343 = _a330(replace(A333, engines=_A343E, axles=(2, 1)), "Airbus A340-300", 0.0, 0.0, (5.25, 17.04, 50.41), (35.40,), 32.05)
+A343 = replace(A343, main_gear=(31.6 / 63.67, 33.04 / 63.67))
 add("A343", A343)
-add("A342", replace(A343, name="Airbus A340-200", L=59.4, doors=(0.085, 0.24, 0.56, 0.85), nose_gear=0.114))
-add("A346", replace(A343, name="Airbus A340-600", L=75.4, span=63.45, fin_h=9.0, doors=(0.067, 0.20, 0.45, 0.65, 0.86),
-                    nose_gear=0.09,
-                    engines=[Engine("wing", z=0.23, dia=2.9, length=5.3, fwd=0.62, gc=1.0),
-                             Engine("wing", z=0.56, dia=2.9, length=5.3, fwd=0.62, drop=0.15)], axles=(2, 2)))
-add("A345", replace(SPECS["A346"], name="Airbus A340-500", L=67.9, doors=(0.074, 0.22, 0.50, 0.85), nose_gear=0.1))
+add("A342", replace(_a330(replace(A333, engines=_A343E, axles=(2, 1)), "Airbus A340-200", -2.14, -2.13,
+                          (5.25, 15.11, 46.14), (33.26,), 29.91), main_gear=(29.5 / 59.40, 30.91 / 59.40)))
+# A340-500/-600: longer fuselage, bigger 63.45 m wing, Trent 500, 4-wheel centre bogie, taller fin
+_A346W = wing_abs(74.77, 5.64, 63.45, root=(27.2, 39.3), kink=(31.9, 40.1), tip=(47.77, 50.16), z_kink=10.2, crank=False)
+_A346E = [fan_abs(_A346W, 74.77, 5.64, 12.18, 27.32, 31.6, 3.0, 1.0, core_end=33.2),
+          fan_abs(_A346W, 74.77, 5.64, 20.5, 33.95, 38.2, 3.0, 1.8, core_end=39.8)]
+A346 = replace(A333, name="Airbus A340-600", L=74.77, **_A346W, engines=_A346E, fin_h=8.95,
+               fin_x=(51.47 + 11.10) / 74.77, stab_x=(56.06 + 11.10) / 74.77, nose_gear=6.58 / 74.77,
+               main_gear=(39.46 / 74.77, 40.21 / 74.77), axles=(2, 2), stab_span=22.59,
+               doors=tuple(d / 74.77 for d in (5.25, 15.4, 33.8, 48.9, 64.4)), exits=(),
+               win_from=7.19 / 74.77, win_to=63.8 / 74.77)
+add("A346", A346)
+add("A345", replace(A346, name="Airbus A340-500", L=67.33, wing_x=(27.2 - 5.30) / 67.33,
+                    fin_x=(51.47 + 3.66) / 67.33, stab_x=(56.06 + 3.66) / 67.33, nose_gear=6.58 / 67.33,
+                    main_gear=(34.16 / 67.33, 34.91 / 67.33),
+                    doors=tuple(d / 67.33 for d in (5.25, 15.4, 44.0, 57.3)), win_to=56.7 / 67.33))
 
+# A350: Airbus "A350 Aircraft Characteristics - Airport and Maintenance Planning" (Jan 2026 issue): raster
+# renderings of the side, head-on and plan views measured in pixels (side 23.75 px/m from the 66.80 m overall
+# length, plan 25.69 px/m from the span), labelled fuselage 66.61 / 73.59 m, wheelbase 28.66 / 32.48 m.
+# Leading edge 37.2 deg inboard, 35.0 deg outboard; the curved wingtip rises ~2.1 m and adds 1.37 m a side.
+A350_TIP = Tip(up=2.2, up_le=3.4, up_c=0.4, x0=0.0, x1=1.6, blend=1.3, cant=30, reach=1.37)
+_A359W = wing_abs(66.61, 5.96, 62.0, root=(22.42, 35.80), kink=(27.91, 36.0), tip=(42.45, 44.36), z_kink=10.2)
 A359 = Spec(
-    "Airbus A350-900", L=66.8, D=6.1, W=5.96, span=64.75,
-    nose_len=1.8, nose_blen=1.1, nose_tip=0.40, nose_e=1.9,
-    tail_len=3.0, tail_top=0.80, tail_bot=0.64,
-    wing_x=0.37, root=13.0, kink=0.3, kink_chord=8.0, tip=1.9, sweep=33, dihedral=6, wingtip="canted", winglet_h=2.4,
-    fin_x=0.83, fin_root=10.0, fin_tip=3.4, fin_h=9.0, fin_sweep=42, dorsal=0.15,
-    stab_x=0.885, stab_span=18.9, stab_root=6.0, stab_tip=2.0, stab_sweep=35,
-    win_y=0.60, win_from=0.09, win_to=0.86, win_pitch=0.56, win_w=0.28, win_h=0.44,
-    doors=(0.085, 0.30, 0.60, 0.86),
-    engines=[Engine("wing", z=0.24, dia=3.65, length=6.6, fwd=0.62, gc=0.85)],
-    gear_h=2.2, nose_gear=0.075, main_gear=(0.50,), axles=(2,), wheel_d=1.37, belly_fairing=0.45, track=10.6,
+    "Airbus A350-900", L=66.61, D=6.09, W=5.96,
+    nose_top=((0.0, 0.26), (0.1, 0.305), (0.5, 0.389), (1.0, 0.46), (2.0, 0.593), (3.0, 0.754), (4.0, 0.846),
+              (5.0, 0.902), (6.0, 0.944), (7.0, 0.972), (8.0, 0.986), (9.0, 1.0)),
+    nose_bot=((0.0, 0.26), (0.1, 0.214), (0.5, 0.151), (1.0, 0.109), (2.0, 0.060), (3.0, 0.032), (4.0, 0.012),
+              (5.0, 0.004), (6.0, 0.0)),
+    ck=(2.05, 3.5, 0.48, 0.63, 0.61, 0.48, 0.52), ck_frames=(0.5,), belly_line=0.30,
+    # tail cone: keel turns up 20.1 m from the end
+    tail_len=3.35, tail_top=0.85, tail_bot=0.72, tail_te=2.0, tail_be=1.2,
+    **_A359W, dihedral=5.0, wing_y=0.32, wingtip="canted", winglet_h=2.2, tipdev=A350_TIP, look_up=0.0, wing_t=0.04,
+    # fin: 44 deg LE, 8.46 m above the crown; stabiliser 18.79 m, 37.2 deg
+    fin_root=7.32, fin_tip=3.1, fin_h=8.46, fin_sweep=44.0, dorsal=0.10, dorsal_h=0.06, fin_tip_r=0.5,
+    stab_span=18.79, stab_root=5.56, stab_tip=2.44, stab_sweep=37.2, stab_y=0.75, stab_dihedral=5, stab_body=1.5,
+    win_y=0.53, win_pitch=0.56, win_w=0.28, win_h=0.44,
+    door_w=1.07, door_y=0.35, door_h=0.32, floor_doors=True,
+    # Trent XWB: inlet 21.6 m, fan cowl to 28.0 m, 3.8 m, 1.1 m above the ground
+    engines=[fan_abs(_A359W, 66.61, 5.96, 10.60, 21.6, 28.0, 3.8, 1.1, core_end=30.0)],
+    gear_h=2.84, axles=(2,), wheel_d=1.37, nose_wheel_d=1.1, track=10.6, belly_fairing=0.45,
 )
-add("A359", A359)
-add("A35K", replace(A359, name="Airbus A350-1000", L=73.8, doors=(0.075, 0.29, 0.58, 0.86), axles=(3,),
-                    engines=[Engine("wing", z=0.24, dia=3.75, length=6.8, fwd=0.62, gc=0.85)]))
 
+
+def _a350(base, name, fwd, aft, doors, main_gear, **kw):
+    L = 66.61 + fwd + aft
+    return replace(base, name=name, L=L, wing_x=(22.42 + fwd) / L, fin_x=(55.31 + fwd + aft) / L,
+                   stab_x=(58.3 + fwd + aft) / L, nose_gear=4.63 / L, main_gear=(main_gear / L,),
+                   doors=tuple(d / L for d in doors), win_from=(doors[0] + 1.9) / L, win_to=(doors[-1] - 0.6) / L, **kw)
+
+
+add("A359", _a350(A359, "Airbus A350-900", 0.0, 0.0, (6.31, 18.31, 37.1, 51.95), 33.29))
+add("A35K", _a350(replace(A359, axles=(3,), engines=[fan_abs(_A359W, 66.61, 5.96, 10.73, 21.6, 28.1, 3.85, 1.1, core_end=30.1)]),
+                  "Airbus A350-1000", 3.82, 3.16, (6.31, 20.6, 40.9, 59.0), 37.11))
+
+# A380: Airbus "A380 Aircraft Characteristics - Airport and Maintenance Planning" (Dec 2025): vector side and
+# plan views (5.07 pt/m from the 79.75 m span) cut numerically: nose, double-deck crown, tail cone, fin (44 deg
+# LE, 13.3 m), planform (LE 39.7 deg inboard, 36.3 deg outboard of z = 14.7 m; TE kink at 12.1 m),
+# stabiliser (30.37 m, 37.4 deg), Trent 900 / GP7200 inlets 22.5 / 30.3 m. Doors and windows as before.
+_A388W = wing_abs(72.57, 7.14, 79.75, root=(19.24, 37.0), kink=(26.42, 39.35), tip=(47.0, 51.0), z_kink=12.06)
 A388 = Spec(
-    "Airbus A380-800", L=72.7, D=8.4, W=7.14, span=79.75,
-    nose_top=((0.0, 0.34), (0.25, 0.39), (0.5, 0.42), (1.0, 0.48), (1.5, 0.52), (2.0, 0.58), (2.5, 0.64),
-              (3.0, 0.69), (3.5, 0.73), (4.0, 0.78), (4.5, 0.81), (5.0, 0.84), (5.5, 0.86), (6.0, 0.88), (7.0, 0.92),
-              (8.0, 0.94), (9.0, 0.96), (10.0, 0.98), (11.0, 0.99), (12.5, 1.0)),
-    nose_bot=((0.0, 0.26), (0.25, 0.2), (0.5, 0.18), (1.0, 0.14), (1.5, 0.12), (2.0, 0.1), (2.5, 0.08),
-              (3.0, 0.07), (3.75, 0.04), (5.0, 0.0)),
-    ck=(1.8, 3.65, 0.51, 0.64, 0.64, 0.51, 0.52), ck_frames=(0.4, 0.75),
-    tail_len=2.6, tail_top=0.78, tail_bot=0.62,
-    wing_x=0.35, root=17.5, kink=0.3, kink_chord=11.0, tip=4.0, sweep=35, dihedral=5.5, wingtip="fence", winglet_h=1.3,
-    fin_x=0.81, fin_root=12.5, fin_tip=4.5, fin_h=10.0, fin_sweep=42, dorsal=0.1,
-    stab_x=0.875, stab_span=30.4, stab_root=8.0, stab_tip=3.0, stab_sweep=35, stab_y=0.55,
+    "Airbus A380-800", L=72.57, D=8.41, W=7.14,
+    nose_top=((0.0, 0.30), (0.1, 0.349), (0.5, 0.423), (1.0, 0.483), (2.0, 0.567), (3.0, 0.673), (4.0, 0.758),
+              (5.0, 0.821), (6.0, 0.869), (8.0, 0.927), (10.0, 0.965), (12.0, 0.99), (15.0, 1.0)),
+    nose_bot=((0.0, 0.30), (0.1, 0.247), (0.5, 0.194), (1.0, 0.155), (2.0, 0.109), (3.0, 0.081), (4.0, 0.06),
+              (5.0, 0.045), (6.0, 0.035), (8.0, 0.02), (10.0, 0.008), (12.0, 0.002), (15.0, 0.0)),
+    ck=(1.8, 3.65, 0.51, 0.64, 0.64, 0.51, 0.52), ck_frames=(0.4, 0.75), belly_line=0.30,
+    # tail cone: keel turns up 26.6 m from the end to a small cap at 0.76-0.80 D
+    tail_len=3.09, tail_top=0.80, tail_bot=0.76, tail_te=4.0, tail_be=1.55,
+    **_A388W, dihedral=5.6, wing_y=0.12, wingtip="fence", winglet_h=1.3, look_up=0.0, wing_t=0.04,
+    fin_x=55.39 / 72.57, fin_root=11.44, fin_tip=4.67, fin_h=13.34, fin_sweep=44.0, dorsal=0.08, dorsal_h=0.06, fin_tip_r=0.6,
+    stab_x=58.96 / 72.57, stab_span=30.37, stab_root=9.03, stab_tip=3.66, stab_sweep=37.4, stab_y=0.55,
+    stab_dihedral=3, stab_body=2.0,
     win_y=0.44, win_from=0.107, win_to=0.85, win_pitch=0.53, win_w=0.30, win_h=0.44, double_deck=True,
-    doors=(0.08, 0.215, 0.44, 0.63, 0.83), door_y=0.29, door_h=0.28, door_w=1.07,
-    engines=[Engine("wing", z=0.23, dia=3.5, length=6.4, fwd=0.62, gc=1.35),
-             Engine("wing", z=0.55, dia=3.5, length=6.4, fwd=0.62, drop=0.15)],
-    gear_h=2.2, nose_gear=0.072, main_gear=(0.47, 0.53), axles=(2, 3), wheel_d=1.4, belly_fairing=0.5, track=12.5,
+    doors=(0.08, 0.215, 0.44, 0.63, 0.83), door_y=0.29, door_h=0.28, door_w=1.07, floor_doors=True,
+    engines=[fan_abs(_A388W, 72.57, 7.14, 15.3, 22.5, 27.6, 3.4, 1.35, core_end=29.4),
+             fan_abs(_A388W, 72.57, 7.14, 25.7, 30.3, 35.4, 3.4, 2.4, core_end=37.2)],
+    gear_h=2.2, nose_gear=5.26 / 72.57, main_gear=(33.58 / 72.57, 36.85 / 72.57), axles=(2, 3), wheel_d=1.4,
+    belly_fairing=0.5, track=12.46,
 )
 add("A388", A388)
 
@@ -881,27 +1134,6 @@ ATR_NOSE = dict(
 patch(["AT76", "AT75", "AT72"], **ATR_NOSE, doors=(0.135, 0.83), win_from=0.215, nose_gear=0.064)
 patch(["AT46", "AT45", "AT43"], **ATR_NOSE, doors=(0.16, 0.80), win_from=0.255, nose_gear=0.077)
 
-A220_NOSE = dict(
-    nose_top=((0.0, 0.35), (0.25, 0.42), (0.5, 0.47), (0.75, 0.52), (1.0, 0.58), (1.5, 0.67), (2.0, 0.74),
-              (2.5, 0.81), (3.0, 0.88), (3.5, 0.92), (4.0, 0.95), (4.5, 0.98), (5.75, 1.0)),
-    nose_bot=((0.0, 0.26), (0.25, 0.19), (0.5, 0.16), (1.0, 0.12), (1.5, 0.09), (2.0, 0.07), (3.0, 0.05),
-              (4.0, 0.02), (6.75, 0.0)),
-    ck=(1.3, 3.1, 0.58, 0.74, 0.74, 0.58, 0.62), ck_frames=(0.4, 0.75),
-    win_y=0.66, door_y=0.36, door_h=0.47, wingtip="canted", winglet_h=1.4,
-)
-patch(["BCS3"], **A220_NOSE, doors=(0.113, 0.83), win_from=0.17, nose_gear=0.09)
-patch(["BCS1"], **A220_NOSE, doors=(0.125, 0.82), win_from=0.19, nose_gear=0.10)
-
-A350_NOSE = dict(
-    nose_top=((0.0, 0.26), (0.5, 0.33), (1.0, 0.39), (1.5, 0.47), (2.0, 0.55), (2.5, 0.62), (3.0, 0.67),
-              (4.0, 0.75), (5.0, 0.82), (6.0, 0.87), (7.0, 0.91), (8.0, 0.94), (9.0, 0.97), (10.5, 1.0)),
-    nose_bot=((0.0, 0.26), (0.5, 0.17), (1.0, 0.12), (2.0, 0.07), (3.0, 0.04), (4.0, 0.02), (5.5, 0.0)),
-    ck=(2.05, 3.5, 0.48, 0.63, 0.61, 0.48, 0.52), ck_frames=(0.5,),
-    win_y=0.53, door_y=0.35, door_h=0.32, door_w=1.07,
-)
-patch(["A359"], **A350_NOSE, doors=(0.087, 0.30, 0.60, 0.86), nose_gear=0.072, win_from=0.115)
-patch(["A35K"], **A350_NOSE, doors=(0.079, 0.29, 0.58, 0.86), nose_gear=0.065, win_from=0.105)
-
 DASH8_NOSE = dict(
     nose_top=((0.0, 0.19), (0.5, 0.35), (1.0, 0.46), (1.5, 0.54), (2.0, 0.65), (2.5, 0.76), (3.0, 0.85),
               (3.5, 0.91), (4.0, 0.95), (5.0, 0.98), (6.0, 1.0)),
@@ -1159,9 +1391,6 @@ SPECS["B748"] = replace(SPECS["B748"], traced="B748")
 
 # tail and wing shapes fitted against doc8643 3-views (tools: silhouette fit of side and plan view)
 _FIT = {
-    'BCS3': {"fin_x": 0.78, "fin_root": 5.355, "fin_tip": 1.672, "fin_sweep": 43.0, "dorsal": 0.487, "tail_len": 3.68, "tail_top": 0.695, "tail_bot": 0.7, "tail_be": 1.0},
-    'BCS1': {},
-    'A359': {"fin_x": 0.865, "fin_root": 6.602, "fin_tip": 2.72, "fin_h": 8.1, "dorsal": 0.263, "tail_len": 2.55, "tail_top": 0.73, "tail_bot": 0.605, "tail_te": 1.65, "tail_be": 1.262, "wing_x": 0.34, "root": 12.854, "tip": 2.342, "stab_x": 0.875, "stab_span": 20.79, "stab_root": 5.673, "stab_tip": 2.42},
 }
 for _c, _p in _FIT.items():
     if _c in SPECS:
@@ -1193,9 +1422,7 @@ for _c in ("SR22", "S22T"):
 _FIT3 = {
     'A306': {"wing_x": 0.35, "root": 9.328, "tip": 3.056, "sweep": 29.25, "stab_x": 0.87, "stab_span": 17.034, "stab_root": 5.199, "stab_tip": 2.592, "stab_sweep": 37.0},
     'A30B': {"wing_x": 0.35, "root": 9.856, "tip": 3.16, "stab_span": 17.482, "stab_root": 5.254, "stab_tip": 2.495, "stab_sweep": 37.0},
-    'A35K': {"fin_x": 0.81, "fin_root": 8.157, "fin_tip": 3.672, "fin_sweep": 44.5, "dorsal": 0.0, "tail_len": 3.45, "tail_bot": 0.693, "tail_te": 1.65, "tail_be": 1.438},
     'ASTR': {"fin_root": 4.684, "fin_tip": 0.788, "fin_h": 2.592, "fin_sweep": 50.0, "dorsal": 0.463, "tail_len": 3.191, "tail_bot": 0.655, "tail_te": 1.65, "tail_be": 1.175},
-    'B744': {"fin_root": 12.937, "fin_tip": 4.032, "fin_h": 10.89, "fin_sweep": 50.0, "dorsal": 0.175, "tail_len": 3.45, "tail_top": 0.89, "tail_bot": 0.677},
     'BE35': {"wing_x": 0.225, "root": 2.108, "tip": 1.301, "stab_x": 0.86, "stab_span": 3.6, "stab_root": 1.046, "stab_tip": 0.882, "stab_sweep": 0.0, "fin_root": 1.61, "fin_tip": 0.303, "fin_h": 0.976, "fin_sweep": 47.5, "dorsal": 0.0, "tail_len": 2.902, "tail_top": 0.67, "tail_bot": 0.482, "tail_te": 0.975, "tail_be": 1.688},
     'BE36': {"wing_x": 0.245, "root": 2.046, "tip": 1.219, "stab_x": 0.81, "stab_span": 3.598, "stab_root": 1.126, "stab_tip": 0.849, "stab_sweep": 0.0, "fin_root": 1.42, "fin_tip": 0.751, "fin_h": 1.166, "fin_sweep": 42.5, "dorsal": 0.338, "tail_len": 4.146, "tail_top": 0.425, "tail_bot": 0.08, "tail_te": 0.8, "tail_be": 2.737},
     'BE58': {"wing_x": 0.305, "root": 2.045, "tip": 0.919, "stab_x": 0.81, "stab_span": 4.777, "stab_root": 1.084, "stab_tip": 0.926, "stab_sweep": 1.0, "fin_x": 0.82, "fin_root": 2.361, "fin_tip": 0.924, "fin_h": 1.62, "dorsal": 0.6, "tail_len": 3.035, "tail_top": 0.495, "tail_bot": 0.517, "tail_te": 1.85, "tail_be": 1.163},
@@ -1285,8 +1512,6 @@ SPECS["B744"] = replace(SPECS["B744"], traced="B744")
 
 # A220: tail and wing shapes fitted to a high-resolution A220-300 3-view (drawingdatabase.com)
 _FIT_A220 = {
-    'BCS3': {"fin_root": 5.541, "fin_tip": 1.931, "fin_h": 6.72, "fin_sweep": 40.5, "dorsal": 0.374, "tail_len": 2.898, "tail_top": 0.87, "tail_bot": 0.735, "tail_te": 2.7, "tail_be": 1.438, "wing_x": 0.35, "root": 5.58, "tip": 2.093, "sweep": 24.75, "stab_x": 0.855, "stab_span": 12.749, "stab_root": 3.053, "stab_tip": 1.584, "stab_sweep": 27.0},
-    'BCS1': {"fin_root": 5.541, "fin_tip": 1.931, "fin_h": 6.72, "fin_sweep": 40.5, "dorsal": 0.374, "tail_len": 2.898, "tail_top": 0.87, "tail_bot": 0.735, "tail_te": 2.7, "tail_be": 1.438, "wing_x": 0.33, "root": 5.58, "tip": 2.093, "sweep": 24.75, "stab_x": 0.84, "stab_span": 12.749, "stab_root": 3.053, "stab_tip": 1.584, "stab_sweep": 27.0},
 }
 for _c, _p in _FIT_A220.items():
     SPECS[_c] = replace(SPECS[_c], **_p)
