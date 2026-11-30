@@ -583,6 +583,8 @@ def hump(flat_to: float, end: float) -> tuple:
 
 _B747_BOT = ((0.0, 0.46), (0.5, 0.36), (1.0, 0.31), (2.0, 0.243), (3.0, 0.19), (4.0, 0.145), (6.0, 0.08), (8.0, 0.043),
              (10.0, 0.017), (12.0, 0.003), (14.0, 0.0))
+# 747-400 winglet: ~1.8 m tall, canted ~29 deg outward (head-on view), swept back
+B744_WINGLET = Tip(up=1.8, up_le=1.9, up_c=0.9, x0=0.4, x1=3.4, cant=29, reach=0.6)
 _B744W = wing_abs(68.63, 6.5, 63.2, root=(21.10, 35.82), kink=(30.30, 39.17), tip=(46.22, 49.88), z_kink=13.36)
 _B748W = wing_abs(74.22, 6.5, 68.4, root=(25.15, 39.87), kink=(34.57, 43.3), tip=(51.0, 54.4), z_kink=13.6)
 B744 = Spec(
@@ -590,15 +592,16 @@ B744 = Spec(
     nose_top=hump(22.0, 30.0), nose_bot=_B747_BOT,
     ck=(5.0, 6.3, 0.97, 1.05, 1.05, 0.96, 0.97), ck_frames=(0.55,),
     # tail cone: keel turns up 25.6 m from the end, nearly straight, cap at 0.71-0.93 D
-    tail_len=3.53, tail_top=0.93, tail_bot=0.71, tail_te=4.0, tail_be=1.2,
+    tail_len=3.53, tail_top=0.96, tail_bot=0.80, tail_te=4.0, tail_be=1.2,
     # wing (vector plan): LE 42.3 deg inboard, 41.1 deg outboard of z = 13.36 m, TE kink there
-    **_B744W, dihedral=7, wingtip="winglet", winglet_h=1.8, wing_y=0.22, look_up=0.0, wing_t=0.04,
+    **_B744W, dihedral=5.5, wingtip="winglet", winglet_h=1.8, tipdev=B744_WINGLET, wing_y=0.25, look_up=0.0, wing_t=0.04,
+    flap_tracks=(0.16, 0.36, 0.58, 0.81),
     fin_x=54.68 / 68.63, fin_root=12.94, fin_tip=4.03, fin_h=10.2, fin_sweep=50.0, dorsal=0.175,
     # stabiliser (vector plan): 43 deg LE, 8.7 m root chord at 1.6 m from the centreline
-    stab_x=58.57 / 68.63, stab_span=22.17, stab_root=8.7, stab_tip=2.5, stab_sweep=43, stab_y=0.62, stab_body=1.6, stab_dihedral=7,
+    stab_x=58.57 / 68.63, stab_span=22.17, stab_root=8.7, stab_tip=2.5, stab_sweep=43, stab_y=0.77, stab_body=1.6, stab_dihedral=7,
     win_y=0.50, win_from=0.017, win_to=0.84, win_pitch=0.53, win_w=0.27, win_h=0.40,
-    upper_deck=0.44, upper_win_to=0.31, upper_h=0.18, upper_win_from=9.8,
-    doors=tuple(d / 68.63 for d in (8.98, 18.4, 31.1, 44.5, 58.0)), door_w=1.07, door_y=0.36, door_h=0.27,
+    upper_deck=0.44, upper_win_to=0.313, upper_h=0.18, upper_win_from=9.6, upper_win_y=0.88,
+    doors=tuple(d / 68.63 for d in (8.98, 18.3, 30.0, 41.98, 54.64)), door_w=1.07, door_y=0.36, door_h=0.27,
     floor_doors=True,
     # CF6-80C2 / PW4056 / RB211-524: nacelles ahead of the wing, inlets 23.1 / 32.3 m
     engines=[fan_abs(_B744W, 68.63, 6.5, 11.68, 23.1, 27.4, 2.9, 1.2, core_end=29.4),
@@ -607,12 +610,13 @@ B744 = Spec(
     belly_fairing=0.4, track=11.0,
 )
 add("B744", B744)
-add("B743", replace(B744, name="Boeing 747-300", span=59.6, wingtip="plain", nose_top=hump(24.0, 31.5), upper_win_to=0.34))
-add("B742", replace(B744, name="Boeing 747-200", span=59.6, wingtip="plain", nose_top=hump(16.5, 23.0), upper_win_to=0.21))
-add("B748", replace(B744, name="Boeing 747-8", L=74.22, **_B748W, wingtip="raked", nose_top=hump(26.0, 34.0),
+add("B743", replace(B744, name="Boeing 747-300", span=59.6, wingtip="plain", tipdev=None, nose_top=hump(24.0, 31.5), upper_win_to=0.34))
+add("B742", replace(B744, name="Boeing 747-200", span=59.6, wingtip="plain", tipdev=None, nose_top=hump(16.5, 23.0),
+                    upper_deck=0.30, upper_win_to=0.21))
+add("B748", replace(B744, name="Boeing 747-8", L=74.22, **_B748W, wingtip="raked", tipdev=None, nose_top=hump(27.0, 35.5),
                     upper_win_to=0.34,
                     fin_x=(54.68 + 5.59) / 74.22, stab_x=(58.57 + 5.59) / 74.22,
-                    doors=tuple(d / 74.22 for d in (8.98, 18.4, 35.15, 48.55, 63.6)),
+                    doors=tuple(d / 74.22 for d in (8.98, 22.4, 34.1, 46.1, 60.4)),
                     nose_gear=7.74 / 74.22, main_gear=(34.33 / 74.22, 37.40 / 74.22),
                     engines=[fan_abs(_B748W, 74.22, 6.5, 11.93, 27.25, 31.9, 3.3, 1.0, core_end=33.8, chevrons=True),
                              fan_abs(_B748W, 74.22, 6.5, 21.18, 35.86, 40.5, 3.3, 1.8, core_end=42.4, chevrons=True)]))

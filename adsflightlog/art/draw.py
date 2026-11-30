@@ -394,6 +394,11 @@ class Body:
             self.Ln = s.nose_top[-1][0] if s.nose_top[-1][1] <= 1.0 else self.Ln
         if self.fbot:
             self.Lb = s.nose_bot[-1][0]
+        # where the nose reaches the barrel; differs from Ln only when the measured crown carries on
+        # into an upper-deck hump (747), whose contour would otherwise set the plan-view nose taper
+        self.Lc = self.Ln
+        if self.ftop and max(y for _, y in s.nose_top) > 1.0:
+            self.Lc = next(x for x, y in s.nose_top if y >= 0.97)
 
     def top(self, x: float) -> float:
         s, D = self.s, self.s.D
@@ -1124,8 +1129,8 @@ def top(s: Spec, below: bool = False) -> str:
 
     # fuselage half-width along x
     def hw(x):
-        if x < b.Ln * 1.15:
-            t = x / (b.Ln * 1.15)
+        if x < b.Lc * 1.15:
+            t = x / (b.Lc * 1.15)
             return W / 2 * superq(t, 1.8 if s.cockpit != "ga" else 2.4)
         if x > b.xt:
             t = (x - b.xt) / b.Lt
@@ -1242,7 +1247,7 @@ def top(s: Spec, below: bool = False) -> str:
         c.poly(right + left, fill=SHADE2, opacity=0.35)
     c.poly(right + left, fill="none", stroke=LINE, sw=0.8)
     # spine highlight
-    c.line([P(x, -hw(x) * 0.3) for x in xs if b.Ln < x < b.xt], stroke="#ffffff", sw=1.0)
+    c.line([P(x, -hw(x) * 0.3) for x in xs if b.Lc < x < b.xt], stroke="#ffffff", sw=1.0)
 
     if below:
         if s.belly_fairing:
