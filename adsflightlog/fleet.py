@@ -161,12 +161,18 @@ class Spotter:
 
 
 def backfill_days(conn: sqlite3.Connection) -> None:
-    """Seed spotted_days from data logged before it existed (one-off, idempotent)."""
+    """Seed spotted_days from data logged before it existed (one-off, idempotent).
+
+    The airport history import also writes to spotted_ops, so days it accounts for are left out:
+    spotted_days is only what the receiver heard."""
     conn.executescript(SCHEMA)
+    not_airport = ("""WHERE NOT EXISTS (SELECT 1 FROM airport_days a WHERE a.hex = o.hex
+                      AND a.day = date(o.last_seen, 'unixepoch', 'localtime'))""" if conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='airport_days'").fetchone() else "")
     with conn:
         conn.execute(
-            """INSERT OR IGNORE INTO spotted_days
-               SELECT date(o.last_seen, 'unixepoch', 'localtime'), o.hex, o.operator FROM spotted_ops o""")
+            f"""INSERT OR IGNORE INTO spotted_days
+               SELECT date(o.last_seen, 'unixepoch', 'localtime'), o.hex, o.operator FROM spotted_ops o {not_airport}""")
         conn.execute(
             """INSERT OR IGNORE INTO spotted_days
                SELECT date(s.last_seen, 'unixepoch', 'localtime'), s.hex, NULL FROM spotted s""")

@@ -9,13 +9,16 @@ with configurable weights (``[rarity]`` in config.toml):
 * **Worldwide numbers** (default 35%): from the number of registered airframes
   of the type (Mictronics / tar1090 database): thousands = 0, a handful = 4.
   Types being retired or out of production (``SUNSET``) score one point higher.
-* **Local regularity** (default 20%): learned from your own receiver. On how
-  many of the recent days was this airline + type (or the type, for aircraft
-  without an airline callsign) seen, by your receiver or at Schiphol
-  (OpenSky arrivals/departures, see history.py)? Daily = 0, (almost) never = 4. Until
-  ``learn_days`` of data exist, it is blended with an estimate: having heard
-  several different airframes of it already marks it as routine; otherwise
-  the worldwide score is used.
+* **Local regularity** (default 20%): on what share of the recent days was this
+  airline + type (or the type, for aircraft without an airline callsign) seen?
+  Worked out separately for your receiver and for Schiphol (OpenSky
+  arrivals/departures, see history.py), each over the days that source has data
+  for, and the higher share counts: traffic that never uses Schiphol is not
+  rarer for it. Daily = 0, (almost) never = 4. Until there are ``learn_days``
+  of receiver data it is blended with an estimate: having heard several
+  different airframes of it already marks it as routine; otherwise the
+  worldwide score is used. Schiphol days count towards learning only for what
+  was actually seen there.
 
 The weighted score (0-4) maps to a tier with ``THRESHOLDS``. Then minimum
 tiers: military and unidentified aircraft are at least rare; aircraft flagged
@@ -176,6 +179,48 @@ def _tier(score: float) -> int:
     return 4
 
 
+class _Source:
+    """Days one source (the receiver, or Schiphol) has data for, and what it saw on which day."""
+
+    def __init__(self):
+        self.n_days = 0        # days with data
+        self.days = 0.0        # the same, with today counted for the part that has passed
+        self.types: dict[str, set] = {}
+        self.combos: dict[tuple, set] = {}
+        self.hexes: dict[str, set] = {}
+
+
+def _receiver_rows(conn: sqlite3.Connection, since_day: str, has) -> tuple[list, set]:
+    """(day, hex, operator) your receiver heard, and the days it has data for.
+
+    Older versions of fleet.backfill_days also copied Schiphol arrivals and departures into
+    ``spotted_days``, on days the receiver never heard the aircraft or did not even run yet. Those
+    rows are recognisable: the same aircraft and day is in ``airport_days``, before the receiver
+    first heard that aircraft (``spotted``)."""
+    if not has("spotted_days"):
+        return [], set()
+    q = "SELECT d.day, d.hex, d.operator FROM spotted_days d"
+    if has("airport_days") and has("spotted") and conn.execute("SELECT 1 FROM spotted LIMIT 1").fetchone():
+        q += """ LEFT JOIN spotted s ON s.hex = d.hex
+                 LEFT JOIN airport_days a ON a.day = d.day AND a.hex = d.hex
+                 WHERE d.day >= ? AND (a.hex IS NULL
+                       OR d.day >= date(s.first_seen, 'unixepoch', 'localtime'))"""
+    else:
+        q += " WHERE d.day >= ?"
+    rows = conn.execute(q, (since_day,)).fetchall()
+    return rows, {day for day, _, _ in rows}
+
+
+def _airport_rows(conn: sqlite3.Connection, since_day: str, has) -> tuple[list, set]:
+    """(day, hex, operator) at the airport, and the days that were imported."""
+    if not (has("airport_days") and has("airport_days_done")):
+        return [], set()
+    done = {d for (d,) in conn.execute("SELECT day FROM airport_days_done WHERE day >= ?", (since_day,))}
+    rows = conn.execute("""SELECT day, hex, operator FROM airport_days
+                           WHERE day IN (SELECT day FROM airport_days_done WHERE day >= ?)""", (since_day,)).fetchall()
+    return rows, done
+
+
 class RarityModel:
     def __init__(self, conn: sqlite3.Connection, now: float | None = None,
                  weights: dict | None = None, learn_days: float = DEFAULT_LEARN_DAYS):
@@ -186,54 +231,59 @@ class RarityModel:
         self.learn_days = max(1.0, float(learn_days))
         conn.executescript(SPECIALS_SCHEMA)
         since_day = time.strftime("%Y-%m-%d", time.localtime(now - WINDOW_DAYS * 86400))
-        has_days = conn.execute("SELECT 1 FROM sqlite_master WHERE name='spotted_days'").fetchone()
-        has_airport = conn.execute("SELECT 1 FROM sqlite_master WHERE name='airport_days'").fetchone()
-        # Days an airframe was seen: heard by the receiver, or at the airport (OpenSky history).
-        days_src = ("(SELECT day, hex, operator FROM spotted_days UNION ALL "
-                    "SELECT day, hex, operator FROM airport_days)") if has_airport else "spotted_days"
+        has = lambda t: conn.execute("SELECT 1 FROM sqlite_master WHERE name=?", (t,)).fetchone() is not None
 
-        self.days = 0.0
-        self.n_days = 0
-        self.type_days: dict[str, set] = {}
-        self.combo_days: dict[tuple, set] = {}
+        # Per source: the days it has data for, and the days each type / airline + type / special was seen.
+        self.receiver, self.airport = _Source(), _Source()
+        self.airport_name = "Schiphol"
         self.type_air: dict[str, set] = {}
         self.combo_air: dict[tuple, set] = {}
+        self.specials = {r[0]: {"title": r[1], "note": r[2], "one_off": bool(r[3]), "source": r[4]}
+                         for r in conn.execute("SELECT hex, title, note, one_off, source FROM specials")}
         # Count airframes for the airline they belong to (home.py), not the flight number.
-        homes = dict(conn.execute("SELECT hex, operator FROM airframe_home")) if conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE name='airframe_home'").fetchone() else {}
-        if has_days:
-            all_days = set()
-            for day, hx, typ, op in conn.execute(
-                f"""SELECT d.day, d.hex, r.type, d.operator FROM {days_src} d
-                   JOIN ref_aircraft r ON r.hex = d.hex WHERE d.day >= ?""", (since_day,)
-            ):
-                all_days.add(day)
-                if hx in homes:
-                    op = homes[hx]
+        homes = dict(conn.execute("SELECT hex, operator FROM airframe_home")) if has("airframe_home") else {}
+        types = dict(conn.execute("SELECT hex, type FROM ref_aircraft WHERE type IS NOT NULL"))
+        # Today only counts as the part of it that has passed.
+        lt = time.localtime(now)
+        today = time.strftime("%Y-%m-%d", lt)
+        frac_today = (lt.tm_hour * 3600 + lt.tm_min * 60) / 86400
+        for src, (rows, days) in ((self.receiver, _receiver_rows(conn, since_day, has)),
+                                  (self.airport, _airport_rows(conn, since_day, has))):
+            for day, hx, op in rows:
+                op = homes.get(hx, op)
+                typ = types.get(hx)
+                if hx in self.specials:   # regularity of a special livery is about that one aircraft
+                    src.hexes.setdefault(hx, set()).add(day)
                 if typ:
-                    self.type_days.setdefault(typ, set()).add(day)
+                    src.types.setdefault(typ, set()).add(day)
                     self.type_air.setdefault(typ, set()).add(hx)
                     if op:
-                        self.combo_days.setdefault((op, typ), set()).add(day)
+                        src.combos.setdefault((op, typ), set()).add(day)
                         self.combo_air.setdefault((op, typ), set()).add(hx)
-            # Today only counts as the part of it that has passed.
-            lt = time.localtime(now)
-            today = time.strftime("%Y-%m-%d", lt)
-            frac_today = (lt.tm_hour * 3600 + lt.tm_min * 60) / 86400
-            self.days = len(all_days - {today}) + (frac_today if today in all_days else 0)
-            self.n_days = len(all_days)
+            src.n_days = len(days)
+            src.days = len(days - {today}) + (frac_today if today in days else 0)
+        if has("airport_days_done"):
+            row = conn.execute("SELECT airport FROM airport_days_done ORDER BY day DESC LIMIT 1").fetchone()
+            if row and row[0] != "EHAM":
+                self.airport_name = row[0]
 
         self.population = dict(conn.execute(
             "SELECT type, COUNT(*) FROM ref_aircraft WHERE type IS NOT NULL GROUP BY type"))
-        self.specials = {r[0]: {"title": r[1], "note": r[2], "one_off": bool(r[3]), "source": r[4]}
-                         for r in conn.execute("SELECT hex, title, note, one_off, source FROM specials")}
-        # For special liveries regularity is about that one aircraft, not its type.
-        self.hex_days: dict[str, int] = {}
-        if has_days and self.specials:
-            q = ",".join("?" * len(self.specials))
-            self.hex_days = dict(conn.execute(
-                f"SELECT hex, COUNT(DISTINCT day) FROM {days_src} WHERE day >= ? AND hex IN ({q}) GROUP BY hex",
-                (since_day, *self.specials)))
+
+    def _regularity(self, group: str, key) -> tuple[float, int, float, str]:
+        """How regularly something is seen here: (share of days, days seen, learning confidence, text).
+
+        ``group`` is the _Source attribute to look in (types, combos or hexes). The share is the
+        higher of the two sources'. Confidence comes from the receiver's days; Schiphol's days
+        count as well for something that was seen there."""
+        rx, ap = self.receiver, self.airport
+        k_rx, k_ap = len(getattr(rx, group).get(key, ())), len(getattr(ap, group).get(key, ()))
+        share = max(min(1.0, k_rx / max(rx.days, 1.0)), min(1.0, k_ap / max(ap.days, 1.0)))
+        learned = max(rx.days, ap.days if k_ap else 0.0)
+        txt = [f"heard on {k_rx} of {rx.n_days} receiver day{'s' if rx.n_days != 1 else ''}"] if rx.n_days else []
+        if ap.n_days:
+            txt.append(f"at {self.airport_name} on {k_ap} of {ap.n_days} day{'s' if ap.n_days != 1 else ''}")
+        return share, max(k_rx, k_ap), learned, ", ".join(txt)
 
     # ------------------------------------------------------------------
     def assess(self, c: dict) -> tuple[str, list[str], float]:
@@ -263,22 +313,19 @@ class RarityModel:
         reasons.append(f"Worldwide ({pct('worldwide')}): {world_txt} → {s_world:g}/4")
 
         # 3. Local regularity, blended with an estimate while still learning
-        conf = min(1.0, self.days / self.learn_days)
         estimate = s_world
+        learned = self.receiver.days
+        have_data = self.receiver.n_days or self.airport.n_days
         local_txt = "nothing heard yet"
         s_local_raw = None
-        if self.n_days and sp:
-            k = self.hex_days.get(c["hex"], 0)
-            p = min(1.0, k / max(self.days, 1.0))
+        if have_data and sp:
+            p, k, learned, seen = self._regularity("hexes", c["hex"])
             s_local_raw = _local(p, k)
             estimate = 2.0   # one aircraft: no way to guess its schedule yet
-            local_txt = (f"{c.get('reg') or 'this aircraft'} itself seen on {k} of the last "
-                         f"{self.n_days} day{'s' if self.n_days != 1 else ''}")
-        elif self.n_days and typ:
-            key_days = self.combo_days.get((op, typ)) if op else self.type_days.get(typ)
+            local_txt = f"{c.get('reg') or 'this aircraft'} itself {seen}"
+        elif have_data and typ:
+            p, k, learned, seen = self._regularity(*(("combos", (op, typ)) if op else ("types", typ)))
             n_air = len((self.combo_air.get((op, typ)) if op else self.type_air.get(typ)) or ())
-            k = len(key_days or ())
-            p = min(1.0, k / max(self.days, 1.0))
             s_local_raw = _local(p, k)
             ab = _abundance(n_air)
             ab_type = _abundance(len(self.type_air.get(typ) or ()))
@@ -287,10 +334,10 @@ class RarityModel:
             if ab_type is not None:
                 estimate = min(estimate, ab_type + 0.5)   # weaker: same type, any airline
             what = f"{op_label} {typ}" if op else type_label
-            local_txt = (f"{what} seen on {k} of the last {self.n_days} day{'s' if self.n_days != 1 else ''}"
-                         f" ({n_air} airframe{'s' if n_air != 1 else ''})")
+            local_txt = f"{what} {seen} ({n_air} airframe{'s' if n_air != 1 else ''})"
+        conf = min(1.0, learned / self.learn_days)
         s_local = conf * s_local_raw + (1 - conf) * estimate if s_local_raw is not None else estimate
-        learning = f"; still learning ({self.days:.1f} of {self.learn_days:g} days)" if conf < 1 else ""
+        learning = f"; still learning ({learned:.1f} of {self.learn_days:g} days)" if conf < 1 else ""
         reasons.append(f"Local ({pct('local')}): {local_txt}{learning} → {s_local:.1f}/4")
 
         score = W["special"] * s_special + W["worldwide"] * s_world + W["local"] * s_local
