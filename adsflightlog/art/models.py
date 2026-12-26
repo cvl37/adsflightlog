@@ -248,6 +248,7 @@ A20N = replace(A320, name="Airbus A320neo", wingtip="sharklet", winglet_h=2.6, t
 add("A20N", A20N)
 add("A19N", _a320("Airbus A319neo", 33.84, -1.60, (5.02, 25.91), (1.95,), base=A20N))
 add("A21N", _a320("Airbus A321neo", 44.51, 4.27, (5.04, 26.82, 36.47), (1.50, 2.34), base=A20N))
+PARAMETRIC.update(MEASURED["A320"])
 
 # ------------------------------------------------------------ Embraer E-Jets
 # E190 / E195 and E190-E2 / E195-E2. Sources: Embraer E190 Airport Planning Manual APM-1901 (Rev 24,
