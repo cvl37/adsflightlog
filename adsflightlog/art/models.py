@@ -658,6 +658,7 @@ add("B748", replace(B744, name="Boeing 747-8", L=74.22, **_B748W, wingtip="raked
                     nose_gear=7.74 / 74.22, main_gear=(34.33 / 74.22, 37.40 / 74.22),
                     engines=[fan_abs(_B748W, 74.22, 6.5, 11.93, 27.25, 31.9, 3.3, 1.0, core_end=33.8, chevrons=True),
                              fan_abs(_B748W, 74.22, 6.5, 21.18, 35.86, 40.5, 3.3, 1.8, core_end=42.4, chevrons=True)]))
+PARAMETRIC.update(MEASURED["747"])
 
 # ------------------------------------------------------------ Airbus widebodies
 # A330 / A340. Sources: Airbus "A330 Aircraft Characteristics - Airport and Maintenance Planning" (Dec 2025),
