@@ -1808,6 +1808,36 @@ MEASURED["Fokker 50"] = ("F50",)
 # ------------------------------------------------------------ BAe 146 and Avro RJ
 
 # ------------------------------------------------------------ MD-11 and DC-10
+# Boeing "MD-11 Airplane Characteristics" Rev E and "DC-10" (general dimensions pages): MD-11 fuselage 58.6 m, span 51.97 m
+# over the winglets, nose gear 8.5 m, wheelbase 24.6 m, inlets 23.1 m at 8.2 m out, stabiliser 18.0 m; DC-10-30 fuselage
+# 51.97 m, span 50.39 m, wheelbase 22.07 m, engines 8.18 m out, stabiliser 21.69 m; both 6.02 m deep, track 10.67 m.
+# The third engine runs through the fin base. Shapes fitted to the doc8643 3-views.
+add("MD11", Spec("McDonnell Douglas MD-11",
+    L=58.6, span=50.5, W=6.02, D=5.879, nose_top=((0, 0.395), (0.7, 0.601), (1.76, 0.792), (2.64, 0.851), (3.52,
+    0.91), (4.69, 0.947), (6.45, 0.979), (8.79, 0.998)), nose_bot=((0, 0.395), (0.7, 0.228), (1.76, 0.121),
+    (3.52, 0.057), (5.86, 0.005)), tail_len=2.507, tail_top=0.804, tail_bot=0.522, tail_te=1.94, tail_be=1.81,
+    wing_x=0.43, root=11.927, kink=0.372, kink_chord=7.035, tip=3.053, sweep=38, dihedral=5.395, fin_x=0.84,
+    fin_root=8.846, fin_tip=3.504, fin_h=9.6, fin_sweep=38.666, dorsal=0.35, stab_x=0.878, stab_y=0.62,
+    stab_root=5.98, stab_tip=3.103, stab_sweep=35.691, gear_h=2.688, ck=(1.7, 3.7, 0.716, 0.866, 0.866, 0.771,
+    0.771), ck_frames=(0.4, 0.7), win_from=6.3 / 58.6, win_to=45.8 / 58.6, win_pitch=0.53, win_y=0.62,
+    win_w=0.26, doors=(4.5 / 58.6, 13.7 / 58.6, 27.6 / 58.6, 46.3 / 58.6,), door_w=1.07, door_y=0.33,
+    nose_gear=8.5 / 58.6, main_gear=(33.1 / 58.6,), axles=(2,), wheel_d=1.3, track=10.67, flap_tracks=(),
+    stab_body=0.8, stab_dihedral=8, wing_y=0.2, wingtip="winglet", winglet_h=2.1, belly_fairing=0.4,
+    stab_span=18.0, engines=[Engine("wing", z=0.231, dia=2.9, length=7, fwd=0.66, drop=0.15), Engine("fin",
+    x=0.805, y=1.22, dia=3.2, length=12)]))
+
+
+def _dc10(m: Spec) -> Spec:
+    """DC-10-30 from the MD-11: 2.53 m less fuselage ahead of the wing and 4.10 m behind it, no winglets, larger tailplane."""
+    L0, L = 58.6, 51.97
+    return replace(m, name="McDonnell Douglas DC-10", L=L, span=50.39, wingtip="plain", winglet_h=0.0, wing_x=(m.wing_x * L0 - 2.53) / L,
+                   fin_x=(m.fin_x * L0 - 6.63) / L, stab_x=(m.stab_x * L0 - 6.63) / L, stab_span=21.69, stab_root=7.0,
+                   nose_gear=8.5 / L, main_gear=(30.57 / L,), doors=tuple(d / L for d in (4.6, 12.6, 25.1, 40.3)),
+                   win_from=6.3 / L, win_to=39.9 / L, engines=[m.engines[0], replace(m.engines[1], x=(m.engines[1].x * L0 - 6.63) / L)])
+
+
+add("DC10", _dc10(SPECS["MD11"]))
+MEASURED["MD-11 / DC-10"] = ("MD11", "DC10",)
 
 # ------------------------------------------------------------ MD-80 and 717
 
