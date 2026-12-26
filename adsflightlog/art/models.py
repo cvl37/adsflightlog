@@ -451,6 +451,7 @@ def _b757(base, name, fwd, aft, doors, exits, **kw):
 
 add("B752", _b757(B752, "Boeing 757-200", 0.0, 0.0, (4.68, 13.58, 37.73), (23.26, 24.4)))
 add("B753", _b757(B752, "Boeing 757-300", 3.38, 3.73, (4.63, 13.57, 35.69, 44.96), (26.64, 27.78)))
+PARAMETRIC.update(MEASURED["757"])
 
 # ------------------------------------------------------------ Boeing 767
 # Sources: Boeing "767 Airplane Characteristics for Airport Planning" D6-58328 Rev K (Dec 2024): vector 3-view of
