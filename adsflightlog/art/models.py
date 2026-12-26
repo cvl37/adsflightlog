@@ -2054,6 +2054,34 @@ light("SIRA", "Tecnam P2002 Sierra", 6.27, 8.6,
 MEASURED["Tecnam P2002"] = ("SIRA",)
 
 # ------------------------------------------------------------ Falcon 2000 and 900
+# Falcon 2000 and 900: published 20.23 / 20.21 m overall, 19.33 m span without winglets (21.38 m on the LX / S versions, drawn
+# here), 2.50 m fuselage; shapes fitted to the doc8643 F2TH and F900 3-views. The 900 keeps
+# its trace, which shows the S-duct of the centre engine better. The 2000 no longer uses its (broken) trace.
+SPECS["F2TH"] = replace(SPECS["F2TH"],
+    L=19.6, nose_top=((0, 0.209), (0.61, 0.368), (1.21, 0.468), (1.82, 0.543), (2.42, 0.692), (3.03, 0.868),
+    (3.63, 0.945), (4.24, 0.985), (4.84, 1), (5.57, 1)), nose_bot=((0, 0.209), (0.36, 0.089), (1.21, 0.021),
+    (2.42, 0), (3.63, 0)), tail_len=3.045, tail_top=0.836, tail_bot=0.672, tail_te=2.4, tail_be=2.009,
+    wing_x=0.429, root=3.776, kink=0.3, kink_chord=2.848, tip=1.478, sweep=27.151, fin_x=0.775, fin_root=4.154,
+    fin_tip=0.898, fin_h=3.8, fin_sweep=40.219, dorsal=0.418, stab_on_fin=0.223, stab_span=8.496,
+    stab_root=1.96, stab_tip=0.799, stab_sweep=38.4, ck=(1.9, 3.6, 0.721, 0.891, 0.891, 0.553, 0.553), D=2.5,
+    W=2.5, gear_h=1.2, span=20.2, tipdev=Tip(up=1.3, up_le=1.5, up_c=0.4, x0=0.0, x1=1.2, blend=0.5, cant=20,
+    reach=0.59), dihedral=2.5, wing_y=0.06, stab_dihedral=-3, belly_fairing=0.3, win_from=5.6 / 19.6,
+    win_to=10.9 / 19.6, win_pitch=0.56, win_y=0.62, doors=(4.1 / 19.6,), nose_gear=3.7 / 19.6, main_gear=(11.55
+    / 19.6,), wheel_d=0.75, track=4.45, engines=[Engine("tail", x=0.682, y=0.72, dia=1.35, length=4.455)],
+    traced="", note="")
+SPECS["F900"] = replace(SPECS["F900"],
+    L=20.0, nose_top=((0, 0.298), (0.61, 0.484), (1.21, 0.578), (1.82, 0.656), (2.42, 0.815), (3.03, 0.979),
+    (3.63, 0.998), (4.24, 1), (4.84, 1), (5.57, 1)), nose_bot=((0, 0.298), (0.36, 0.176), (1.21, 0.101), (2.42,
+    0.021), (3.63, 0)), tail_len=3.207, tail_top=0.733, tail_bot=0.738, tail_te=2.121, tail_be=1.868,
+    wing_x=0.43, root=3.716, kink=0.25, kink_chord=2.88, tip=1.475, sweep=27, fin_x=0.747, fin_root=3.189,
+    fin_tip=1.252, fin_h=3.8, fin_sweep=39.821, dorsal=2.2, stab_on_fin=0.262, stab_span=8.304, stab_root=2.5,
+    stab_tip=0.904, stab_sweep=38.601, ck=(1.9, 3.6, 0.777, 0.947, 0.947, 0.667, 0.667), D=2.5, W=2.5,
+    gear_h=1.2, span=20.2, tipdev=Tip(up=1.3, up_le=1.5, up_c=0.4, x0=0.0, x1=1.2, blend=0.5, cant=20,
+    reach=0.59), dihedral=1.5, wing_y=0.06, stab_dihedral=-3, belly_fairing=0.3, win_from=6.0 / 20.0,
+    win_to=12.0 / 20.0, win_pitch=0.55, win_y=0.62, doors=(4.1 / 20.0,), nose_gear=3.6 / 20.0, main_gear=(11.45
+    / 20.0,), wheel_d=0.75, track=4.45, engines=[Engine("tail", x=0.651, y=0.72, dia=1.1, length=3.109),
+    Engine("center", x=12.7 / 20.0, dia=1.5, length=5.0)])
+MEASURED["Falcon 2000/900"] = ("F2TH", "F900")
 
 # ------------------------------------------------------------ CRJ700 to CRJ1000
 
