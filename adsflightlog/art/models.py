@@ -1743,6 +1743,9 @@ add("BT36", replace(SPECS["BE36"], name="Beechcraft Bonanza B36TC", span=11.53))
 MEASURED["Light aircraft"] = ("WT9", "A210", "TL30", "G12T", "HUSK", "KL07", "MCR4", "SUBA", "PA30")
 
 # ------------------------------------------------------------ Hughes 269 and Ka-26
+# Traced from the doc8643 3-views: an open-frame and a twin-boom coaxial helicopter, neither of which fits heli().
+traced("H269", "Hughes 269 / Schweizer 300", 9.4, 8.18, D=1.5, kind="heli")
+traced("KA26", "Kamov Ka-26", 7.75, 13.0, D=1.8, kind="heli")
 
 # ------------------------------------------------------------ Saab turboprops
 
