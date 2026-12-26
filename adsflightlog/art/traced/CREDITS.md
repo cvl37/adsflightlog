@@ -109,3 +109,5 @@ TFUN (Valentin Taifun 17E) is traced from the doc8643.com Taifun 3-view, used as
 A35K is derived from the A359 trace with fuselage plugs (+4.0 m ahead of the wing, +3.0 m behind it).
 B789, B78X (787-8), B37M (737-700), B3XM (737-900) and B779 (777-300ER, wing widened to the 777-9 span) are derived from the named traces with fuselage plugs (tools/vplug.py).
 B744 is traced from File:Boeing 747-400 3view.svg (CC BY-SA 4.0, Kaboldy). A306 (also A30B) is traced from File:Airbus A300B6 v1.0.png (CC BY-SA 3.0, Julien.scavini; drawn as the A300-600). B752/B753 head-on views are mirrored from the 757 family sheet.
+
+A3ST is traced from [Airbus A300 Beluga v1.0.png](https://commons.wikimedia.org/wiki/File:Airbus_A300_Beluga_v1.0.png) (CC BY-SA 3.0, Julien.scavini). A337 is traced from the doc8643.com BelugaXL 3-view.

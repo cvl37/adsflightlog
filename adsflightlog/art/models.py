@@ -1773,6 +1773,10 @@ MEASURED["Light aircraft"] = ("WT9", "A210", "TL30", "G12T", "HUSK", "KL07", "MC
 # ------------------------------------------------------------ Concorde
 
 # ------------------------------------------------------------ Airbus Belugas
+# Traced: the fuselage bulge does not fit the parametric body. A300-600ST from Julien.scavini's sheet (Wikimedia
+# Commons), BelugaXL from the doc8643 3-view; cockpit panes placed by hand from the same drawings.
+traced("A3ST", "Airbus A300-600ST Beluga", 56.15, 44.84, D=7.4)
+traced("A337", "Airbus A330-700 BelugaXL", 63.1, 60.3, D=8.8)
 
 for _c in PARAMETRIC:
     SPECS[_c] = replace(SPECS[_c], traced="", note="")
