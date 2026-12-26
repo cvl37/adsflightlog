@@ -1814,6 +1814,20 @@ MEASURED["Fokker 50"] = ("F50",)
 # ------------------------------------------------------------ Antonov heavies
 
 # ------------------------------------------------------------ Lockheed C-5
+# Published 75.31 m overall (69.9 m fuselage, the tailplane overhangs), 67.89 m span; shapes from the doc8643 C-5 3-view.
+# The C-5M is a re-engined C-5B, drawn with its larger CF6 nacelles.
+add("C5M", Spec("Lockheed C-5M Super Galaxy",
+    L=69.9, span=67.89, W=7.2, wing_pos="high", ttail=True, D=8.646, nose_top=((0, 0.417), (0.84, 0.661), (2.1,
+    0.68), (3.15, 0.769), (4.19, 0.818), (5.59, 0.925), (7.69, 1), (10.49, 1)), nose_bot=((0, 0.417), (0.84,
+    0.233), (2.1, 0.2), (4.19, 0.142), (6.99, 0.065)), tail_len=3.676, tail_top=0.85, tail_bot=0.954,
+    tail_te=2.31, tail_be=1.712, wing_x=0.353, root=12.612, kink=0.365, kink_chord=8.971, tip=4.923,
+    sweep=28.499, fin_x=0.839, fin_root=10.062, fin_tip=5.176, fin_h=13.645, fin_sweep=36.2, dorsal=0.794,
+    gear_h=1.695, ck=(5.4, 7.4, 0.79, 0.94, 0.94, 0.86, 0.86), ck_frames=(0.4, 0.7), windows=False, doors=(10.4
+    / 69.9,), door_w=0.85, door_y=0.33, nose_gear=11.2 / 69.9, main_gear=(29.4 / 69.9, 35.4 / 69.9,), axles=(2,
+    2), wheel_d=1.25, track=9.5, flap_tracks=(), stab_body=0.8, dihedral=-5, wing_y=0.93, belly_fairing=0.7,
+    stab_span=20.9, stab_root=6.0, stab_tip=2.9, stab_sweep=24, engines=[Engine("wing", z=0.28, dia=3.1,
+    length=8, fwd=0.8, drop=0.15), Engine("wing", z=0.498, dia=3.1, length=8, fwd=0.8, drop=0.15)]))
+MEASURED["C-5"] = ("C5M",)
 
 # ------------------------------------------------------------ Ilyushin and Tupolev
 
