@@ -768,7 +768,8 @@ add("A35K", _a350(replace(A359, axles=(3,), engines=[fan_abs(_A359W, 66.61, 5.96
 # A380: Airbus "A380 Aircraft Characteristics - Airport and Maintenance Planning" (Dec 2025): vector side and
 # plan views (5.07 pt/m from the 79.75 m span) cut numerically: nose, double-deck crown, tail cone, fin (44 deg
 # LE, 13.3 m), planform (LE 39.7 deg inboard, 36.3 deg outboard of z = 14.7 m; TE kink at 12.1 m),
-# stabiliser (30.37 m, 37.4 deg), Trent 900 / GP7200 inlets 22.5 / 30.3 m. Doors and windows as before.
+# stabiliser (30.37 m, 37.4 deg), Trent 900 / GP7200 inlets 22.5 / 30.3 m. Main-deck doors
+# and last window measured on Julien.scavini's A380-800 v1.0 sheet (Wikimedia Commons, CC BY-SA 3.0).
 _A388W = wing_abs(72.57, 7.14, 79.75, root=(19.24, 37.0), kink=(26.42, 39.35), tip=(47.0, 51.0), z_kink=12.06)
 A388 = Spec(
     "Airbus A380-800", L=72.57, D=8.41, W=7.14,
@@ -783,8 +784,8 @@ A388 = Spec(
     fin_x=55.39 / 72.57, fin_root=11.44, fin_tip=4.67, fin_h=13.34, fin_sweep=44.0, dorsal=0.08, dorsal_h=0.06, fin_tip_r=0.6,
     stab_x=58.96 / 72.57, stab_span=30.37, stab_root=9.03, stab_tip=3.66, stab_sweep=37.4, stab_y=0.55,
     stab_dihedral=3, stab_body=2.0,
-    win_y=0.44, win_from=0.107, win_to=0.85, win_pitch=0.53, win_w=0.30, win_h=0.44, double_deck=True,
-    doors=(0.08, 0.215, 0.44, 0.63, 0.83), door_y=0.29, door_h=0.28, door_w=1.07, floor_doors=True,
+    win_y=0.44, win_from=0.107, win_to=0.73, win_pitch=0.53, win_w=0.30, win_h=0.44, double_deck=True,
+    doors=tuple(d / 72.57 for d in (5.7, 15.9, 32.5, 44.8, 53.8)), door_y=0.29, door_h=0.28, door_w=1.07, floor_doors=True,
     engines=[fan_abs(_A388W, 72.57, 7.14, 15.3, 22.5, 27.6, 3.4, 1.35, core_end=29.4),
              fan_abs(_A388W, 72.57, 7.14, 25.7, 30.3, 35.4, 3.4, 2.4, core_end=37.2)],
     gear_h=2.2, nose_gear=5.26 / 72.57, main_gear=(33.58 / 72.57, 36.85 / 72.57), axles=(2, 3), wheel_d=1.4,
