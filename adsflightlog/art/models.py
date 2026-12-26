@@ -1748,6 +1748,31 @@ traced("H269", "Hughes 269 / Schweizer 300", 9.4, 8.18, D=1.5, kind="heli")
 traced("KA26", "Kamov Ka-26", 7.75, 13.0, D=1.8, kind="heli")
 
 # ------------------------------------------------------------ Saab turboprops
+# Published dimensions: Saab 2000 27.28 x 24.76 m, Saab 340 19.73 x 21.44 m; same 2.31 m fuselage.
+add("SB20", Spec("Saab 2000",
+    L=27.28, span=24.76, W=2.31, kind="prop", D=2.37, nose_top=((0, 0.306), (0.33, 0.615), (0.82, 0.708), (1.23,
+    0.842), (1.64, 0.995), (2.18, 1), (3, 1), (4.09, 1)), nose_bot=((0, 0.306), (0.33, 0.212), (0.82, 0.101),
+    (1.64, 0.043), (2.73, 0.043)), tail_len=3.348, tail_top=0.87, tail_bot=0.779, tail_te=2.4, tail_be=1.05,
+    wing_x=0.404, root=3.465, tip=1.269, sweep=7.844, fin_x=0.84, fin_root=4.115, fin_tip=1.802, fin_h=3.696,
+    fin_sweep=27.8, dorsal=5.079, stab_x=0.858, stab_y=0.62, stab_span=10.584, stab_root=1.976, stab_tip=1.188,
+    stab_sweep=1.897, gear_h=1.037, ck=(1.4, 2.9, 0.8, 0.95, 0.95, 0.87, 0.87), ck_frames=(0.4, 0.7),
+    win_from=6.1 / 27.28, win_to=19.4 / 27.28, win_pitch=0.76, win_y=0.62, win_w=0.26, doors=(4.0 / 27.28, 20.4
+    / 27.28,), door_w=0.85, door_y=0.33, nose_gear=2.0 / 27.28, main_gear=(13.3 / 27.28,), axles=(1,),
+    wheel_d=0.95, track=8.23, flap_tracks=(), stab_body=0.8, dihedral=7, stab_dihedral=15, wing_y=0.1,
+    engines=[Engine("wing", z=0.258, dia=1.1, length=5.5, fwd=0.65, kind="prop", prop_d=3.81, blades=6)]))
+add("SF34", Spec("Saab 340",
+    L=19.73, span=21.44, W=2.31, kind="prop", D=2.661, nose_top=((0, 0.319), (0.24, 0.448), (0.59, 0.544),
+    (0.89, 0.605), (1.18, 0.68), (1.58, 0.799), (2.17, 0.947), (2.96, 1)), nose_bot=((0, 0.319), (0.24, 0.205),
+    (0.59, 0.063), (1.18, 0.049), (1.97, 0)), tail_len=3.718, tail_top=0.828, tail_bot=0.646, tail_te=1.765,
+    tail_be=1.952, wing_x=0.388, root=2.276, tip=1.225, sweep=6.459, fin_x=0.793, fin_root=3.358, fin_tip=1.25,
+    fin_h=3.627, fin_sweep=37.819, dorsal=1.939, stab_x=0.836, stab_y=0.62, stab_span=8.358, stab_root=1.974,
+    stab_tip=1.041, stab_sweep=9.557, gear_h=1.019, ck=(1.2, 2.9, 0.796, 0.946, 0.946, 0.676, 0.676),
+    ck_frames=(0.4, 0.7), win_from=5.1 / 19.73, win_to=13.0 / 19.73, win_pitch=0.76, win_y=0.62, win_w=0.26,
+    doors=(3.9 / 19.73, 13.4 / 19.73,), door_w=0.85, door_y=0.33, nose_gear=2.0 / 19.73, main_gear=(8.9 /
+    19.73,), axles=(1,), wheel_d=0.8, track=6.71, flap_tracks=(), stab_body=0.8, dihedral=7, stab_dihedral=15,
+    wing_y=0.1, engines=[Engine("wing", z=0.213, dia=1, length=4.5, fwd=0.65, kind="prop", prop_d=3.35,
+    blades=4)]))
+MEASURED["Saab 340/2000"] = ("SB20", "SF34",)
 
 # ------------------------------------------------------------ Antonov An-26
 
