@@ -2018,6 +2018,36 @@ traced("CONC", "Aérospatiale / BAC Concorde", 61.66, 25.6, D=3.3)
 traced("A3ST", "Airbus A300-600ST Beluga", 56.15, 44.84, D=7.4)
 traced("A337", "Airbus A330-700 BelugaXL", 63.1, 60.3, D=8.8)
 
+# ------------------------------------------------------------ Global 5000 and 6000
+# Global 6000 / 6500: published 30.30 m overall (26.3 m fuselage; the tailplane overhangs), 28.65 m span over the winglets,
+# 2.70 m fuselage; shapes fitted to the doc8643 GLEX 3-view, ground line removed. Global 5000 / 5500: 0.81 m shorter ahead
+# of the wing. The Global 7500 has its own wing and is not part of this. The traces from Bombardier's own CAD views stay: they
+# are at least as accurate.
+SPECS["GLEX"] = replace(SPECS["GLEX"],
+    L=26.3, nose_top=((0, 0.259), (0.5, 0.44), (1, 0.53), (1.5, 0.678), (2, 0.728), (2.5, 0.872), (3, 1), (3.5,
+    1), (4, 1), (5, 1), (6, 1)), nose_bot=((0, 0.259), (0.5, 0.12), (1, 0.062), (2, 0.01), (3, 0), (3.5, 0)),
+    tail_len=3.357, tail_top=0.798, tail_bot=0.516, tail_te=1.78, tail_be=2.009, wing_x=0.409, root=5.635,
+    kink=0.25, kink_chord=3.66, tip=1.552, sweep=34.016, fin_x=0.806, fin_root=4.85, fin_tip=2.859, fin_h=3.526,
+    fin_sweep=46.21, dorsal=0.668, stab_span=10.264, stab_root=2.043, stab_tip=1.298, stab_sweep=31.622,
+    ck=(1.7, 3.4, 0.78, 0.95, 0.95, 0.688, 0.688), D=2.7, W=2.7, gear_h=1.5, span=27.6, tipdev=Tip(up=1.35,
+    up_le=1.35, up_c=0.4, x0=0.0, x1=1.3, blend=0.5, cant=20, reach=0.52), dihedral=2.5, wing_y=0.06,
+    stab_dihedral=-3, belly_fairing=0.35, win_from=6.0 / 26.3, win_to=18.2 / 26.3, win_pitch=0.93, win_y=0.6,
+    doors=(4.0 / 26.3,), nose_gear=2.35 / 26.3, main_gear=(15.4 / 26.3,), wheel_d=0.95, track=4.1,
+    engines=[Engine("tail", x=0.684, y=0.72, dia=1.65, length=5.2)])
+SPECS["GL5T"] = replace(SPECS["GLEX"], name="Bombardier Global 5000/5500", traced="GL5T", L=25.49, wing_x=(SPECS["GLEX"].wing_x * 26.3 - 0.81) / 25.49,
+                        fin_x=(SPECS["GLEX"].fin_x * 26.3 - 0.81) / 25.49, win_from=6.0 / 25.49, win_to=17.4 / 25.49,
+                        doors=(4.0 / 25.49,), nose_gear=2.35 / 25.49, main_gear=(14.6 / 25.49,),
+                        engines=[replace(SPECS["GLEX"].engines[0], x=(SPECS["GLEX"].engines[0].x * 26.3 - 0.81) / 25.49)])
+MEASURED["Global 5000/6000"] = ("GLEX", "GL5T")
+
+# ------------------------------------------------------------ Tecnam P2002
+
+# ------------------------------------------------------------ Falcon 2000 and 900
+
+# ------------------------------------------------------------ CRJ700 to CRJ1000
+
+# ------------------------------------------------------------ Gulfstream G650, G700, G800
+
 for _c in PARAMETRIC:
     SPECS[_c] = replace(SPECS[_c], traced="", note="")
 
