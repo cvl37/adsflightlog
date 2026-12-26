@@ -1983,6 +1983,21 @@ add("B741", replace(SPECS["B742"], name="Boeing 747-100", traced="", upper_win_f
 traced("BLCF", "Boeing 747-400 LCF Dreamlifter", 71.68, 64.4, D=8.4)
 
 # ------------------------------------------------------------ Boeing RC-135
+# Published KC-135 / RC-135 dimensions (41.53 m overall, 39.88 m span); the Rivet Joint's long nose and cheek fairings from the
+# doc8643 3-view, whose drop shadow blurs the outlines a little. CFM56 engines, no cabin windows.
+add("R135", Spec("Boeing RC-135 Rivet Joint",
+    L=41.0, span=39.88, W=3.66, D=4.089, tail_len=2.843, tail_top=0.866, tail_bot=0.795, tail_te=1.993,
+    tail_be=1.382, wing_x=0.342, root=7.896, kink=0.335, kink_chord=6.325, tip=3.461, sweep=35.37, fin_x=0.799,
+    fin_root=3.683, fin_tip=1.52, fin_h=7.6, fin_sweep=34, dorsal=0.5, stab_x=0.877, stab_y=0.749,
+    stab_span=13.547, stab_root=4.243, stab_tip=2.284, stab_sweep=29.853, gear_h=1.56, ck=(3.5, 5.2, 0.759,
+    0.909, 0.909, 0.715, 0.715), ck_frames=(0.4, 0.7), windows=False, doors=(6.2 / 41.0,), door_w=0.85,
+    door_y=0.33, nose_gear=5.6 / 41.0, main_gear=(20.0 / 41.0,), axles=(2,), wheel_d=1.1, track=6.73,
+    flap_tracks=(), stab_body=0.8, nose_top=((0, 0.40), (0.15, 0.48), (0.5, 0.55), (1.2, 0.63), (2.0, 0.68),
+    (3.2, 0.72), (4.4, 0.88), (5.3, 0.95), (7.0, 1.0)), nose_bot=((0, 0.40), (0.15, 0.32), (0.6, 0.24), (1.6,
+    0.12), (3.2, 0.03), (4.5, 0)), dihedral=7, stab_dihedral=6, wing_y=0.12, belly_fairing=0.2,
+    engines=[Engine("wing", z=0.27, dia=2.1, length=4.6, fwd=0.8, drop=0.15), Engine("wing", z=0.6, dia=2.1,
+    length=4.6, fwd=0.8, drop=0.15)]))
+MEASURED["RC-135"] = ("R135",)
 
 # ------------------------------------------------------------ Boeing B-52
 # Traced from the B-52H drawing by Brendan Matsuyama (Wikimedia Commons, CC0); landing gear up, panel lines left out.
