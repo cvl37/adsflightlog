@@ -250,6 +250,7 @@ class Spec:
                                  # T-tails 0); a measured value also puts the plan-view root at stab_body;
                                  # -1 = classic side-view approximation
     stab_body: float = 0.4       # tail-cone half-width at the stabiliser root (m)
+    stab_le: float = 0.0         # T-tail / cruciform: measured stabiliser root LE (m from the nose); 0 = from the fin
     stab_fairing: float = 0.0    # root fairing nose ahead of the stabiliser LE (m)
     elevator: float = 0.30       # elevator chord (fraction of stab chord); 0 = classic hinge line
     # cabin
@@ -489,7 +490,7 @@ def side(s: Spec) -> str:
         semi_s = s.stab_span / 2 - (0.4 if not s.ttail else 0)
         if s.stab_on_fin:
             fr = s.stab_on_fin
-            sx = s.fin_x * L + fr * s.fin_h * math.tan(math.radians(s.fin_sweep)) + 0.1 * s.fin_root * (1 - 0.5 * (1 - fr))
+            sx = s.stab_le or (s.fin_x * L + fr * s.fin_h * math.tan(math.radians(s.fin_sweep)) + 0.1 * s.fin_root * (1 - 0.5 * (1 - fr)))
             sy = b.top(s.fin_x * L) + fr * s.fin_h - 0.05
         else:
             sx = s.stab_x * L
@@ -513,7 +514,7 @@ def side(s: Spec) -> str:
         semi_s = s.stab_span / 2 - (s.stab_body if not s.stab_on_fin else 0.15)
         if s.stab_on_fin:
             fr = s.stab_on_fin
-            sx = s.fin_x * L + fr * s.fin_h * math.tan(math.radians(s.fin_sweep)) + 0.1 * s.fin_root * (1 - 0.5 * (1 - fr))
+            sx = s.stab_le or (s.fin_x * L + fr * s.fin_h * math.tan(math.radians(s.fin_sweep)) + 0.1 * s.fin_root * (1 - 0.5 * (1 - fr)))
             sy = b.top(s.fin_x * L) + fr * s.fin_h - 0.05
         else:
             sx, sy = s.stab_x * L, s.stab_y * D
@@ -1198,7 +1199,7 @@ def top(s: Spec, below: bool = False) -> str:
         ts = math.tan(math.radians(s.stab_sweep))
         if s.stab_on_fin:
             fr = s.stab_on_fin
-            sx = s.fin_x * L + fr * s.fin_h * math.tan(math.radians(s.fin_sweep)) + 0.1 * s.fin_root * (1 - 0.5 * (1 - fr))
+            sx = s.stab_le or (s.fin_x * L + fr * s.fin_h * math.tan(math.radians(s.fin_sweep)) + 0.1 * s.fin_root * (1 - 0.5 * (1 - fr)))
             z0 = 0.15
         else:
             sx = s.stab_x * L

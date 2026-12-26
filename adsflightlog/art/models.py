@@ -1572,3 +1572,343 @@ FREIGHTER: dict[str, Spec] = {
                   upper_win_to=0.0, note="")
     for code, name in (("B744", "Boeing 747-400F"), ("B748", "Boeing 747-8F"))
 }
+
+
+# ------------------------------------------------------------ seen light aircraft, bizjets and helicopters: measured
+# Each block: official dimensions (manufacturer / type data via the type's spec table) and shapes measured off the
+# ICAO doc8643 3-view (https://doc8643.com/static/img/aircraft/3D/<CODE>.jpg), scaled by the official span (plan,
+# head-on) and length (side), side view levelled on its ground line. Positions in metres from the spinner / nose
+# tip; heights in metres above the keel unless noted. Applied last, so they override the earlier fits.
+def measured(code: str, **kw) -> None:
+    s = SPECS[code]
+    L = kw.get("L", s.L)
+    for k in ("wing_x", "fin_x", "stab_x"):   # metres (a fraction <= 1 is left as it is, e.g. from wing_abs)
+        if k in kw and kw[k] > 1.0:
+            kw[k] = kw[k] / L
+    if "nose_gear" in kw:                     # always metres
+        kw["nose_gear"] = kw["nose_gear"] / L
+    if "main_gear" in kw:
+        kw["main_gear"] = tuple(m / L for m in kw["main_gear"])
+    for k in ("doors", "exits"):
+        if k in kw:
+            kw[k] = tuple(d / L for d in kw[k])
+    SPECS[code] = replace(s, **kw)
+
+
+# Diamond DA40 NG: 8.10 m long, 11.94 m span, 1.98 m high. Canopy top 1.80 m and keel 0.52 m above the ground; the
+# crown falls from the canopy into a slim tail boom. Low wing nearly unswept (1.3 deg), 1.42 / 0.85 m chords, 4.5 deg
+# dihedral; T-tail with a 0.9 m fin and a 3.2 m, 13 deg stabiliser from 7.1 m.
+measured("DA40", L=8.10, span=11.9, D=1.25, W=1.1,
+         nose_top=((0.0, 0.54), (0.6, 0.66), (1.0, 0.70), (1.5, 0.85), (2.0, 0.98), (2.5, 1.0), (3.0, 1.0)),
+         nose_bot=((0.0, 0.54), (0.3, 0.35), (0.6, 0.16), (1.0, 0.12), (1.5, 0.07), (2.0, 0.0)),
+         ga_canopy=(1.3, 4.3, 0.55), ga_ws=(), ga_side=(),
+         tail_len=4.08, tail_top=0.30, tail_bot=0.27, tail_te=0.7, tail_be=0.7,
+         wing_x=2.09, root=1.42, tip=0.85, sweep=1.3, dihedral=4.5, wing_y=0.22,
+         fin_x=6.85, fin_root=0.75, fin_tip=0.53, fin_h=0.9, fin_sweep=32, dorsal=0.4,
+         stab_span=3.2, stab_root=0.74, stab_tip=0.42, stab_sweep=13, stab_le=7.12,
+         gear_h=0.52, nose_gear=0.85, main_gear=(3.0,), wheel_d=0.38, track=2.2)
+
+# Cessna 172S: 8.28 m long, 11.00 m span, 2.72 m high. Keel 0.60 m and wing top 2.15 m above the ground; constant-chord
+# inner wing (1.67 m) to 2.5 m out, tapered outer panel to a 1.13 m tip, 1.9 deg dihedral; tail cone top ~1.6 m,
+# swept fin with dorsal to 2.72 m; 3.4 m stabiliser from 6.5 m.
+measured("C172", L=8.28, span=11.0, D=1.35, W=1.2,
+         nose_top=((0.0, 0.59), (0.5, 0.69), (1.0, 0.74), (1.3, 0.76), (1.66, 0.88), (2.07, 1.0)),
+         nose_bot=((0.0, 0.59), (0.3, 0.33), (0.66, 0.13), (1.0, 0.08), (1.66, 0.01), (2.0, 0.0)),
+         tail_len=3.9, tail_top=0.50, tail_bot=0.40, tail_te=0.35, tail_be=1.3,
+         wing_x=2.05, root=1.67, kink=0.39, kink_chord=1.67, tip=1.13, sweep=3.8, sweep_in=0.0, dihedral=1.9,
+         fin_x=6.55, fin_root=1.5, fin_tip=0.7, fin_h=1.1, fin_sweep=45, dorsal=0.4,
+         stab_x=6.5, stab_span=3.4, stab_root=1.17, stab_tip=0.66, stab_sweep=12, stab_y=0.4,
+         gear_h=0.60, nose_gear=1.15, main_gear=(2.9,), wheel_d=0.40, track=2.5)
+
+# Piper PA-28-161/181 (tapered wing): 7.25 m long, 10.67 m span, 2.23 m high. Keel 0.50 m, cabin top 1.84 m above the
+# ground, flat-bottomed tail cone; constant-chord (1.47 m) inner wing to 2.4 m out, tapered outer panel (1.0 m tip),
+# 6.7 deg dihedral; rectangular 0.81 m-chord stabilator, 3.8 m span; swept fin.
+measured("P28A", L=7.25, span=10.67, D=1.34, W=1.05,
+         nose_top=((0.0, 0.57), (0.29, 0.68), (0.58, 0.72), (1.0, 0.73), (1.45, 0.72), (1.81, 0.90), (2.17, 0.99), (2.54, 1.0)),
+         nose_bot=((0.0, 0.57), (0.29, 0.46), (0.58, 0.19), (0.87, 0.14), (1.16, 0.10), (1.45, 0.07), (1.81, 0.04),
+                   (2.17, 0.01), (2.5, 0.0)),
+         tail_len=3.25, tail_top=0.50, tail_bot=0.22, tail_te=0.65, tail_be=4.0,
+         wing_x=2.05, root=1.47, kink=0.39, kink_chord=1.47, tip=1.0, sweep=5.5, sweep_in=0.0, dihedral=6.7, wing_y=0.2,
+         fin_x=5.75, fin_root=1.3, fin_tip=0.55, fin_h=0.85, fin_sweep=44, dorsal=0.3,
+         stab_x=6.4, stab_span=3.8, stab_root=0.81, stab_tip=0.81, stab_sweep=0.0, stab_y=0.52,
+         gear_h=0.50, nose_gear=0.87, main_gear=(2.72,), wheel_d=0.36, track=3.1)
+
+# Cirrus SR20: 7.92 m long, 11.68 m span, 2.72 m high (shapes off the SR22 3-view, same airframe). Keel 0.60 m and
+# cabin top 2.05 m above the ground; 1.5 m root chord at 2.3 m, 4.2 deg dihedral; long tapering tail cone; swept fin
+# to 2.72 m; 3.8 m stabiliser from 6.5 m.
+measured("SR20", L=7.92, span=11.68, D=1.45, W=1.27,
+         nose_top=((0.0, 0.43), (0.3, 0.52), (0.7, 0.58), (1.27, 0.63), (1.58, 0.66), (1.98, 0.84), (2.38, 0.95), (2.77, 1.0)),
+         nose_bot=((0.0, 0.43), (0.3, 0.20), (0.63, 0.10), (0.95, 0.06), (1.58, 0.04), (2.0, 0.0)),
+         tail_len=3.05, tail_top=0.45, tail_bot=0.28, tail_te=0.72, tail_be=0.5,
+         wing_x=2.3, root=1.5, tip=0.75, sweep=2.5, dihedral=4.2, wing_y=0.2,
+         fin_x=6.2, fin_root=1.5, fin_tip=0.5, fin_h=1.08, fin_sweep=48, dorsal=0.3,
+         stab_x=6.5, stab_span=3.8, stab_root=0.7, stab_tip=0.45, stab_sweep=6, stab_y=0.45,
+         gear_h=0.60, nose_gear=0.63, main_gear=(3.05,), wheel_d=0.40, track=3.2)
+
+# Dassault Falcon 7X: 23.19 m long, 26.21 m span, 7.83 m high. Fuselage 2.59 m deep, underside 1.14 m above the ground
+# with a 0.33 m wing-body fairing; wing LE 38 deg inboard / 33 deg outboard of 4.5 m; cruciform tail: 4.5 m fin (43 deg)
+# with the 7.1 m stabiliser a third of the way up; side engines 1.85 m out from 15.0 m, centre engine in the S-duct.
+_7XW = wing_abs(23.19, 2.5, 26.21, root=(8.88, 13.9), kink=(11.42, 14.3), tip=(16.75, 17.85), z_kink=4.5)
+measured("FA7X", L=23.19, D=2.59, W=2.5,
+         nose_top=((0.0, 0.28), (0.23, 0.38), (0.93, 0.53), (1.86, 0.70), (2.78, 0.92), (3.71, 1.0)),
+         nose_bot=((0.0, 0.28), (0.23, 0.17), (0.93, 0.10), (1.86, 0.04), (2.78, 0.02), (3.71, 0.0)),
+         ck=(1.8, 3.0, 0.61, 0.79, 0.68, 0.55, 0.56),
+         tail_len=3.36, tail_top=1.0, tail_bot=0.85, tail_te=2.0, tail_be=1.6,
+         **_7XW, dihedral=3, wing_y=0.12,
+         fin_x=16.75, fin_root=4.25, fin_tip=1.2, fin_h=4.5, fin_sweep=43, dorsal=0.15, ttail=False, stab_on_fin=0.34,
+         stab_le=18.85, stab_span=7.1, stab_root=2.5, stab_tip=1.2, stab_sweep=35,
+         win_from=6.7 / 23.19, win_to=16.4 / 23.19, win_pitch=0.85, win_y=0.54, doors=(3.4,), door_w=0.8,
+         engines=[Engine("tail", x=14.6 / 23.19, y=1.05, dia=1.25, length=4.0), Engine("center", x=0.70, dia=1.0, length=3.0)],
+         gear_h=1.14, nose_gear=3.1, main_gear=(13.0,), wheel_d=0.75, nose_wheel_d=0.5, belly_fairing=0.33, track=5.4)
+
+# Embraer Phenom 300: 15.64 m long, 16.20 m span (winglets), 5.10 m high. Fuselage 1.69 m deep, underside 1.0 m above
+# the ground, low drooped nose; wing LE 28.7 deg; engines 1.55 m out from 8.4 m, high on the tail cone; T-tail with a
+# 30 deg fin rising from a long dorsal and a 6.2 m stabiliser from 13.3 m.
+_E55W = wing_abs(15.64, 1.55, 15.2, root=(5.65, 9.0), kink=(6.85, 8.95), tip=(9.42, 10.15), z_kink=3.0, crank=False)
+measured("E55P", L=15.64, D=1.69, W=1.55,
+         nose_top=((0.0, 0.02), (0.63, 0.28), (1.25, 0.43), (1.88, 0.57), (2.5, 0.84), (3.13, 0.96), (3.91, 0.98), (4.69, 1.0)),
+         nose_bot=((0.0, 0.02), (0.5, 0.0)),
+         ck=(1.8, 3.0, 0.62, 0.90, 0.75, 0.55, 0.56),
+         tail_len=3.34, tail_top=1.0, tail_bot=0.72, tail_te=2.0, tail_be=1.5,
+         **_E55W, wingtip="winglet", winglet_h=0.8, tipdev=Tip(up=0.8, up_le=0.5, up_c=0.35, x0=0.0, x1=0.73, blend=0.3, cant=30, reach=0.5),
+         dihedral=5, wing_y=0.15,
+         fin_x=11.54, fin_root=2.7, fin_tip=1.7, fin_h=2.3, fin_sweep=30, dorsal=0.8, dorsal_h=0.15,
+         stab_le=13.3, stab_span=6.2, stab_root=1.45, stab_tip=0.6, stab_sweep=31,
+         win_from=4.6 / 15.64, win_to=8.2 / 15.64, win_pitch=1.0, win_y=0.57, doors=(3.4,),
+         engines=[Engine("tail", x=8.4 / 15.64, y=0.89, dia=0.95, length=3.0)],
+         gear_h=1.0, nose_gear=1.4, main_gear=(7.8,), belly_fairing=0.35, track=3.8)
+
+# Daher TBM 900: 10.74 m long, 12.83 m span, 4.35 m high (shapes off the traced Daher technical drawing). Keel 0.62 m and
+# cabin top 2.20 m above the ground; straight LE, forward-swept TE (1.84 / 1.13 m chords), ~4 deg dihedral; 45 deg fin
+# 1.75 m above the crown; 5.9 m stabiliser from 9.35 m; 2.31 m five-blade propeller.
+measured("TBM9", L=10.74, span=12.83, D=1.58, W=1.3,
+         nose_top=((0.0, 0.46), (0.8, 0.55), (1.2, 0.58), (1.6, 0.61), (2.0, 0.62), (2.5, 0.65), (3.0, 0.68), (3.5, 0.86),
+                   (4.0, 0.97), (4.5, 1.0)),
+         nose_bot=((0.0, 0.46), (0.4, 0.29), (0.8, 0.21), (1.2, 0.03), (1.6, 0.01), (2.0, 0.0)),
+         tail_len=3.13, tail_top=0.87, tail_bot=0.46, tail_te=1.5, tail_be=0.7,
+         wing_x=3.56, root=1.84, tip=1.13, sweep=1.5, dihedral=4, wing_y=0.02,
+         fin_x=7.9, fin_root=1.95, fin_tip=0.8, fin_h=1.75, fin_sweep=45, dorsal=0.3,
+         stab_x=9.35, stab_span=5.9, stab_root=1.15, stab_tip=0.8, stab_sweep=3, stab_y=0.5,
+         gear_h=0.62, nose_gear=0.8)
+
+# Pilatus PC-12 NGX: 14.40 m long, 16.28 m span, 4.26 m high. Keel 0.97 m and crown 2.82 m above the ground; straight LE,
+# forward-swept TE (2.16 / 0.85 m chords) with winglets; long dorsal into a T-tail; 5.3 m stabiliser from 12.36 m.
+measured("PC12", L=14.40, span=16.28, D=1.85, W=1.6,
+         nose_top=((0.0, 0.41), (0.58, 0.54), (1.15, 0.61), (1.73, 0.64), (2.3, 0.68), (2.88, 0.75), (3.6, 0.96), (4.32, 1.0)),
+         nose_bot=((0.0, 0.41), (0.58, 0.29), (1.15, 0.08), (1.73, 0.03), (2.3, 0.01), (2.9, 0.0)),
+         tail_len=3.14, tail_top=1.15, tail_bot=0.90, tail_te=1.5, tail_be=2.0,
+         wing_x=4.84, root=2.16, tip=0.85, sweep=1.0, dihedral=5, wing_y=0.05, wingtip="winglet", winglet_h=1.0,
+         fin_x=11.5, fin_root=1.8, fin_tip=1.2, fin_h=1.5, fin_sweep=40, dorsal=0.6, dorsal_h=0.1,
+         stab_le=12.36, stab_span=5.3, stab_root=1.2, stab_tip=0.45, stab_sweep=24,
+         gear_h=0.97, nose_gear=2.3, main_gear=(5.8,), wheel_d=0.5, track=4.4)
+
+# Beechcraft Premier I: 14.02 m long, 13.56 m span, 4.67 m high. Fuselage 1.72 m deep, underside 1.0 m above the ground
+# with a 0.37 m wing-body fairing; wing LE 22.4 deg; engines high on the rear fuselage 1.33 m out from 8.2 m; T-tail
+# (40 deg fin, 1.9 m above the crown) with a 5.0 m, 27 deg stabiliser from 12.2 m.
+_PRM1W = wing_abs(14.02, 1.7, 13.56, root=(5.45, 8.30), kink=(5.93, 8.0), tip=(7.98, 8.88), z_kink=2.0, crank=False)
+measured("PRM1", L=14.02, D=1.72, W=1.7,
+         nose_top=((0.0, 0.23), (0.56, 0.47), (1.12, 0.60), (1.68, 0.70), (2.24, 0.72), (2.8, 0.85), (3.5, 0.93), (4.21, 1.0)),
+         nose_bot=((0.0, 0.23), (0.56, 0.16), (1.12, 0.12), (1.68, 0.09), (2.24, 0.06), (3.5, 0.03), (4.2, 0.0)),
+         ck=(1.8, 3.9, 0.62, 0.85, 0.70, 0.55, 0.56),
+         tail_len=3.27, tail_top=1.0, tail_bot=0.81, tail_te=2.0, tail_be=1.2,
+         **_PRM1W, dihedral=4, wing_y=0.1,
+         fin_x=10.3, fin_root=2.3, fin_tip=1.5, fin_h=1.9, fin_sweep=40, dorsal=0.2,
+         stab_le=12.2, stab_span=5.0, stab_root=1.15, stab_tip=0.45, stab_sweep=27,
+         win_from=5.27 / 14.02, win_to=7.1 / 14.02, win_pitch=0.74, win_y=0.68, doors=(4.06,),
+         engines=[Engine("tail", x=8.2 / 14.02, y=0.76, dia=0.85, length=2.6)],
+         gear_h=1.0, nose_gear=1.7, main_gear=(7.0,), belly_fairing=0.37)
+
+# Cessna Citation Mustang: 12.37 m long, 13.16 m span, 4.09 m high. Fuselage 1.67 m deep, underside 0.74 m above the
+# ground; wing LE 11 deg, straight TE (1.9 / 0.9 m chords); engines 1.25 m out from 8.5 m; tail cone sweeping up into
+# a 51 deg T-tail fin, 6.2 m stabiliser from 10.3 m.
+measured("C510", L=12.37, D=1.67, W=1.58,
+         nose_top=((0.0, 0.23), (0.12, 0.32), (0.49, 0.44), (0.99, 0.54), (1.48, 0.62), (1.98, 0.69), (2.47, 0.84),
+                   (3.09, 0.95), (3.71, 0.98), (4.33, 1.0)),
+         nose_bot=((0.0, 0.23), (0.12, 0.14), (0.49, 0.06), (0.99, 0.04), (1.48, 0.01), (2.0, 0.0)),
+         ck=(2.3, 3.65, 0.62, 0.84, 0.80, 0.62, 0.62),
+         tail_len=2.98, tail_top=1.1, tail_bot=1.0, tail_te=2.0, tail_be=1.2,
+         wing_x=5.03, root=1.9, tip=0.9, sweep=11.3, dihedral=4, wing_y=0.05,
+         fin_x=8.15, fin_root=2.65, fin_tip=1.4, fin_h=1.95, fin_sweep=51, dorsal=0.2,
+         stab_le=9.8, stab_span=6.2, stab_root=1.34, stab_tip=0.7, stab_sweep=22,
+         win_from=4.86 / 12.37, win_to=6.7 / 12.37, win_pitch=0.70, win_y=0.72, doors=(3.8,),
+         engines=[Engine("tail", x=8.5 / 12.37, y=0.78, dia=0.75, length=2.3)],
+         gear_h=0.74, nose_gear=1.48, main_gear=(6.0,), belly_fairing=0.15)
+
+# Cessna Citation CJ2+: 14.53 m long, 15.25 m span, 4.24 m high. Fuselage ~1.85 m deep, underside 0.68 m above the
+# ground; wing LE 4 deg, forward-swept TE (2.0 / 0.74 m chords); engines 1.4 m out from 8.9 m; tail cone sweeping up
+# into a 47 deg T-tail fin; 5.8 m stabiliser from 12.6 m.
+measured("C25A", L=14.53, span=15.10, D=1.85, W=1.55,
+         nose_top=((0.0, 0.20), (0.58, 0.35), (1.16, 0.49), (1.74, 0.56), (2.32, 0.71), (2.91, 0.93), (3.63, 0.99), (4.36, 1.0)),
+         nose_bot=((0.0, 0.20), (0.58, 0.03), (1.16, 0.0)),
+         tail_len=3.15, tail_top=1.1, tail_bot=1.0, tail_te=2.0, tail_be=1.0,
+         wing_x=6.03, root=2.0, tip=0.74, sweep=4.3, dihedral=4, wing_y=0.05,
+         fin_x=10.5, fin_root=2.1, fin_tip=1.3, fin_h=2.17, fin_sweep=47, dorsal=0.2,
+         stab_le=12.6, stab_span=5.8, stab_root=1.3, stab_tip=0.5, stab_sweep=24,
+         win_from=5.0 / 14.53, win_to=8.4 / 14.53, win_pitch=0.68, win_y=0.66, doors=(3.84,),
+         engines=[Engine("tail", x=8.9 / 14.53, y=0.82, dia=0.85, length=2.5)],
+         gear_h=0.68, nose_gear=1.74, main_gear=(7.3,))
+
+# Cessna Citation XLS+: 16.00 m long, 17.17 m span, 5.23 m high. Fuselage 2.09 m deep, underside 0.78 m above the
+# ground with a 0.18 m wing-body fairing; wing LE 18 deg inboard (glove) and 4 deg outboard; engines 1.6 m out from
+# 10.9 m; 37 deg fin with the 6.6 m stabiliser at its base.
+_C56XW = wing_abs(16.0, 2.0, 17.17, root=(6.45, 9.2), kink=(7.12, 9.3), tip=(7.55, 8.45), z_kink=2.6)
+measured("C56X", L=16.0, D=2.09, W=2.0,
+         nose_top=((0.0, 0.19), (0.16, 0.30), (0.64, 0.39), (1.28, 0.49), (1.92, 0.61), (2.56, 0.82), (3.2, 0.91),
+                   (4.0, 0.95), (4.8, 0.97), (5.6, 1.0)),
+         nose_bot=((0.0, 0.19), (0.16, 0.08), (0.64, 0.03), (1.28, 0.03), (1.92, 0.01), (2.6, 0.0)),
+         ck=(1.9, 3.1, 0.58, 0.76, 0.70, 0.55, 0.56),
+         tail_len=2.87, tail_top=1.05, tail_bot=1.0, tail_te=2.0, tail_be=1.7,
+         **_C56XW, dihedral=4, wing_y=0.08,
+         fin_x=13.0, fin_root=1.9, fin_tip=1.0, fin_h=2.5, fin_sweep=37, dorsal=0.3, ttail=False, stab_on_fin=0.0,
+         stab_x=12.8, stab_span=6.6, stab_root=2.0, stab_tip=0.9, stab_sweep=25, stab_y=1.0,
+         win_from=5.1 / 16.0, win_to=8.1 / 16.0, win_pitch=0.67, win_y=0.70, doors=(4.1,),
+         engines=[Engine("tail", x=10.9 / 16.0, y=0.70, dia=1.05, length=2.8)],
+         gear_h=0.78, nose_gear=1.28, main_gear=(8.0,), belly_fairing=0.18)
+
+# Pilatus PC-24: 16.85 m long, 17.00 m span, 5.40 m high. Fuselage 1.85 m deep, underside 1.05 m above the ground with
+# a 0.25 m wing-body fairing; wing LE 15 deg, straight TE (2.7 / 0.8 m chords); engines 1.42 m out from 10.6 m, high on
+# the tail cone; 43 deg T-tail fin, 5.4 m stabiliser from 14.3 m.
+measured("PC24", L=16.85, span=17.0, D=1.85, W=1.85,
+         nose_top=((0.0, 0.30), (0.67, 0.51), (1.35, 0.68), (2.02, 0.81), (2.7, 0.93), (3.37, 0.97), (4.21, 1.0)),
+         nose_bot=((0.0, 0.30), (0.67, 0.07), (1.35, 0.05), (2.02, 0.02), (2.7, 0.0)),
+         ck=(2.0, 3.5, 0.70, 0.92, 0.80, 0.62, 0.63),
+         tail_len=3.81, tail_top=1.1, tail_bot=1.1, tail_te=2.0, tail_be=0.95,
+         wing_x=6.5, root=2.7, tip=0.8, sweep=15, dihedral=4, wing_y=0.05,
+         fin_x=11.7, fin_root=3.0, fin_tip=1.8, fin_h=2.5, fin_sweep=43, dorsal=0.2,
+         stab_le=14.3, stab_span=5.4, stab_root=1.5, stab_tip=0.85, stab_sweep=25,
+         win_from=5.0 / 16.85, win_to=9.3 / 16.85, win_pitch=0.7, doors=(4.0,),
+         engines=[Engine("tail", x=10.6 / 16.85, y=0.92, dia=1.1, length=2.8)],
+         gear_h=1.05, nose_gear=1.35, main_gear=(8.43,), belly_fairing=0.25)
+
+# Hawker 800XP: 15.60 m long, 15.66 m span, 5.36 m high (shapes off the traced outline). Fuselage ~2.25 m deep, keel
+# low (0.33 m); wing LE 23 deg (3.5 / 1.1 m chords); engines 1.6 m out from 10.0 m; 51 deg fin with the 6.0 m
+# stabiliser high on it (the traced drawing puts the fin top ~4.4 m up).
+measured("H25B", L=15.60, D=2.25,
+         nose_top=((0.0, 0.32), (0.16, 0.50), (0.62, 0.49), (1.25, 0.55), (1.87, 0.62), (2.5, 0.83), (3.12, 1.0)),
+         nose_bot=((0.0, 0.32), (0.16, 0.13), (0.62, 0.09), (1.25, 0.03), (1.87, 0.0)),
+         wing_x=5.85, root=3.5, tip=1.1, sweep=23, dihedral=4,
+         fin_x=12.5, fin_root=2.6, fin_tip=1.3, fin_h=1.85, fin_sweep=51, ttail=False, stab_on_fin=0.8,
+         stab_le=13.0, stab_span=6.6, stab_root=2.0, stab_tip=0.6, stab_sweep=28,
+         win_from=5.8 / 15.6, win_to=8.7 / 15.6, win_pitch=0.65, win_y=0.72, doors=(3.3,),
+         engines=[Engine("tail", x=10.0 / 15.6, y=0.68, dia=1.05, length=2.9)],
+         gear_h=0.33)
+
+# Bombardier Challenger 350: 20.92 m long, 21.00 m span (winglets), 6.10 m high (shapes off the traced outline).
+# Fuselage 2.35 m deep, underside 1.06 m above the ground with a 0.45 m wing-body fairing; wing LE 30 deg; engines
+# 1.7 m out from 13.9 m; T-tail (44 deg fin, 2.6 m above the crown), 7.2 m stabiliser from 17.8 m.
+_CL35W = wing_abs(20.92, 2.3, 19.0, root=(7.62, 12.4), kink=(8.75, 12.0), tip=(13.0, 13.9), z_kink=3.1, crank=False)
+measured("CL35", L=20.92, D=2.35, W=2.3,
+         nose_top=((0.0, 0.23), (0.21, 0.32), (0.84, 0.49), (1.67, 0.69), (2.51, 0.90), (3.34, 0.98), (4.18, 1.0)),
+         nose_bot=((0.0, 0.23), (0.21, 0.15), (0.84, 0.08), (1.67, 0.0)),
+         ck=(1.6, 3.2, 0.62, 0.86, 0.72, 0.58, 0.59),
+         tail_len=3.57, tail_top=0.95, tail_bot=1.0, tail_te=1.0, tail_be=1.8,
+         **_CL35W, wingtip="winglet", winglet_h=1.0, dihedral=3, wing_y=0.05,
+         fin_x=15.4, fin_root=3.2, fin_tip=1.8, fin_h=2.6, fin_sweep=44, dorsal=0.2,
+         stab_le=17.8, stab_span=7.2, stab_root=2.1, stab_tip=1.0, stab_sweep=34,
+         win_from=5.56 / 20.92, win_to=10.1 / 20.92, win_pitch=0.83, win_y=0.66, doors=(3.83,),
+         engines=[Engine("tail", x=13.9 / 20.92, y=0.66, dia=1.25, length=3.2)],
+         gear_h=1.06, nose_gear=2.5, main_gear=(9.4,), belly_fairing=0.45)
+
+# Bombardier Challenger 650: 20.85 m long, 19.61 m span, 6.30 m high (shapes off the traced outline). Fuselage 2.77 m
+# deep, underside 0.94 m above the ground; wing LE 36 deg inboard / 27.5 deg outboard of 3.5 m, winglets; engines from
+# 12.4 m; T-tail (44 deg fin, 2.6 m above the crown), 6.6 m stabiliser from 18.2 m.
+_CL60W = wing_abs(20.85, 2.69, 19.61, root=(6.88, 11.27), kink=(8.4, 11.1), tip=(11.74, 12.95), z_kink=3.5)
+measured("CL60", L=20.85, D=2.77, W=2.69,
+         nose_top=((0.0, 0.25), (0.21, 0.33), (0.83, 0.46), (1.67, 0.64), (2.5, 0.84), (3.34, 0.95), (4.17, 1.0)),
+         nose_bot=((0.0, 0.25), (0.21, 0.17), (0.83, 0.09), (1.67, 0.04), (2.5, 0.01), (3.3, 0.0)),
+         ck=(1.5, 3.0, 0.60, 0.88, 0.70, 0.57, 0.58),
+         tail_len=3.0, tail_top=1.0, tail_bot=1.0, tail_te=1.0, tail_be=2.0,
+         **_CL60W, wingtip="winglet", winglet_h=0.9, dihedral=3, wing_y=0.05,
+         fin_x=15.5, fin_root=2.6, fin_tip=1.9, fin_h=2.6, fin_sweep=44, dorsal=0.2,
+         stab_le=18.2, stab_span=6.6, stab_root=1.8, stab_tip=0.8, stab_sweep=35,
+         win_from=5.9 / 20.85, win_to=10.9 / 20.85, win_pitch=0.78, win_y=0.60, doors=(4.32,),
+         engines=[Engine("tail", x=12.4 / 20.85, y=0.65, dia=1.3, length=3.4)],
+         gear_h=0.94, nose_gear=1.8, main_gear=(10.4,), belly_fairing=0.18)
+
+# Cessna Citation Latitude: 18.97 m long, 22.05 m span, 6.38 m high (shapes off the traced outline). Fuselage 2.28 m
+# deep, underside 1.12 m above the ground with a 0.32 m wing-body fairing; wing LE 16.7 deg, straight TE (3.7 / 0.8 m
+# chords); engines from 12.5 m; T-tail (43 deg fin, 3.0 m above the crown), 7.4 m stabiliser from 16.0 m.
+measured("C68A", L=18.97, span=22.05, D=2.28,
+         nose_top=((0.0, 0.19), (0.19, 0.28), (0.76, 0.39), (1.52, 0.52), (2.28, 0.69), (3.04, 0.89), (3.79, 0.96), (4.74, 1.0)),
+         nose_bot=((0.0, 0.19), (0.19, 0.08), (0.76, 0.04), (1.52, 0.02), (3.04, 0.01), (3.8, 0.0)),
+         ck=(1.7, 3.1, 0.55, 0.85, 0.66, 0.50, 0.52),
+         tail_len=3.14, tail_top=1.0, tail_bot=0.74, tail_te=1.0, tail_be=1.2,
+         wing_x=7.9, root=3.7, tip=0.8, sweep=16.7, dihedral=3, wing_y=0.05,
+         fin_x=14.3, fin_root=3.55, fin_tip=1.5, fin_h=3.0, fin_sweep=43, dorsal=0.2,
+         stab_le=16.0, stab_span=7.4, stab_root=1.9, stab_tip=1.2, stab_sweep=23,
+         win_from=5.87 / 18.97, win_to=9.0 / 18.97, win_pitch=0.63, win_y=0.55, doors=(4.37,),
+         engines=[Engine("tail", x=12.5 / 18.97, y=0.6, dia=1.15, length=3.0)],
+         gear_h=1.12, nose_gear=0.9, main_gear=(9.0,), belly_fairing=0.32)
+
+# Bombardier Global 7500: 33.80 m long, 31.75 m span, 8.20 m high (shapes off the traced outline). Fuselage 2.71 m deep,
+# underside 1.70 m above the ground with a deep (0.6 m) wing-body fairing; wing LE 38 deg, unswept inboard TE to 5.8 m;
+# Passport engines from 22.1 m; T-tail (48 deg fin, 3.7 m above the crown), 10.5 m stabiliser from 29.2 m.
+_GL7TW = wing_abs(33.80, 2.7, 31.47, root=(11.75, 19.05), kink=(15.2, 19.2), tip=(23.1, 23.95), z_kink=5.8, crank=False)
+measured("GL7T", L=33.80, D=2.71, W=2.7,
+         nose_top=((0.0, 0.26), (0.34, 0.37), (1.35, 0.59), (2.7, 0.87), (4.06, 1.0)),
+         nose_bot=((0.0, 0.26), (0.34, 0.15), (1.35, 0.06), (2.7, 0.0)),
+         ck=(2.3, 3.8, 0.66, 0.92, 0.80, 0.62, 0.63),
+         tail_len=4.98, tail_top=1.05, tail_bot=1.0, tail_te=1.5, tail_be=1.7,
+         **_GL7TW, wingtip="winglet", winglet_h=1.0, dihedral=3, wing_y=0.05,
+         fin_x=24.7, fin_root=5.0, fin_tip=1.7, fin_h=3.7, fin_sweep=48, dorsal=0.2,
+         stab_le=29.2, stab_span=10.5, stab_root=2.7, stab_tip=1.5, stab_sweep=35,
+         win_from=6.27 / 33.8, win_to=19.5 / 33.8, win_pitch=0.915, win_y=0.62, doors=(4.31,),
+         engines=[Engine("tail", x=22.1 / 33.8, y=0.63, dia=1.9, length=5.0)],
+         gear_h=1.70, nose_gear=2.7, main_gear=(17.4,), belly_fairing=0.6)
+
+# Gulfstream IV / G450: 26.92 m long, 23.72 m span (winglets), 7.45 m high. Fuselage 2.51 m deep, underside 1.51 m above
+# the ground with a 0.57 m wing-body fairing; wing LE 32 deg, unswept inboard TE to 3.2 m; engines from 15.1 m; T-tail
+# (42.5 deg fin, 3.1 m above the crown), 9.0 m stabiliser from 22.4 m; six oval windows.
+_GLF4W = wing_abs(26.92, 2.5, 23.0, root=(9.47, 15.29), kink=(10.66, 15.35), tip=(15.8, 17.6), z_kink=3.2, crank=False)
+measured("GLF4", L=26.92, D=2.51, W=2.5,
+         nose_top=((0.0, 0.29), (0.27, 0.39), (1.08, 0.56), (2.15, 0.71), (3.23, 0.96), (4.31, 0.98), (5.38, 0.99), (6.73, 1.0)),
+         nose_bot=((0.0, 0.29), (0.27, 0.19), (1.08, 0.09), (2.15, 0.05), (3.23, 0.0)),
+         ck=(2.1, 3.45, 0.62, 0.88, 0.75, 0.58, 0.60),
+         tail_len=5.15, tail_top=1.0, tail_bot=0.75, tail_te=1.5, tail_be=2.0,
+         **_GLF4W, wingtip="winglet", winglet_h=1.4, dihedral=3, wing_y=0.05,
+         fin_x=20.1, fin_root=2.9, fin_tip=2.0, fin_h=3.1, fin_sweep=42.5, dorsal=0.2,
+         stab_le=22.4, stab_span=9.0, stab_root=2.4, stab_tip=1.0, stab_sweep=35,
+         win_from=6.0 / 26.92, win_to=11.4 / 26.92, win_pitch=1.0, win_y=0.55, win_w=0.42, win_h=0.34, doors=(3.77,),
+         engines=[Engine("tail", x=15.1 / 26.92, y=0.70, dia=1.4, length=4.4)],
+         gear_h=1.51, nose_gear=2.15, main_gear=(14.0,), belly_fairing=0.57)
+
+# Gulfstream G600: 29.41 m long, 30.36 m span, 7.87 m high (doc8643 sheet, 12.7 px/m). Fuselage 2.38 m deep, long tail
+# cone and a 36 deg T-tail fin 3.4 m above the crown; wing LE 29 deg, unswept inboard TE to 5.0 m, winglets; 10.2 m
+# stabiliser from 24.7 m; engines 2.2 m out from 21.5 m.
+_GA6CW = wing_abs(29.41, 2.6, 30.36, root=(11.3, 17.8), kink=(13.4, 17.8), tip=(18.9, 20.0), z_kink=5.0, crank=False)
+measured("GA6C", L=29.41, D=2.38, **_GA6CW, wingtip="winglet", winglet_h=1.3,
+         stab_le=24.7, stab_span=10.2, stab_root=2.8, stab_tip=1.5, stab_sweep=32,
+         engines=[Engine("tail", x=21.5 / 29.41, y=0.75, dia=1.5, length=4.6)],
+         nose_top=((0.0, 0.25), (0.29, 0.34), (1.18, 0.54), (2.35, 0.82), (3.53, 1.0)),
+         nose_bot=((0.0, 0.25), (0.29, 0.17), (1.18, 0.06), (2.35, 0.0)),
+         tail_len=4.37, tail_top=1.0, tail_bot=1.0, tail_te=1.5, tail_be=1.8,
+         fin_x=21.9, fin_root=3.2, fin_tip=2.0, fin_h=3.4, fin_sweep=36,
+         gear_h=0.55, nose_gear=2.2, main_gear=(14.5,))
+
+# Embraer ERJ-135: 26.33 m long, 20.04 m span, 6.76 m high (traced outline). Fuselage 2.28 m deep, underside 1.29 m above
+# the ground, drooped nose; straight 25.5 deg wing LE, tip at 16.0 m; engines from 16.7 m; T-tail fin from 20.6 m,
+# 25 deg stabiliser from 23.35 m.
+_E135W = wing_abs(26.33, 2.28, 20.04, root=(11.72, 15.15), kink=(12.86, 15.41), tip=(16.01, 16.85), z_kink=3.5, crank=False)
+measured("E135", L=26.33, D=2.28, W=2.28, **_E135W,
+         nose_top=((0.0, 0.16), (0.26, 0.25), (1.05, 0.45), (2.11, 0.60), (3.16, 0.88), (4.21, 1.0)),
+         nose_bot=((0.0, 0.16), (0.26, 0.07), (1.05, -0.07), (2.11, -0.08), (3.16, 0.0)),
+         tail_len=6.8 / 2.28, tail_top=1.0, tail_bot=0.92, tail_te=1.0, tail_be=1.6,
+         fin_x=20.6, fin_root=4.0, fin_tip=2.6, fin_h=2.95, fin_sweep=45,
+         stab_le=23.35, stab_span=7.55, stab_root=2.7, stab_tip=1.2, stab_sweep=25,
+         engines=[Engine("tail", x=16.7 / 26.33, y=0.82, dia=1.4, length=4.5)],
+         gear_h=1.29, nose_gear=2.0, main_gear=(14.6,))
+
+# Diamond DA42 Twin Star: 8.56 m long, 13.55 m span, 2.49 m high (doc8643 sheet). Canopy top 1.92 m and keel 0.72 m above
+# the ground; long nose, slim tail boom. Wing LE nearly straight (1.5 deg) from 2.8 m, 1.35 / 0.9 m chords, 4 deg dihedral;
+# nacelles 1.7 m out with the props at 1.67 m; T-tail fin from 7.05 m, 3.3 m stabiliser with end plates from 7.5 m.
+measured("DA42", L=8.56, span=13.55, D=1.2, W=1.15,
+         nose_top=((0.0, 0.28), (0.34, 0.42), (0.68, 0.50), (1.03, 0.57), (1.37, 0.63), (1.71, 0.67), (2.14, 0.83),
+                   (2.57, 0.97), (3.0, 1.0)),
+         nose_bot=((0.0, 0.28), (0.34, 0.18), (0.68, 0.14), (1.03, 0.0)),
+         ga_canopy=(2.0, 4.6, 0.55), ga_ws=(), ga_side=(),
+         tail_len=5.26 / 1.2, tail_top=0.49, tail_bot=0.27, tail_te=0.5, tail_be=0.7,
+         wing_x=2.8, root=1.35, tip=0.9, sweep=1.5, dihedral=4.2, wing_y=0.25,
+         fin_x=7.05, fin_root=1.45, fin_tip=0.75, fin_h=1.1, fin_sweep=30, dorsal=0.3,
+         stab_span=3.3, stab_root=0.87, stab_tip=0.45, stab_sweep=15, stab_le=7.48,
+         engines=[replace(SPECS["DA42"].engines[0], z=0.17, dia=0.62, length=2.4, fwd=0.5, drop=-0.45)],
+         gear_h=0.72, nose_gear=1.74, main_gear=(3.1,), wheel_d=0.4, track=3.0)
