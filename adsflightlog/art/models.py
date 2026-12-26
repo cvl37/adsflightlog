@@ -449,7 +449,7 @@ add("B753", _b757(B752, "Boeing 757-300", 3.38, 3.73, (4.63, 13.57, 35.69, 44.96
 # the 767-300/-300ER cut numerically (nose, tail cone, fin 44 deg / 8.9 m, planform with a straight 34.6 deg LE
 # and the unswept-ish inboard TE to z = 8.8 m, stabiliser, doors); labels: overall 54.94 m, nose gear 4.55 m,
 # wheelbase 22.76 m, engine 7.82 m out, span 47.57 m, stabiliser 18.62 m. -200: 3.07 m shorter ahead of the
-# wing and 3.36 m behind; -400ER: 3.35 m longer ahead and 3.08 m behind, raked 51.92 m wing, taller gear.
+# wing and 3.36 m behind; overwing exits measured on the side views and -400ER doors from section 2.7.1; -400ER: 3.35 m longer ahead and 3.08 m behind, raked 51.92 m wing, taller gear.
 _B763W = wing_abs(54.94, 5.03, 47.57, root=(18.77, 29.24), kink=(23.38, 30.08), tip=(33.38, 35.86), z_kink=8.76, crank=False)
 B763 = Spec(
     "Boeing 767-300", L=54.94, D=5.41, W=5.03,
@@ -479,12 +479,12 @@ def _b767(base, name, fwd, aft, doors, exits, **kw):
                    win_from=(doors[0] + 1.5) / L, win_to=(doors[-1] - 0.6) / L, **kw)
 
 
-add("B763", _b767(B763, "Boeing 767-300", 0.0, 0.0, (5.14, 16.12, 42.09), (27.76,)))
-add("B762", _b767(B763, "Boeing 767-200", -3.07, -3.36, (5.14, 35.66), (24.69,)))
+add("B763", _b767(B763, "Boeing 767-300", 0.0, 0.0, (5.14, 16.12, 42.09), (21.77, 22.60)))
+add("B762", _b767(B763, "Boeing 767-200", -3.07, -3.36, (5.14, 35.66), (19.3,)))
 _B764W = wing_abs(61.37, 5.03, 51.92, root=(22.12, 32.59), kink=(26.73, 33.43), tip=(38.18, 41.0), z_kink=8.76, crank=False)
 add("B764", _b767(replace(B763, **_B764W, wingtip="raked", gear_h=2.25,
                           engines=[fan_abs(_B764W, 61.37, 5.03, 7.82, 21.65, 25.95, 2.95, 1.2, core_end=27.55)]),
-                  "Boeing 767-400ER", 3.35, 3.08, (5.14, 11.7, 35.0, 53.4), ()))
+                  "Boeing 767-400ER", 3.35, 3.08, (5.17, 18.81, 48.42), (25.8,)))
 
 # ------------------------------------------------------------ Boeing 777
 # Sources: Boeing "777-200LR/-300ER/777F Airplane Characteristics for Airport Planning" D6-58329-2 Rev G and
