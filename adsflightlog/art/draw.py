@@ -139,14 +139,15 @@ def superq(t: float, e: float) -> float:
 # ---------------------------------------------------------------- spec
 @dataclass
 class Engine:
-    mount: str = "wing"          # wing | tail | center | nose | fuselage
+    mount: str = "wing"          # wing | tail | center (S-duct) | fin (through the fin base) | nose | fuselage
     z: float = 0.35              # wing: fraction of semispan; tail: n/a
     dia: float = 1.8
     length: float = 4.0
     fwd: float = 0.65            # wing: share of nacelle ahead of the LE
     drop: float = 0.25           # wing: pylon gap below the wing (in dia)
     x: float = 0.0               # tail/center: nacelle front as fraction of L
-    y: float = 0.6               # tail: centre height as fraction of D
+    y: float = 0.6               # tail/fin: centre height as fraction of D
+    out: float = 0.0             # tail: this far (m) outboard of the pod next to the fuselage (paired pods)
     chevrons: bool = False
     kind: str = "fan"            # fan | prop | piston
     prop_d: float = 0.0
@@ -700,6 +701,8 @@ def side(s: Spec) -> str:
             c.poly([(ex + 0.35 * e.length, ey), (ex + 0.75 * e.length, ey),
                     (ex + 0.85 * e.length, ey + 0.45 * e.dia), (ex + 0.30 * e.length, ey + 0.45 * e.dia)], fill=SHADE, stroke=LINE, sw=0.5)
             nacelle_side(c, ex, ey, e)
+        elif e.mount == "fin":
+            nacelle_side(c, e.x * L, e.y * D, e)
         elif e.mount == "center":
             ex = e.x * L
             ty = b.top(ex)
@@ -1319,13 +1322,15 @@ def top(s: Spec, below: bool = False) -> str:
             ex = e.x * L
             r = e.dia / 2
             for sign in (1, -1):
-                zc = sign * (hw(ex + 0.5 * e.length) + r * 0.95)
+                zc = sign * (hw(ex + 0.5 * e.length) + r * 0.95 + e.out)
                 c.poly([P(ex + 0.3 * e.length, sign * hw(ex + 0.3 * e.length) * 0.8), P(ex + 0.3 * e.length, zc),
                         P(ex + 0.75 * e.length, zc), P(ex + 0.8 * e.length, sign * hw(ex + 0.8 * e.length) * 0.8)], fill=SHADE, stroke=LINE, sw=0.5)
                 c.poly([P(ex, zc - r * 0.9), P(ex + 0.8 * e.length, zc - r * 0.75), P(ex + e.length, zc - r * 0.35),
                         P(ex + e.length, zc + r * 0.35), P(ex + 0.8 * e.length, zc + r * 0.75), P(ex, zc + r * 0.9)],
                        fill=WHITE, stroke=LINE, sw=0.7)
                 c.poly([P(ex, zc - r * 0.9), P(ex, zc + r * 0.9), P(ex + 0.06 * e.length, zc + r * 0.92), P(ex + 0.06 * e.length, zc - r * 0.92)], fill=DARK)
+        elif e.mount == "fin" and not below:
+            nacelle_top(c, P, e.x * L, 0.0, e)
         elif e.mount == "center" and not below:
             ex = e.x * L
             c.ellipse(*P(ex + 0.35 * e.length, 0), e.dia * 0.42, 0.45 * e.length, fill=WHITE, stroke=LINE, sw=0.6)
@@ -1636,9 +1641,11 @@ def front(s: Spec) -> str:
         elif e.mount == "tail":
             ey = e.y * D
             for k in (1, -1):
-                zc = k * (W / 2 + r * 1.05)
+                zc = k * (W / 2 + r * 1.05 + e.out)
                 c.poly([(k * W * 0.4, ey - r * 0.2), (zc, ey - r * 0.2), (zc, ey + r * 0.2), (k * W * 0.4, ey + r * 0.2)], fill=SHADE, stroke=LINE, sw=0.5)
                 engine_face(c, zc, ey, e)
+        elif e.mount == "fin":
+            engine_face(c, 0, e.y * D, e)
         elif e.mount == "center":
             ey = D + e.dia * 0.35
             c.ellipse(0, ey, e.dia * 0.42, e.dia * 0.32, fill=WHITE, stroke=LINE, sw=0.6)
