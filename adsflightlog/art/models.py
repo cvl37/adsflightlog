@@ -778,6 +778,7 @@ def _a350(base, name, fwd, aft, doors, main_gear, **kw):
 add("A359", _a350(A359, "Airbus A350-900", 0.0, 0.0, (6.31, 18.31, 37.1, 51.95), 33.29))
 add("A35K", _a350(replace(A359, axles=(3,), engines=[fan_abs(_A359W, 66.61, 5.96, 10.73, 21.6, 28.1, 3.85, 1.1, core_end=30.1)]),
                   "Airbus A350-1000", 3.82, 3.16, (6.31, 20.6, 40.9, 59.0), 37.11))
+PARAMETRIC.update(MEASURED["A350"])
 
 # A380: Airbus "A380 Aircraft Characteristics - Airport and Maintenance Planning" (Dec 2025): vector side and
 # plan views (5.07 pt/m from the 79.75 m span) cut numerically: nose, double-deck crown, tail cone, fin (44 deg
