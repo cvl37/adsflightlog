@@ -494,6 +494,7 @@ _B764W = wing_abs(61.37, 5.03, 51.92, root=(22.12, 32.59), kink=(26.73, 33.43), 
 add("B764", _b767(replace(B763, **_B764W, wingtip="raked", gear_h=2.25,
                           engines=[fan_abs(_B764W, 61.37, 5.03, 7.82, 21.65, 25.95, 2.95, 1.2, core_end=27.55)]),
                   "Boeing 767-400ER", 3.35, 3.08, (5.17, 18.81, 48.42), (25.8,)))
+PARAMETRIC.update(MEASURED["767"])
 
 # ------------------------------------------------------------ Boeing 777
 # Sources: Boeing "777-200LR/-300ER/777F Airplane Characteristics for Airport Planning" D6-58329-2 Rev G and
