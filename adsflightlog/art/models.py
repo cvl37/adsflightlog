@@ -1661,7 +1661,86 @@ add("TB20", replace(SPECS["TOBA"], name="Socata TB-20 Trinidad", span=9.77))
 MEASURED["Socata TB"] = ("TOBA", "TAMP", "TB20")
 
 # ------------------------------------------------------------ Light aircraft
-
+# L is from the propeller plate to the tail; the spinner comes on top. Dimensions: Wikipedia type articles;
+# MCR 4S and FA-200 from the proportions of the 3-view and their type data. The BT36 is not measured.
+light("WT9", "Aerospool WT-9 Dynamic", 6.08, 9.0,
+      D=0.971, W=0.893, nose_top=((0, 0.512), (0.24, 0.608), (0.61, 0.652), (1.03, 0.655), (1.34, 0.658), (1.7,
+      0.772), (2.01, 0.913), (2.31, 1)), nose_bot=((0, 0.424), (0.18, 0.361), (0.49, 0.219), (0.97, 0.053),
+      (1.46, 0.05)), tail_len=3.757, tail_top=0.47, tail_bot=0.399, tail_te=0.744, tail_be=0.659, wing_x=0.241,
+      root=1.097, tip=1.042, sweep=-5.102, dihedral=5.175, fin_x=0.81, fin_root=1.56, fin_tip=0.449,
+      fin_h=0.787, fin_sweep=38.239, dorsal=0.521, stab_x=0.82, stab_span=2.342, stab_root=0.662,
+      stab_tip=0.669, stab_sweep=0, gear_h=0.45, nose_gear=0.14, main_gear=(0.35,), wheel_d=0.34, track=2.2,
+      ga_canopy=(1.4, 2.95, 0.66))
+light("A210", "Aquila A210", 6.93, 10.3,
+      D=1.349, W=0.893, nose_top=((0, 0.601), (0.28, 0.687), (0.69, 0.743), (1.18, 0.765), (1.52, 0.907), (1.94,
+      1), (2.29, 1), (2.63, 0.996)), nose_bot=((0, 0.503), (0.21, 0.304), (0.55, 0.153), (1.11, 0.028), (1.66,
+      0)), tail_len=3.597, tail_top=0.392, tail_bot=0.418, tail_te=0.755, tail_be=0.43, wing_x=0.224,
+      root=1.151, tip=1.127, sweep=-1.187, dihedral=3.028, fin_x=0.801, fin_root=1.174, fin_tip=0.66,
+      fin_h=1.188, fin_sweep=31.421, dorsal=0.527, stab_x=0.82, stab_span=3.054, stab_root=0.85, stab_tip=0.54,
+      stab_sweep=10.796, gear_h=0.62, nose_gear=0.115, main_gear=(0.33,), wheel_d=0.38, track=1.9,
+      ga_canopy=(1.15, 3.35, 0.62))
+light("TL30", "TL Ultralight TL-3000 Sirius", 6.37, 9.4, wing_pos="high", strut=True,
+      D=1.246, W=1.211, nose_top=((0, 0.518), (0.25, 0.696), (0.64, 0.706), (1.08, 0.818), (1.4, 1.0), (1.78,
+      1), (2.1, 1), (2.42, 1)), nose_bot=((0, 0.274), (0.19, 0.212), (0.51, 0.147), (1.02, 0.119), (1.53,
+      0.083)), tail_len=4.033, tail_top=0.469, tail_bot=0.337, tail_te=0.796, tail_be=0.773, wing_x=0.256,
+      root=1.1, tip=1.139, sweep=-2, dihedral=1.893, fin_x=0.757, fin_root=1.117, fin_tip=0.665, fin_h=1.004,
+      fin_sweep=42.72, dorsal=0.893, stab_x=0.797, stab_span=2.917, stab_root=0.789, stab_tip=0.517,
+      stab_sweep=6.543, gear_h=0.55, nose_gear=0.11, main_gear=(0.35,), wheel_d=0.4, track=1.9, ga_ws=(1.0, 1.7,
+      0.66), ga_side=((1.65, 2.35, 0.6, 0.95), (2.42, 3.0, 0.6, 0.93)))
+# turboprop trainer
+light("G12T", "Grob G 120TP", 8.0, 10.3, blades=5, prop_d=2.0,
+      D=1.558, W=1.265, nose_top=((0, 0.49), (0.32, 0.653), (0.8, 0.662), (1.36, 0.752), (1.76, 0.878), (2.24,
+      0.988), (2.64, 1), (3.04, 1)), nose_bot=((0, 0.385), (0.24, 0.228), (0.64, 0.134), (1.28, 0.029), (1.92,
+      0.027)), tail_len=3.73, tail_top=0.566, tail_bot=0.395, tail_te=0.93, tail_be=0.948, wing_x=0.249,
+      root=1.587, tip=1.034, sweep=-1.096, dihedral=1.958, fin_x=0.799, fin_root=1.334, fin_tip=0.823,
+      fin_h=1.188, fin_sweep=33.369, dorsal=0.454, stab_x=0.782, stab_span=3.769, stab_root=0.762,
+      stab_tip=0.758, stab_sweep=-3.734, gear_h=0.6, nose_gear=0.1, main_gear=(0.35,), wheel_d=0.42, track=2.4,
+      ga_canopy=(1.3, 4.0, 0.62))
+light("HUSK", "Aviat A-1 Husky", 6.5, 10.82, wing_pos="high", strut=True, tailwheel=True,
+      D=1.361, W=0.784, nose_top=((0, 0.412), (0.26, 0.598), (0.65, 0.588), (1.1, 0.844), (1.43, 0.99), (1.82,
+      0.969), (2.15, 0.932), (2.47, 0.912)), nose_bot=((0, 0.179), (0.2, 0.097), (0.52, 0.031), (1.04, 0),
+      (1.56, 0)), tail_len=3.155, tail_top=0.538, tail_bot=0.552, tail_te=0.56, tail_be=0.904, wing_x=0.2,
+      root=1.519, tip=1.587, sweep=-0.72, fin_x=0.731, fin_root=1.235, fin_tip=0.614, fin_h=0.923,
+      fin_sweep=21.282, dorsal=0.867, stab_x=0.799, stab_span=2.983, stab_root=1.158, stab_tip=0.892,
+      stab_sweep=6.472, gear_h=0.57, wheel_d=0.6, main_gear=(0.19,), track=1.9, nose_gear=0.15, dihedral=1,
+      ga_ws=(0.95, 1.5, 0.72), ga_side=((1.55, 2.2, 0.6, 0.96), (2.27, 2.9, 0.62, 0.92)))
+light("KL07", "Bölkow Kl 107", 7.92, 10.88, tailwheel=True,
+      D=1.406, W=1.45, nose_top=((0, 0.381), (0.32, 0.605), (0.79, 0.639), (1.35, 0.899), (1.74, 0.985), (2.22,
+      0.95), (2.61, 0.932), (3.01, 0.924)), nose_bot=((0, 0.126), (0.24, 0), (0.63, 0.01), (1.27, 0), (1.9, 0)),
+      tail_len=3.898, tail_top=0.618, tail_bot=0.562, tail_te=1.267, tail_be=1.133, wing_x=0.203, root=1.713,
+      tip=1.005, sweep=0.176, dihedral=7.213, fin_x=0.827, fin_root=1.375, fin_tip=0.26, fin_h=1.153,
+      fin_sweep=36.894, dorsal=0, stab_x=0.82, stab_span=3.165, stab_root=1.093, stab_tip=0.619,
+      stab_sweep=7.086, gear_h=1.003, nose_gear=0.209, main_gear=(0.37,), wheel_d=0.5, track=2.1,
+      ga_canopy=(1.1, 3.0, 0.7))
+# length and span scaled off the drawing's own proportions
+light("MCR4", "Dyn'Aéro MCR 4S", 6.37, 8.72,
+      D=1.277, W=1.072, nose_top=((0, 0.54), (0.25, 0.678), (0.64, 0.699), (1.08, 0.739), (1.4, 0.861), (1.78,
+      0.953), (2.1, 0.997), (2.42, 1)), nose_bot=((0, 0.291), (0.19, 0.206), (0.51, 0.152), (1.02, 0), (1.53,
+      0)), tail_len=3.248, tail_top=0.603, tail_bot=0.426, tail_te=1.168, tail_be=0.597, wing_x=0.258,
+      root=0.862, tip=1.222, sweep=-5.27, dihedral=3.028, fin_x=0.827, fin_root=0.854, fin_tip=0.564,
+      fin_h=0.642, fin_sweep=37.852, dorsal=0.193, stab_x=0.887, stab_span=-0.126, stab_root=0.174,
+      stab_tip=0.369, stab_sweep=0, gear_h=0.5, nose_gear=0.097, main_gear=(0.35,), wheel_d=0.36, track=1.8,
+      ga_canopy=(1.15, 3.2, 0.62))
+light("SUBA", "Fuji FA-200 Aero Subaru", 7.77, 9.42,
+      D=1.438, W=1.125, nose_top=((0, 0.52), (0.31, 0.73), (0.78, 0.737), (1.32, 0.939), (1.71, 1), (2.18, 1),
+      (2.56, 1), (2.95, 0.962)), nose_bot=((0, 0.21), (0.23, 0.13), (0.62, 0.079), (1.24, 0.069), (1.86,
+      0.054)), tail_len=3.877, tail_top=0.54, tail_bot=0.324, tail_te=0.75, tail_be=0.887, wing_x=0.201,
+      root=1.4, tip=1.746, sweep=-5.506, dihedral=6.092, fin_x=0.779, fin_root=1.397, fin_tip=0.789,
+      fin_h=1.185, fin_sweep=38.334, dorsal=0.131, stab_x=0.787, stab_span=3.383, stab_root=0.925,
+      stab_tip=1.024, stab_sweep=-4, gear_h=0.6, nose_gear=0.09, main_gear=(0.36,), wheel_d=0.4, track=2.6,
+      ga_ws=(1.0, 1.6, 0.66), ga_side=((1.5, 2.35, 0.6, 0.95), (2.45, 3.15, 0.6, 0.9)))
+# nacelles in the wing, tip tanks included in the span
+light("PA30", "Piper PA-30 Twin Comanche", 7.67, 11.21, twin=True, prop_d=1.83,
+      D=1.215, W=1.224, nose_top=((0, 0.312), (0.31, 0.474), (0.77, 0.595), (1.3, 0.672), (1.69, 0.735), (2.15,
+      0.953), (2.53, 1), (2.91, 0.982)), nose_bot=((0, 0.219), (0.23, 0.116), (0.61, 0.036), (1.23, 0), (1.84,
+      0)), tail_len=2.937, tail_top=0.605, tail_bot=0.376, tail_te=0.365, tail_be=2.274, wing_x=0.314,
+      root=1.808, tip=1.068, sweep=-2.384, dihedral=3.95, fin_x=0.79, fin_root=1.281, fin_tip=0.68, fin_h=1.36,
+      fin_sweep=35, dorsal=0.272, stab_x=0.859, stab_span=4.128, stab_root=1.012, stab_tip=0.654,
+      stab_sweep=5.21, gear_h=0.55, nose_gear=0.12, main_gear=(0.36,), wheel_d=0.42, track=2.98, ga_ws=(1.65,
+      2.35, 0.7), ga_side=((2.1, 2.9, 0.62, 0.95), (3.0, 3.6, 0.62, 0.93), (3.7, 4.2, 0.64, 0.9)))
+# B36TC: the Bonanza 36 with the longer wing of the turbocharged model (11.53 m)
+add("BT36", replace(SPECS["BE36"], name="Beechcraft Bonanza B36TC", span=11.53))
+MEASURED["Light aircraft"] = ("WT9", "A210", "TL30", "G12T", "HUSK", "KL07", "MCR4", "SUBA", "PA30")
 
 # ------------------------------------------------------------ Hughes 269 and Ka-26
 
