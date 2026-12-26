@@ -24,7 +24,7 @@ python3 .claude/skills/refine-family/scripts/families.py --all      # include fi
 ```
 
 Each family shows its codes, how many cards the user has of each, whether the type is
-refined, and which outline is traced. `(other)` groups are types grouped by manufacturer.
+refined (recorded in `models.MEASURED`), and which outline is traced. `(other)` groups are types grouped by manufacturer.
 
 | argument | what to do |
 |---|---|
@@ -59,7 +59,8 @@ Only ask when the choice really changes the work; otherwise state your default a
 Follow generate-three-view-vector-image steps 1–5 for the family:
 1. references, official planning manual first;
 2. measure;
-3. spec in metres with a source comment;
+3. spec in metres with a source comment, and each measured code added to `MEASURED` in
+   `models.py` (that record, not the spec's fields, is what `families.py` calls refined);
 4. overlays for side, plan and head-on;
 5. regression check.
 

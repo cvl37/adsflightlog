@@ -117,6 +117,8 @@ the repo.
 Put the family block in `models.py` next to related types:
 - Start it with a **source comment**: documents and revisions, what was measured where, and
   any caveats such as squashed drawings or variants without data.
+- Add every code you measured to `MEASURED` at the top of `models.py`. Leave out types that only got
+  official dimensions, or that copy a sibling's shape without data of their own.
 - Write positions in **metres** through a small variant helper: `_a320()` (plugs ahead of
   and behind the wing) or `_ejet()` (absolute metres). Convert to fractions of L only
   inside the helper.

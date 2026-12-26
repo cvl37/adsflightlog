@@ -2,10 +2,10 @@
 """Families in adsflightlog/art/models.py with their refinement status and how many cards the
 user has of each type, to choose what to refine next.
 
-    families.py [--all] [--family TEXT] [--json]
+    families.py [--all] [--family TEXT] [--json] [--db PATH]
 
-A type counts as refined when its spec uses the measured-drawing fields (true side view
-look_up=0, real stabiliser dihedral, measured wingtip device or doors on the cabin floor).
+A type counts as refined when it is recorded in models.MEASURED. Add it there once it has been
+measured; spec fields can't tell, as the measured-drawing fields are defaults for every type.
 Traced types show which outline the default style draws. Cards are airframes in the
 collection (data/adsflightlog.db, read-only; counts per type only).
 """
@@ -25,6 +25,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--all", action="store_true", help="also list fully refined families")
 ap.add_argument("--family", help="only families whose title contains this text")
 ap.add_argument("--json", action="store_true")
+ap.add_argument("--db", type=Path, default=REPO / "data/adsflightlog.db",
+                help="collection to count cards in (a git worktree has no data/ of its own)")
 a = ap.parse_args()
 
 src = (REPO / "adsflightlog/art/models.py").read_text().splitlines()
@@ -65,15 +67,10 @@ for code, sec in list(fam.items()):
             order.append(fam[code])
 
 cards = Counter()
-db = REPO / "data/adsflightlog.db"
-if db.exists():
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+if a.db.exists():
+    con = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
     for t, n in con.execute("SELECT type, COUNT(*) FROM airframes WHERE type IS NOT NULL GROUP BY type"):
         cards[t.upper()] += n
-
-
-def refined(s):
-    return s.look_up >= 0 or s.stab_dihedral >= 0 or s.tipdev is not None or s.floor_doors
 
 
 rows = []
@@ -82,7 +79,7 @@ for sec in order:
     if a.family and a.family.lower() not in sec.lower():
         continue
     info = [{"code": c, "name": models.SPECS[c].name, "kind": models.SPECS[c].kind,
-             "refined": refined(models.SPECS[c]), "traced": models.SPECS[c].traced or "",
+             "refined": models.is_measured(c), "traced": models.SPECS[c].traced or "",
              "cards": cards.get(c, 0)} for c in codes]
     done = sum(i["refined"] for i in info)
     if done == len(info) and not a.all and not a.family:

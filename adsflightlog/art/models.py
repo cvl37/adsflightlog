@@ -14,6 +14,32 @@ from .draw import Engine, Spec, Tip
 
 SPECS: dict[str, Spec] = {}
 
+# Types whose parametric shapes were measured off planning manuals or 3-view drawings with the
+# generate-three-view-vector-image method; the source comment above each family block has the details.
+# ``refine-family`` reads this to tell what is done, so add a type here when (and only when) it has been
+# measured. Field values can't tell: the true side view and floor doors are defaults for every type.
+MEASURED: dict[str, tuple[str, ...]] = {
+    "737": ("B733", "B734", "B735", "B736", "B737", "B738", "B739", "P8", "B37M", "B38M", "B39M", "B3XM"),
+    "A320": ("A318", "A319", "A320", "A321", "A19N", "A20N", "A21N"),
+    "E-Jet": ("E170", "E75S", "E75L", "E190", "E195", "E290", "E295"),
+    "A220": ("BCS1", "BCS3"),
+    "757": ("B752", "B753"),
+    "767": ("B762", "B763", "B764"),
+    "777": ("B772", "B77L", "B773", "B77W", "B779"),
+    "787": ("B788", "B789", "B78X"),
+    "747": ("B742", "B743", "B744", "B748"),
+    "A330/A340": ("A332", "A333", "A338", "A339", "MRTT", "A342", "A343", "A345", "A346"),
+    "A350": ("A359", "A35K"),
+    "A380": ("A388",),
+}
+# Official dimensions only: the scanned A300 / A310 3-views were too inconsistent to measure, so their
+# shapes are still the earlier fit. Not measured.
+DIMENSIONS_ONLY = ("A306", "A30B", "A310")
+
+
+def is_measured(code: str) -> bool:
+    return any(code in codes for codes in MEASURED.values())
+
 
 def add(code: str, spec: Spec) -> Spec:
     SPECS[code] = spec
