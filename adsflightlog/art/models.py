@@ -1779,6 +1779,8 @@ traced("U2", "Lockheed U-2", 15.11, 24.38, D=1.5)
 SPECS["U2"] = replace(SPECS["U2"], note="drawn from an early U-2")
 
 # ------------------------------------------------------------ Concorde
+# Traced from the doc8643 3-view (plan view mirrored from its clean half).
+traced("CONC", "Aérospatiale / BAC Concorde", 61.66, 25.6, D=3.3)
 
 # ------------------------------------------------------------ Airbus Belugas
 # Traced: the fuselage bulge does not fit the parametric body. A300-600ST from Julien.scavini's sheet (Wikimedia
