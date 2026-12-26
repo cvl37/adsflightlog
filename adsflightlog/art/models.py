@@ -411,7 +411,7 @@ add("BCS1", replace(BCS3, name="Airbus A220-100", L=34.98, wing_x=10.91 / 34.98,
 # the 757-200 cut numerically (nose, tail cone, fin 43.8 deg / 7.7 m, planform with a straight 28.1 deg LE and an
 # unswept inboard TE to z = 7.3 m, doors, windows); labels: fuselage 46.97 m, nose gear 5.89 m, wheelbase
 # 18.29 m, inlet 16.61 m at 6.48 m out, span 38.05 m, stabiliser 15.21 m. 757-300: 3.38 m longer ahead of the
-# wing and 3.73 m behind (54.47 m fuselage).
+# wing and 3.73 m behind (54.47 m fuselage); its doors from the door table (section 2.7.1: doors 1, 2 and 4, exit door 3).
 _B752W = wing_abs(46.97, 3.76, 38.05, root=(18.04, 26.29), kink=(20.91, 26.29), tip=(27.16, 29.08), z_kink=7.26, crank=False)
 B752 = Spec(
     "Boeing 757-200", L=46.97, D=4.01, W=3.76,
@@ -442,7 +442,7 @@ def _b757(base, name, fwd, aft, doors, exits, **kw):
 
 
 add("B752", _b757(B752, "Boeing 757-200", 0.0, 0.0, (4.68, 13.58, 37.73), (23.26, 24.4)))
-add("B753", _b757(B752, "Boeing 757-300", 3.38, 3.73, (4.68, 10.9, 27.8, 37.0, 45.2), (26.64, 27.78)))
+add("B753", _b757(B752, "Boeing 757-300", 3.38, 3.73, (4.63, 13.57, 35.69, 44.96), (26.64, 27.78)))
 
 # ------------------------------------------------------------ Boeing 767
 # Sources: Boeing "767 Airplane Characteristics for Airport Planning" D6-58328 Rev K (Dec 2024): vector 3-view of
