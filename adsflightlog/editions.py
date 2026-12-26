@@ -20,6 +20,8 @@ Airframes caught after lock-in get edition 1 right away.
 
 CLI:
     python3 -m adsflightlog.editions status|review|lock|sync [config.toml]
+
+``lock`` refuses while cards have a doubtful database entry (corrections.py), unless given --anyway.
 """
 
 from __future__ import annotations
@@ -213,10 +215,19 @@ def apply(cards: list[dict], eds: dict[str, list[dict]], points: dict, pending: 
     return out
 
 
+def show_doubtful(cards: list[dict]) -> int:
+    """Print the cards whose database entry doesn't match what was received (corrections.py)."""
+    bad = [c for c in cards if c.get("doubtful")]
+    for c in bad:
+        print(f"doubtful  {c['hex']} {c.get('reg') or '-'} {c.get('type') or '?'} ({c['rarity']}): {c['doubtful']}")
+    return len(bad)
+
+
 def main() -> None:
     from . import config as cfgmod
     from .web import App
-    args = [a for a in sys.argv[1:]]
+    anyway = "--anyway" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--anyway"]
     cmd = args[0] if args else "status"
     cfg = cfgmod.load(args[1] if len(args) > 1 else None)
     app = App(cfg)
@@ -231,6 +242,7 @@ def main() -> None:
         elif cmd == "review":
             from collections import Counter
             print(Counter(c["rarity"] for c in provisional))
+            show_doubtful(provisional)
             order = ["common", "uncommon", "rare", "epic", "legendary"]
             for c in sorted(provisional, key=lambda c: (-order.index(c["rarity"]), -(c["rarity_score"] or 0))):
                 if c["rarity"] == "common":
@@ -239,6 +251,8 @@ def main() -> None:
                       f"{c.get('type') or '?':5} {c.get('operator') or '-':4} "
                       + " | ".join(r for r in c["rarity_reasons"] if not r.startswith("Score")))
         elif cmd == "lock":
+            if show_doubtful(provisional) and not anyway:
+                sys.exit("not locked: correct these first, or run lock --anyway")
             print("locked in", lock(conn, provisional), "cards as edition 1")
         elif cmd == "sync":
             for e in sync(conn, provisional, stable_days=cfg.editions_stable_days):

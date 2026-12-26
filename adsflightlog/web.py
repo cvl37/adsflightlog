@@ -25,6 +25,7 @@ from . import tracks
 from . import fleet
 from . import editions
 from . import art
+from . import corrections
 import threading
 
 STATIC = cfgmod.ROOT / "web"
@@ -135,10 +136,16 @@ class App:
         """One card per airframe with its live (not locked-in) rarity."""
         with self.conn() as c:
             rows = [dict(r) for r in c.execute(CARD_SQL + " ORDER BY a.card_no")]
+            doubtful = corrections.suspects(c)
         for r in rows:
             r["airline"] = self.logos.info(r["operator"])
             r["country"] = self.resolver.country(r["hex"])
-        return build_cards(rows, self.model())
+        cards = build_cards(rows, self.model())
+        for r in cards:
+            r["doubtful"] = doubtful.get(r["hex"])
+            if r["doubtful"]:
+                r["rarity_reasons"].append(f"Database entry doubtful: {r['doubtful']}")
+        return cards
 
     def _relabel(self, op: str | None) -> dict:
         with self.conn() as c:

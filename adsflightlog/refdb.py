@@ -9,8 +9,8 @@ If the download is unavailable we fall back to tar1090's local JSON shards.
 Type and operator names always come from tar1090's local files (they rarely
 change).
 
-After every import, cards that were caught while their airframe was unknown
-are filled in retroactively.
+After every import your own corrections are put on top (corrections.py) and the
+cards follow: blanks are filled in, and a changed registration or type is taken over.
 
 Run manually with:  python3 -m adsflightlog.refdb [config.toml] [--force]
 """
@@ -26,7 +26,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import config as cfgmod
+from . import config as cfgmod, corrections
 from .db import connect
 
 
@@ -106,27 +106,6 @@ def needs_import(conn: sqlite3.Connection, cfg: cfgmod.Config) -> bool:
     return row is None or row[0] != _stamp(cfg)
 
 
-def backfill(conn: sqlite3.Connection, log=print) -> int:
-    """Fill in reg/type/model/flags on cards caught before their airframe was known."""
-    with conn:
-        cur = conn.execute(
-            """UPDATE airframes SET
-                   reg   = COALESCE(airframes.reg,   r.reg),
-                   type  = COALESCE(airframes.type,  r.type),
-                   model = COALESCE(airframes.model, r.model),
-                   military    = MAX(military,    substr(r.flags,1,1)='1'),
-                   interesting = MAX(interesting, substr(r.flags,2,1)='1')
-               FROM ref_aircraft r
-               WHERE r.hex = airframes.hex
-                 AND ((airframes.reg IS NULL AND r.reg IS NOT NULL)
-                   OR (airframes.type IS NULL AND r.type IS NOT NULL)
-                   OR (airframes.model IS NULL AND r.model IS NOT NULL))"""
-        )
-    if cur.rowcount:
-        log(f"refdb: filled in {cur.rowcount} previously unidentified card(s)")
-    return cur.rowcount
-
-
 def import_refs(conn: sqlite3.Connection, cfg: cfgmod.Config, log=print) -> None:
     db_dir = cfg.tar1090_db_dir
     if cfg.aircraft_csv.exists():
@@ -162,7 +141,13 @@ def import_refs(conn: sqlite3.Connection, cfg: cfgmod.Config, log=print) -> None
             conn.executemany("INSERT OR REPLACE INTO ref_operators VALUES (?,?,?,?)", ops)
         conn.execute("INSERT OR REPLACE INTO meta VALUES ('ref_stamp', ?)", (_stamp(cfg),))
     log(f"refdb: {len(rows)} aircraft, {len(types)} types, {len(ops)} operators")
-    backfill(conn, log)
+    corrections.apply(conn)
+    changed = corrections.sync_cards(conn)
+    if changed:
+        log(f"refdb: {len(changed)} card(s) updated from the reference data: " + "; ".join(changed[:20]))
+    doubtful = corrections.suspects(conn)
+    if doubtful:
+        log(f"refdb: {len(doubtful)} card(s) with a doubtful database entry, see: python3 -m adsflightlog.corrections list")
 
 
 def update(conn: sqlite3.Connection, cfg: cfgmod.Config, force: bool = False, log=print) -> None:

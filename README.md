@@ -211,6 +211,20 @@ The SQLite database is at `data/adsflightlog.db` (git-ignored). It has three kin
   local files. Whenever the data updates, cards caught as "unidentified" are
   filled in. To force a refresh, run `python3 -m adsflightlog.refdb --force`.
 
+### Wrong or outdated aircraft data
+
+The aircraft database is kept by volunteers and lags when a registration or ICAO address is reused: an easyJet A320 can still be listed as the helicopter that had the address before.
+
+- **Cards follow the database.** When it changes an airframe's registration or type, the card changes too at the next refresh. After lock-in, a new registration gives a new edition.
+- **Your corrections win**, and survive the weekly refresh:
+
+  ```
+  python3 -m adsflightlog.corrections set 4a0e61 --type BE9L --note "registration reused"
+  python3 -m adsflightlog.corrections list
+  python3 -m adsflightlog.corrections remove 4a0e61
+  ```
+- **Doubtful entries are flagged.** Each card's type is compared with what the aircraft showed: the size category it transmits, the altitude it held, and whether its callsign is another registration. Doubtful cards are listed by `corrections list` and `editions review`, and the card back says why. `editions lock` refuses while there are any (`--anyway` overrides). The check can't spot a wrong type of similar size.
+
 ## Card art
 
 Every card shows a flat vector drawing of its exact type and variant, in an
