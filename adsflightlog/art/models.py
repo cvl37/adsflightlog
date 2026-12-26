@@ -1617,7 +1617,26 @@ def light(code: str, name: str, L: float, span: float, *, wing_pos="low", strut=
 
 
 # ------------------------------------------------------------ Robin and Jodel
-
+# L is from the propeller plate to the tail; the spinner comes on top. Dimensions: Wikipedia type articles.
+# cranked Jodel wing: flat to 2.6 m out, 14 deg beyond
+light("DR40", "Robin DR400", 6.58, 8.72,
+      D=1.508, W=1.315, nose_top=((0, 0.534), (0.26, 0.696), (0.66, 0.73), (1.12, 0.744), (1.45, 0.914), (1.84,
+      1), (2.17, 1), (2.5, 1)), nose_bot=((0, 0.198), (0.2, 0.199), (0.53, 0.017), (1.05, 0.073), (1.58,
+      0.071)), tail_len=2.925, tail_top=0.623, tail_bot=0.444, tail_te=1.374, tail_be=0.81, wing_x=0.234,
+      root=1.645, kink_chord=1.683, tip=0.932, sweep=9.113, sweep_in=-2.938, fin_x=0.807, fin_root=1.704,
+      fin_tip=0.679, fin_h=1.041, fin_sweep=32.49, dorsal=0.132, stab_x=0.831, stab_span=3.264, stab_root=1.116,
+      stab_tip=0.873, stab_sweep=1.221, gear_h=0.6, nose_gear=0.085, main_gear=(0.32,), wheel_d=0.42, track=2.6,
+      ga_canopy=(1.2, 3.8, 0.62), dihedral_in=0, dih_break=0.58, dihedral=14, kink=0.58, le_break=0.58)
+# tailwheel Jodel with the same cranked wing
+light("DR10", "Robin DR100 Ambassadeur", 6.2, 8.72, tailwheel=True,
+      D=1.347, W=0.861, nose_top=((0, 0.559), (0.25, 0.756), (0.62, 0.772), (1.05, 0.825), (1.36, 0.991), (1.74,
+      1), (2.05, 1), (2.36, 1)), nose_bot=((0, 0.235), (0.19, 0.199), (0.5, 0.163), (0.99, 0.159), (1.49, 0)),
+      tail_len=2.809, tail_top=0.567, tail_bot=0.299, tail_te=0.921, tail_be=0.649, wing_x=0.209, root=1.455,
+      kink_chord=1.732, tip=0.96, sweep=10.574, sweep_in=-6.153, fin_x=0.819, fin_root=1.072, fin_tip=0.576,
+      fin_h=0.641, fin_sweep=33.56, dorsal=0, stab_x=0.789, stab_span=2.823, stab_root=1.024, stab_tip=1.012,
+      stab_sweep=0.686, gear_h=0.682, main_gear=(0.4,), wheel_d=0.5, track=2.1, ga_canopy=(1.0, 2.95, 0.72),
+      dihedral_in=0, dih_break=0.58, dihedral=14, kink=0.58, le_break=0.58, nose_gear=0.15)
+MEASURED["Robin and Jodel"] = ("DR40", "DR10")
 
 # ------------------------------------------------------------ Socata TB
 
