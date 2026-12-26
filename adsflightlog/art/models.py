@@ -807,6 +807,7 @@ A388 = Spec(
     belly_fairing=0.5, track=12.46,
 )
 add("A388", A388)
+PARAMETRIC.update(MEASURED["A380"])
 
 # A300-600 / A310: Airbus "Airplane Characteristics for Airport Planning" (Dec 2009 issue, 1983/1986 scanned
 # 3-views): labelled fuselage 54.08 / 45.89 m, nose gear 6.67 m, wheelbase 18.60 / 15.21 m, span 44.84 / 43.90 m,
