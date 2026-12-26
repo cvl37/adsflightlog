@@ -115,3 +115,5 @@ A3ST is traced from [Airbus A300 Beluga v1.0.png](https://commons.wikimedia.org/
 H269 and KA26 are traced from the doc8643.com 3-views.
 
 B52 is traced from [Boeing B-52H Stratofortress 3-view line drawing.png](https://commons.wikimedia.org/wiki/File:Boeing_B-52H_Stratofortress_3-view_line_drawing.png) (CC0, Brendan Matsuyama).
+
+U2 is traced from the doc8643.com 3-view.

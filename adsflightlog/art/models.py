@@ -1774,6 +1774,9 @@ traced("KA26", "Kamov Ka-26", 7.75, 13.0, D=1.8, kind="heli")
 traced("B52", "Boeing B-52H Stratofortress", 48.5, 56.4, D=3.2)
 
 # ------------------------------------------------------------ Lockheed U-2
+# Traced from the doc8643 3-view, which shows an early (U-2A/C) airframe; the U-2S is a third larger, same layout.
+traced("U2", "Lockheed U-2", 15.11, 24.38, D=1.5)
+SPECS["U2"] = replace(SPECS["U2"], note="drawn from an early U-2")
 
 # ------------------------------------------------------------ Concorde
 
