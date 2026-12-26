@@ -739,6 +739,7 @@ add("A345", replace(A346, name="Airbus A340-500", L=67.33, wing_x=(27.2 - 5.30) 
                     fin_x=(51.47 + 3.66) / 67.33, stab_x=(56.06 + 3.66) / 67.33, nose_gear=6.58 / 67.33,
                     main_gear=(34.16 / 67.33, 34.91 / 67.33),
                     doors=tuple(d / 67.33 for d in (5.25, 15.4, 44.0, 57.3)), win_to=56.7 / 67.33))
+PARAMETRIC.update(MEASURED["A330/A340"])
 
 # A350: Airbus "A350 Aircraft Characteristics - Airport and Maintenance Planning" (Jan 2026 issue): raster
 # renderings of the side, head-on and plan views measured in pixels (side 23.75 px/m from the 66.80 m overall
