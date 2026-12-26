@@ -558,6 +558,7 @@ add("B779", _b777(replace(B77W, **_779W, fin_h=10.0, gear_h=2.6,
                           engines=[fan_abs(_779W, 75.21, 6.20, 10.64, 25.96, 31.8, 4.4, 0.85, core_end=34.6)]),
                   "Boeing 777-9", -0.70, 2.83, (6.25, 19.0, 37.3, 49.5, 62.0),
                   ref=dict(L=73.08, fin=61.0, stab=63.85, wing=26.94, ng=5.89, mg=38.92)))
+PARAMETRIC.update(MEASURED["777"])
 
 # ------------------------------------------------------------ Boeing 787
 # Sources: Boeing "787 Airplane Characteristics for Airport Planning" D6-58333 Rev Q (Oct 2025): raster
