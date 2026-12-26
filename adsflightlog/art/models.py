@@ -31,6 +31,9 @@ MEASURED: dict[str, tuple[str, ...]] = {
     "A330/A340": ("A332", "A333", "A338", "A339", "MRTT", "A342", "A343", "A345", "A346"),
     "A350": ("A359", "A35K"),
     "A380": ("A388",),
+    "light aircraft and business jets": (
+        "C172", "P28A", "SR20", "DA40", "DA42", "TBM9", "PC12", "PC24", "C510", "C25A", "C56X", "C68A", "PRM1", "H25B",
+        "E55P", "E135", "CL35", "CL60", "GL7T", "GLF4", "GA6C", "FA7X"),
 }
 # Official dimensions only: the scanned A300 / A310 3-views were too inconsistent to measure, so their
 # shapes are still the earlier fit. Not measured.
