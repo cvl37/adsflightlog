@@ -212,6 +212,8 @@ class Spec:
     sweep_in: float | None = None  # inboard leading-edge sweep (deg) out to le_break; None = sweep (straight LE)
     le_break: float = 0.0        # where the inboard LE meets the outboard one (fraction of the semispan); 0 = kink
     dihedral: float = 5.0
+    dihedral_in: float | None = None  # inboard dihedral (deg) out to dih_break, then `dihedral` (Jodel and
+    dih_break: float = 0.0       # Robin wings, gull wings); dih_break = fraction of the semispan
     kink: float = 0.0            # TE kink at fraction of semispan (0 = none)
     kink_chord: float = 0.0      # chord at the kink
     wingtip: str = "plain"
@@ -335,7 +337,21 @@ def wing_le_fn(s: Spec, wx: float, semi: float):
 
 def le_pts(s: Spec, semi: float) -> list:
     """Spanwise stations (m outboard of the root) where the leading edge bends."""
-    return [(s.le_break or s.kink) * semi] if s.sweep_in is not None else []
+    return sorted({(s.le_break or s.kink) * semi for _ in [0] if s.sweep_in is not None} | set(dih_pts(s, semi)))
+
+
+def wing_rise_fn(s: Spec, semi: float):
+    """Height gained by the wing z metres outboard of the root, from its (possibly cranked) dihedral."""
+    tand = math.tan(math.radians(s.dihedral))
+    if s.dihedral_in is None:
+        return lambda z: z * tand
+    zb, tin = s.dih_break * semi, math.tan(math.radians(s.dihedral_in))
+    return lambda z: min(z, zb) * tin + max(0.0, z - zb) * tand
+
+
+def dih_pts(s: Spec, semi: float) -> list:
+    """Spanwise stations (m outboard of the root) where the dihedral changes."""
+    return [s.dih_break * semi] if s.dihedral_in is not None else []
 
 
 def stab_dih(s: Spec) -> float:
@@ -467,7 +483,7 @@ def side(s: Spec) -> str:
     semi = s.span / 2 - s.W / 2
     wy = s.wing_y * D if s.wing_y else {"low": 0.12 * D, "mid": 0.45 * D, "high": D + 0.05 * s.root}[s.wing_pos]
     wx = s.wing_x * L
-    tand = math.tan(math.radians(s.dihedral))
+    rise = wing_rise_fn(s, semi)
     tans = math.tan(math.radians(s.sweep))
 
     wing_le = wing_le_fn(s, wx, semi)  # z = metres outboard of the root
@@ -480,7 +496,7 @@ def side(s: Spec) -> str:
         return c0 + (s.tip - c0) * (r - r0) / (1 - r0)
 
     def wing_y(z):
-        return wy + z * (tand - K)
+        return wy + rise(z) - z * K
 
     # ---- far horizontal stabiliser (behind the body)
     def stab(near: bool):
@@ -700,8 +716,8 @@ def side(s: Spec) -> str:
     zk = s.kink * semi if s.kink else None
     le = [(wing_le(z), wing_y(z)) for z in [0.0] + le_pts(s, semi) + [zt]]
     te = [(wing_le(zt) + s.tip, wing_y(zt))]
-    if zk:
-        te.append((wing_le(zk) + wing_chord(zk), wing_y(zk)))
+    for z in sorted(({zk} if zk else set()) | set(dih_pts(s, semi)), reverse=True):
+        te.append((wing_le(z) + wing_chord(z), wing_y(z)))
     te.append((wx + s.root, wing_y(0)))
     th = s.wing_t * s.root
     if s.wing_pos == "high":
@@ -734,7 +750,7 @@ def side(s: Spec) -> str:
 
     # ---- winglet at the near tip
     if s.tipdev:
-        le_dir = (zt * tans, zt * (tand - K))
+        le_dir = (zt * tans, rise(zt) - zt * K)
         te_dir = (wing_le(zt) + s.tip - te[1][0], wing_y(zt) - te[1][1])
         tipdev_side(c, s.tipdev, wing_le(zt), wing_y(zt), le_dir, te_dir)
     else:
@@ -1490,11 +1506,11 @@ def front(s: Spec) -> str:
     D, W, L = s.D, s.W, s.L
     semi = s.span / 2 - W / 2
     wy = s.wing_y * D if s.wing_y else {"low": 0.14 * D, "mid": 0.45 * D, "high": 0.95 * D}[s.wing_pos]
-    tand = math.tan(math.radians(s.dihedral))
+    rise = wing_rise_fn(s, semi)
     gy = -s.gear_h
 
     def wyz(z):
-        return wy + z * tand
+        return wy + rise(z)
 
     # vertical fin (behind everything)
     fb = max(0.25, s.fin_root * 0.09)
@@ -1516,10 +1532,11 @@ def front(s: Spec) -> str:
     rt, tt = 0.12 * s.root, 0.12 * s.tip
     for k in (1, -1):
         z0, z1 = W / 2 * 0.9, W / 2 + semi
-        top_ = [(k * z0, wy + rt * 0.6), (k * z1, wyz(semi) + tt * 0.6)]
-        bot_ = [(k * z1, wyz(semi) - tt * 0.4), (k * z0, wy - rt * 0.4)]
+        mid = [(k * (z0 + (z1 - z0) * z / semi), wyz(z), rt + (tt - rt) * z / semi) for z in dih_pts(s, semi)]
+        top_ = [(k * z0, wy + rt * 0.6)] + [(x, y + t * 0.6) for x, y, t in mid] + [(k * z1, wyz(semi) + tt * 0.6)]
+        bot_ = [(k * z1, wyz(semi) - tt * 0.4)] + [(x, y - t * 0.4) for x, y, t in mid] + [(k * z0, wy - rt * 0.4)]
         c.poly(top_ + bot_, fill=WHITE, stroke=LINE, sw=0.7)
-        c.poly([(k * z0, wy), (k * z1, wyz(semi))] + bot_, fill=SHADE)
+        c.poly([(k * z0, wy)] + [(x, y) for x, y, _ in mid] + [(k * z1, wyz(semi))] + bot_, fill=SHADE)
         c.poly(top_ + bot_, fill="none", stroke=LINE, sw=0.7)
         if s.strut:
             c.line([(k * W * 0.45, 0.1 * D), (k * (W / 2 + 0.55 * semi), wyz(0.55 * semi))], stroke=LINE, sw=1.2)

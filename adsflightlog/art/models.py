@@ -1607,6 +1607,56 @@ _FIT_A220 = {
 for _c, _p in _FIT_A220.items():
     SPECS[_c] = replace(SPECS[_c], **_p)
 
+# Types from here on: published length and span; shapes fitted numerically to the ICAO doc8643 3-views
+# (https://doc8643.com/static/img/aircraft/3D/<CODE>.jpg: side, plan and head-on silhouettes) unless a section
+# names a better source, then checked by overlay. They come after the older override tables on purpose.
+def light(code: str, name: str, L: float, span: float, *, wing_pos="low", strut=False, twin=False, blades=2, prop_d=1.85,
+          tailwheel=False, **kw) -> None:
+    s = ga(name, L, span, wing_pos=wing_pos, strut=strut, twin=twin, blades=blades, prop_d=prop_d)
+    add(code, replace(s, tailwheel=tailwheel, flap_tracks=(), stab_dihedral=0.0, stab_body=0.15, **kw))
+
+
+# ------------------------------------------------------------ Robin and Jodel
+
+
+# ------------------------------------------------------------ Socata TB
+
+
+# ------------------------------------------------------------ Light aircraft
+
+
+# ------------------------------------------------------------ Hughes 269 and Ka-26
+
+# ------------------------------------------------------------ Saab turboprops
+
+# ------------------------------------------------------------ Antonov An-26
+
+# ------------------------------------------------------------ Fokker 50
+
+# ------------------------------------------------------------ BAe 146 and Avro RJ
+
+# ------------------------------------------------------------ MD-11 and DC-10
+
+# ------------------------------------------------------------ MD-80 and 717
+
+# ------------------------------------------------------------ Antonov heavies
+
+# ------------------------------------------------------------ Lockheed C-5
+
+# ------------------------------------------------------------ Ilyushin and Tupolev
+
+# ------------------------------------------------------------ 747 derivatives
+
+# ------------------------------------------------------------ Boeing RC-135
+
+# ------------------------------------------------------------ Boeing B-52
+
+# ------------------------------------------------------------ Lockheed U-2
+
+# ------------------------------------------------------------ Concorde
+
+# ------------------------------------------------------------ Airbus Belugas
+
 for _c in PARAMETRIC:
     SPECS[_c] = replace(SPECS[_c], traced="", note="")
 
