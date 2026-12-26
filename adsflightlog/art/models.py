@@ -1868,6 +1868,39 @@ add("DC10", _dc10(SPECS["MD11"]))
 MEASURED["MD-11 / DC-10"] = ("MD11", "DC10",)
 
 # ------------------------------------------------------------ MD-80 and 717
+# Boeing "MD-80 series Airplane Characteristics" and "717-200" D6-58330 Rev B (general dimensions pages): MD-81/82/83/88
+# fuselage 41.58 m, span 32.85 m, nose gear 2.32 m, wheelbase 22.05 m, stabiliser 12.25 m, track 5.08 m; 717 fuselage 34.3 m,
+# span 28.4 m, nose gear 2.3 m, wheelbase 17.6 m. Shapes fitted to the doc8643 MD-87 and 717 3-views; the long MD-80s
+# are the MD-87 with 2.87 m more ahead of the wing and 2.41 m behind it.
+add("MD87", Spec("McDonnell Douglas MD-87",
+    L=36.3, span=32.85, W=3.35, ttail=True, D=3.837, nose_top=((0, 0.394), (0.44, 0.53), (1.09, 0.637), (1.63,
+    0.637), (2.18, 0.74), (2.9, 0.902), (3.99, 0.984), (5.44, 1)), nose_bot=((0, 0.394), (0.44, 0.19), (1.09,
+    0.152), (2.18, 0), (3.63, 0)), tail_len=2.527, tail_top=0.777, tail_bot=0.595, tail_te=3.352, tail_be=1.445,
+    wing_x=0.464, root=6.201, kink=0.333, kink_chord=4.063, tip=1.172, sweep=28.684, fin_x=0.853,
+    fin_root=4.919, fin_tip=3.999, fin_h=4.274, fin_sweep=42.127, dorsal=0.283, stab_root=2.838, stab_tip=1.137,
+    stab_sweep=21.4, gear_h=1.383, ck=(1.7, 3.3, 0.732, 0.882, 0.882, 0.641, 0.641), ck_frames=(0.4, 0.7),
+    win_from=5.6 / 36.3, win_to=24.6 / 36.3, win_pitch=0.53, win_y=0.62, win_w=0.26, doors=(4.0 / 36.3,),
+    door_w=0.85, door_y=0.33, exits=(19.0 / 36.3, 20.0 / 36.3,), nose_gear=2.32 / 36.3, main_gear=(21.5 /
+    36.3,), axles=(1,), wheel_d=1.1, track=5.08, flap_tracks=(), stab_body=0.8, dihedral=3, wing_y=0.1,
+    belly_fairing=0.3, stab_span=12.25, engines=[Engine("tail", x=0.695, y=0.65, dia=2, length=7.016)]))
+for _c, _n in (("MD82", "82"), ("MD83", "83"), ("MD88", "88")):
+    _s = SPECS["MD87"]
+    add(_c, replace(_s, name=f"McDonnell Douglas MD-{_n}", L=41.58, wing_x=(_s.wing_x * 36.3 + 2.87) / 41.58,
+                    fin_x=(_s.fin_x * 36.3 + 5.28) / 41.58, nose_gear=2.32 / 41.58, main_gear=(24.37 / 41.58,),
+                    doors=(4.0 / 41.58,), exits=(21.87 / 41.58, 22.87 / 41.58), win_from=5.6 / 41.58, win_to=29.9 / 41.58,
+                    engines=[replace(_s.engines[0], x=(_s.engines[0].x * 36.3 + 5.28) / 41.58)]))
+add("B712", Spec("Boeing 717-200",
+    L=34.3, span=28.4, W=3.35, ttail=True, D=3.719, nose_top=((0, 0.36), (0.41, 0.491), (1.03, 0.596), (1.54,
+    0.625), (2.06, 0.748), (2.74, 0.936), (3.77, 1), (5.14, 1)), nose_bot=((0, 0.36), (0.41, 0.133), (1.03,
+    0.013), (2.06, 0), (3.43, 0)), tail_len=2.936, tail_top=0.772, tail_bot=0.678, tail_te=1.879, tail_be=1.4,
+    wing_x=0.463, root=5.161, kink=0.366, kink_chord=3.718, tip=1.283, sweep=28.426, fin_x=0.84, fin_root=5.245,
+    fin_tip=3.429, fin_h=5.069, fin_sweep=36.79, dorsal=2.254, stab_root=2.796, stab_tip=1.565,
+    stab_sweep=27.782, gear_h=1.158, ck=(1.7, 3.3, 0.771, 0.921, 0.921, 0.653, 0.653), ck_frames=(0.4, 0.7),
+    win_from=5.6 / 34.3, win_to=21.5 / 34.3, win_pitch=0.53, win_y=0.62, win_w=0.26, doors=(3.7 / 34.3,),
+    door_w=0.85, door_y=0.33, exits=(16.2 / 34.3, 17.1 / 34.3,), nose_gear=2.3 / 34.3, main_gear=(19.9 / 34.3,),
+    axles=(1,), wheel_d=1.1, track=4.9, flap_tracks=(), stab_body=0.8, dihedral=3, wing_y=0.1,
+    belly_fairing=0.3, stab_span=11.2, engines=[Engine("tail", x=0.692, y=0.65, dia=2.2, length=6.089)]))
+MEASURED["MD-80 / 717"] = ("MD82", "MD83", "MD87", "MD88", "B712",)
 
 # ------------------------------------------------------------ Antonov heavies
 
