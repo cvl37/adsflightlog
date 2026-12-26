@@ -2084,6 +2084,32 @@ SPECS["F900"] = replace(SPECS["F900"],
 MEASURED["Falcon 2000/900"] = ("F2TH", "F900")
 
 # ------------------------------------------------------------ CRJ700 to CRJ1000
+# CRJ700 / 900 / 1000: published overall 32.51 / 36.24 / 39.13 m (29.6 m fuselage on the -700; the tailplane overhangs), span
+# 23.24 / 24.85 / 26.18 m, wheelbase 15.01 / 17.30 / 18.80 m, 2.69 m fuselage; shapes fitted to the doc8643 CRJ700 3-view. The
+# nose keeps the contour measured from photos (CRJ_NOSE). The stretch ahead of the wing follows from the wheelbases, the rest of the extra length is behind it.
+SPECS["CRJ7"] = replace(SPECS["CRJ7"],
+    L=29.6, tail_len=3.405, tail_top=0.884, tail_bot=0.647, tail_te=2.277, tail_be=1.528, wing_x=0.455,
+    root=5.0, kink=0.268, kink_chord=3.548, tip=1.618, sweep=29.202, fin_x=0.85, fin_root=4.196, fin_tip=2.223,
+    fin_h=3.396, fin_sweep=47.5, dorsal=3.073, stab_span=7.926, stab_root=2.093, stab_tip=1.153,
+    stab_sweep=22.192, D=2.69, W=2.69, span=21.9, tipdev=Tip(up=1.1, up_le=1.1, up_c=0.4, x0=0.0, x1=1.1,
+    blend=0.3, cant=20, reach=0.67), dihedral=2.5, wing_y=0.08, stab_dihedral=-3, belly_fairing=0.3,
+    win_from=5.5 / 29.6, win_to=20.9 / 29.6, win_pitch=0.8, win_y=0.64, doors=(4.0 / 29.6,), exits=(15.6 /
+    29.6,), nose_gear=2.2 / 29.6, main_gear=(17.2 / 29.6,), wheel_d=0.95, track=4.1, gear_h=1.35,
+    engines=[Engine("tail", x=0.734, y=0.78, dia=1.45, length=3.9)], traced="", note="")
+
+
+def _crj(code: str, fwd: float, aft: float, span: float, exits: tuple) -> None:
+    s, L0 = SPECS["CRJ7"], 29.6
+    L = round(L0 + fwd + aft, 2)
+    SPECS[code] = replace(s, name=SPECS[code].name, L=L, span=span, wing_x=(s.wing_x * L0 + fwd) / L, fin_x=(s.fin_x * L0 + fwd + aft) / L,
+                          win_from=5.5 / L, win_to=(20.9 + fwd + aft) / L, doors=(4.0 / L,), exits=tuple(e / L for e in exits),
+                          nose_gear=2.2 / L, main_gear=((17.2 + fwd) / L,),
+                          engines=[replace(s.engines[0], x=(s.engines[0].x * L0 + fwd + aft) / L)])
+
+
+_crj("CRJ9", 2.29, 1.44, 23.5, (17.4, 18.3))
+_crj("CRJX", 3.79, 2.83, 24.85, (18.9, 19.8))
+MEASURED["CRJ700/900/1000"] = ("CRJ7", "CRJ9", "CRJX")
 
 # ------------------------------------------------------------ Gulfstream G650, G700, G800
 
