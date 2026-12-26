@@ -1806,6 +1806,34 @@ add("F50", Spec("Fokker 50",
 MEASURED["Fokker 50"] = ("F50",)
 
 # ------------------------------------------------------------ BAe 146 and Avro RJ
+add("B463", Spec("BAe 146-300",
+    L=29.07, span=26.21, W=3.56, wing_pos="high", ttail=True, D=3.573, nose_top=((0, 0.305), (0.35, 0.37),
+    (0.87, 0.438), (1.31, 0.503), (1.74, 0.566), (2.33, 0.681), (3.2, 0.883), (4.36, 0.985)), nose_bot=((0,
+    0.305), (0.35, 0.08), (0.87, 0.073), (1.74, 0), (2.91, 0)), tail_len=2.944, tail_top=0.721, tail_bot=0.725,
+    tail_te=1.933, tail_be=1.567, wing_x=0.378, root=4.395, tip=2.098, sweep=18.956, fin_x=0.822, fin_root=4.93,
+    fin_tip=3.084, fin_h=4.879, fin_sweep=37.74, dorsal=3.892, stab_span=10.733, stab_root=1.445,
+    stab_tip=1.472, stab_sweep=0.079, gear_h=1.056, ck=(1.7, 3.4, 0.701, 0.851, 0.851, 0.55, 0.55),
+    ck_frames=(0.4, 0.7), win_from=6.1 / 29.07, win_to=22.0 / 29.07, win_pitch=0.53, win_y=0.62, win_w=0.26,
+    doors=(4.6 / 29.07, 22.1 / 29.07,), door_w=0.85, door_y=0.33, nose_gear=2.4 / 29.07, main_gear=(14.9 /
+    29.07,), axles=(1,), wheel_d=1.0, track=4.72, flap_tracks=(), stab_body=0.8, dihedral=-3, wing_y=0.97,
+    belly_fairing=0.35, engines=[Engine("wing", z=0.208, dia=1.45, length=3.4, fwd=0.72, drop=0.15),
+    Engine("wing", z=0.438, dia=1.45, length=3.4, fwd=0.72, drop=0.15)]))
+
+
+def _bae146(name, fwd, aft, doors):
+    """BAe 146 variant: fuselage added (m) ahead of and behind the wing vs the -300; door front edges absolute (m)."""
+    s, L0 = SPECS["B463"], 29.07
+    L = round(L0 + fwd + aft, 2)
+    return replace(s, name=name, L=L, wing_x=(s.wing_x * L0 + fwd) / L, fin_x=(s.fin_x * L0 + fwd + aft) / L,
+                   nose_gear=2.4 / L, main_gear=((14.9 + fwd) / L,), doors=tuple(d / L for d in doors),
+                   win_from=6.1 / L, win_to=(doors[-1] - 0.1) / L)
+
+
+add("B462", _bae146("BAe 146-200", -1.32, -1.08, (4.6, 19.7)))
+add("B461", _bae146("BAe 146-100", -2.45, -2.35, (4.6, 17.3)))
+add("RJ85", replace(SPECS["B462"], name="Avro RJ85"))
+add("RJ1H", replace(SPECS["B463"], name="Avro RJ100"))
+MEASURED["BAe 146 / Avro RJ"] = ("B461", "B462", "B463", "RJ85", "RJ1H",)
 
 # ------------------------------------------------------------ MD-11 and DC-10
 # Boeing "MD-11 Airplane Characteristics" Rev E and "DC-10" (general dimensions pages): MD-11 fuselage 58.6 m, span 51.97 m
