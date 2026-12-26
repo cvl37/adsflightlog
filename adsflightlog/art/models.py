@@ -1770,6 +1770,8 @@ traced("KA26", "Kamov Ka-26", 7.75, 13.0, D=1.8, kind="heli")
 # ------------------------------------------------------------ Boeing RC-135
 
 # ------------------------------------------------------------ Boeing B-52
+# Traced from the B-52H drawing by Brendan Matsuyama (Wikimedia Commons, CC0); landing gear up, panel lines left out.
+traced("B52", "Boeing B-52H Stratofortress", 48.5, 56.4, D=3.2)
 
 # ------------------------------------------------------------ Lockheed U-2
 
