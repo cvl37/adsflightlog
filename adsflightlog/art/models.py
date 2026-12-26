@@ -2112,6 +2112,26 @@ _crj("CRJX", 3.79, 2.83, 24.85, (18.9, 19.8))
 MEASURED["CRJ700/900/1000"] = ("CRJ7", "CRJ9", "CRJX")
 
 # ------------------------------------------------------------ Gulfstream G650, G700, G800
+# G650: published 30.41 m overall (28.0 m fuselage), 30.36 m span over the winglets, 2.59 m deep fuselage; side view fitted to and
+# plan view measured on Gulfstream's G650 sheet at doc8643 (scan lines: LE 39 deg, tailplane LE 35 deg). G700 and G800 share the
+# wing and tail; no 3-view of them is public, so they only differ by published length (33.48 / 30.41 m) and span (31.39 m).
+_G650W = wing_abs(28.0, 2.62, 28.3, root=(9.4, 16.75), kink=(10.45, 16.85), tip=(19.85, 21.3), z_kink=2.5, crank=False)
+SPECS["GLF6"] = replace(SPECS["GLF6"],
+    L=28.0, nose_top=((0, 0.2), (0.5, 0.345), (1, 0.43), (1.5, 0.532), (2, 0.682), (2.5, 0.812), (3, 0.86),
+    (3.5, 0.93), (4, 0.93), (5, 0.963), (6, 1)), nose_bot=((0, 0.2), (0.5, 0.08), (1, 0.047), (2, 0), (3, 0),
+    (3.5, 0)), tail_len=3.429, tail_top=0.732, tail_bot=0.842, tail_te=1.963, tail_be=0.608, fin_x=0.78,
+    fin_root=4.355, fin_tip=1.256, fin_h=5.376, fin_sweep=44.967, dorsal=2.2, ck=(1.9, 3.9, 0.71, 0.88, 0.88,
+    0.642, 0.642), **_G650W, D=2.6, W=2.62, gear_h=1.5, wingtip="winglet", winglet_h=1.6, tipdev=Tip(up=1.6,
+    up_le=1.6, up_c=0.4, x0=0.0, x1=1.4, blend=0.6, cant=25, reach=1.03), dihedral=3, wing_y=0.06,
+    stab_span=11.0, stab_root=3.15, stab_tip=1.45, stab_sweep=35, belly_fairing=0.35, win_from=5.9 / 28.0,
+    win_to=15.9 / 28.0, win_pitch=1.33, win_y=0.62, win_w=0.66, win_h=0.46, doors=(4.1 / 28.0,), nose_gear=2.35
+    / 28.0, main_gear=(15.6 / 28.0,), wheel_d=0.95, track=4.3, engines=[Engine("tail", x=18.4 / 28.0, y=0.72,
+    dia=1.75, length=5.3)], traced="", note="")
+SPECS["GA8C"] = replace(SPECS["GLF6"], name=SPECS["GA8C"].name, span=29.3)
+SPECS["GA7C"] = replace(SPECS["GLF6"], name=SPECS["GA7C"].name, L=31.07, span=29.3, wing_x=(9.4 + 1.6) / 31.07, fin_x=(SPECS["GLF6"].fin_x * 28.0 + 3.07) / 31.07,
+                        win_from=5.9 / 31.07, win_to=19.0 / 31.07, doors=(4.1 / 31.07,), nose_gear=2.35 / 31.07, main_gear=(17.2 / 31.07,),
+                        engines=[replace(SPECS["GLF6"].engines[0], x=(18.4 + 3.07) / 31.07)])
+MEASURED["G650"] = ("GLF6",)
 
 for _c in PARAMETRIC:
     SPECS[_c] = replace(SPECS[_c], traced="", note="")
