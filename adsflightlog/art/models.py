@@ -1639,7 +1639,26 @@ light("DR10", "Robin DR100 Ambassadeur", 6.2, 8.72, tailwheel=True,
 MEASURED["Robin and Jodel"] = ("DR40", "DR10")
 
 # ------------------------------------------------------------ Socata TB
-
+# L is from the propeller plate to the tail; the spinner comes on top. Dimensions: Wikipedia type articles.
+light("TOBA", "Socata TB-10 Tobago", 7.32, 9.76,
+      D=1.362, W=1.383, nose_top=((0, 0.499), (0.29, 0.688), (0.73, 0.711), (1.24, 0.757), (1.61, 0.806), (2.05,
+      0.968), (2.42, 1), (2.78, 1)), nose_bot=((0, 0.393), (0.22, 0.193), (0.59, 0.1), (1.17, 0), (1.76, 0)),
+      tail_len=3.23, tail_top=0.669, tail_bot=0.501, tail_te=1.573, tail_be=0.793, wing_x=0.277, root=1.387,
+      tip=1.375, sweep=-0.364, dihedral=4.5, fin_x=0.78, fin_root=0.867, fin_tip=0.828, fin_h=1.244,
+      fin_sweep=30.579, dorsal=0.725, stab_x=0.86, stab_span=3.717, stab_root=1.019, stab_tip=0.784,
+      stab_sweep=8, gear_h=0.62, nose_gear=0.12, main_gear=(0.41,), wheel_d=0.4, track=2.3, ga_ws=(1.5, 2.25,
+      0.68), ga_side=((2.05, 3.0, 0.62, 0.95), (3.1, 3.9, 0.62, 0.92)))
+light("TAMP", "Socata TB-9 Tampico", 7.32, 9.76,
+      D=1.363, W=1.392, nose_top=((0, 0.527), (0.29, 0.697), (0.73, 0.744), (1.24, 0.781), (1.61, 0.857), (2.05,
+      0.977), (2.42, 1), (2.78, 1)), nose_bot=((0, 0.393), (0.22, 0.263), (0.59, 0.142), (1.17, 0), (1.76, 0)),
+      tail_len=3.256, tail_top=0.624, tail_bot=0.449, tail_te=1.544, tail_be=0.844, wing_x=0.292, root=1.125,
+      tip=1.273, sweep=-1.684, dihedral=3.881, fin_x=0.78, fin_root=0.999, fin_tip=0.832, fin_h=1.188,
+      fin_sweep=31.99, dorsal=0.531, stab_x=0.86, stab_span=3.6, stab_root=1.019, stab_tip=0.784, stab_sweep=8,
+      gear_h=0.62, nose_gear=0.12, main_gear=(0.41,), wheel_d=0.4, track=2.3, ga_ws=(1.5, 2.25, 0.68),
+      ga_side=((2.05, 3.0, 0.62, 0.95), (3.1, 3.9, 0.62, 0.92)))
+# Trinidad: the Tobago airframe with retractable gear and a constant-speed propeller
+add("TB20", replace(SPECS["TOBA"], name="Socata TB-20 Trinidad", span=9.77))
+MEASURED["Socata TB"] = ("TOBA", "TAMP", "TB20")
 
 # ------------------------------------------------------------ Light aircraft
 
