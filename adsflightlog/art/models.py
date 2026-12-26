@@ -2041,6 +2041,17 @@ SPECS["GL5T"] = replace(SPECS["GLEX"], name="Bombardier Global 5000/5500", trace
 MEASURED["Global 5000/6000"] = ("GLEX", "GL5T")
 
 # ------------------------------------------------------------ Tecnam P2002
+# Tecnam P2002 Sierra: published 6.61 x 8.60 m; shapes fitted to the doc8643 3-view. The high-wing P2008 keeps its earlier
+# fit; it is a different aircraft.
+light("SIRA", "Tecnam P2002 Sierra", 6.27, 8.6,
+      D=1.279, W=1.164, nose_top=((0, 0.455), (0.25, 0.708), (0.63, 0.736), (1.07, 0.877), (1.38, 0.995), (1.76,
+      1), (2.07, 1), (2.38, 1)), nose_bot=((0, 0.455), (0.19, 0.21), (0.5, 0.053), (1, 0.052), (1.5, 0.03)),
+      tail_len=4.035, tail_top=0.564, tail_bot=0.326, tail_te=1.029, tail_be=1.146, wing_x=0.227, root=1.47,
+      tip=1.166, sweep=-0.751, dihedral=5.704, fin_x=0.759, fin_root=1.216, fin_tip=0.619, fin_h=0.937,
+      fin_sweep=43.681, dorsal=0, stab_x=0.86, stab_span=3.005, stab_root=0.85, stab_tip=0.654,
+      stab_sweep=7.579, gear_h=0.5, nose_gear=0.09, main_gear=(0.34,), wheel_d=0.36, track=1.85, ga_canopy=(1.2,
+      3.3, 0.62))
+MEASURED["Tecnam P2002"] = ("SIRA",)
 
 # ------------------------------------------------------------ Falcon 2000 and 900
 
