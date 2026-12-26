@@ -1775,6 +1775,19 @@ add("SF34", Spec("Saab 340",
 MEASURED["Saab 340/2000"] = ("SB20", "SF34",)
 
 # ------------------------------------------------------------ Antonov An-26
+# Published dimensions 23.80 x 29.20 m. Cargo version of the An-24, so no window row.
+add("AN26", Spec("Antonov An-26",
+    L=23.8, span=29.2, W=2.9, kind="prop", wing_pos="high", D=2.883, nose_top=((0, 0.289), (0.29, 0.443), (0.71,
+    0.525), (1.07, 0.576), (1.43, 0.632), (1.9, 0.739), (2.62, 0.885), (3.57, 0.944)), nose_bot=((0, 0.289),
+    (0.29, 0.143), (0.71, 0.092), (1.43, 0.038), (2.38, 0.001)), tail_len=3.166, tail_top=1, tail_bot=0.66,
+    tail_te=2.362, tail_be=1.305, wing_x=0.351, root=3.506, kink=0.26, kink_chord=3.12, tip=1.934, sweep=5.191,
+    fin_x=0.777, fin_root=5.06, fin_tip=1.254, fin_h=4.946, fin_sweep=35.386, dorsal=0.966, stab_x=0.88,
+    stab_y=0.531, stab_span=9.818, stab_root=2.518, stab_tip=1.083, stab_sweep=19.757, gear_h=0.861, ck=(2, 3.7,
+    0.744, 0.894, 0.894, 0.749, 0.749), ck_frames=(0.4, 0.7), windows=False, doors=(4.4 / 23.8,), door_w=0.85,
+    door_y=0.33, nose_gear=2.7 / 23.8, main_gear=(10.2 / 23.8,), axles=(1,), wheel_d=1.05, track=7.9,
+    flap_tracks=(), stab_body=0.8, dihedral=-1, stab_dihedral=9, wing_y=0.97, engines=[Engine("wing", z=0.218,
+    dia=1.2, length=6.5, fwd=0.65, kind="prop", prop_d=3.9, blades=4, over=True)]))
+MEASURED["An-26"] = ("AN26",)
 
 # ------------------------------------------------------------ Fokker 50
 
