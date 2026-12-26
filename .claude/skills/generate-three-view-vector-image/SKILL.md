@@ -46,8 +46,8 @@ the repo.
   (L2J, H1T, …). That makes it a from-scratch job.
 - **Is it traced?** If the code is traced (`traced=`, `_JS_OWN`, `traced(...)` in
   models.py), the traced outline wins in the default style. Parametric work then shows only
-  in the "parametric" style. Tell the user, and offer to drop the trace if the parametric
-  drawing becomes better.
+  in the "parametric" style. Compare both, and if the measured drawing is at least as accurate,
+  add the codes to `PARAMETRIC` next to the family block (the outline file stays).
 - **Parametric or traced?** Parametric suits tube-and-wing aircraft: airliners, regional
   jets, bizjets, turboprops, GA and helicopters. Unconventional shapes suit `traced` better
   (`tools/vtrace.py`, outlines in `art/traced/<CODE>.json`); examples are fighters, blended

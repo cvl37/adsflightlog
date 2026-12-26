@@ -5,6 +5,9 @@ Wikimedia Commons. Their outlines (`traced/*.json`) and the card art made from
 them are adaptations of those works and are shared under the same licence as
 each source (CC BY-SA where noted).
 
+Types listed in `PARAMETRIC` in `models.py` are now drawn from measured dimensions
+instead. Their outlines are kept here and stay credited.
+
 | Type | Source drawing | Licence |
 |---|---|---|
 | A109 | [Agusta A109 3-view line drawing.png](https://commons.wikimedia.org/wiki/File:Agusta_A109_3-view_line_drawing.png) | Public domain |

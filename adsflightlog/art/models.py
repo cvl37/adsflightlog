@@ -37,6 +37,12 @@ MEASURED: dict[str, tuple[str, ...]] = {
 DIMENSIONS_ONLY = ("A306", "A30B", "A310")
 
 
+# Types drawn from their measured shapes in the traced style too, because those are at least as accurate
+# as the outline traced earlier. Each family adds itself next to its block; the trace assignments and
+# traced/*.json stay, so removing that line brings the outline back.
+PARAMETRIC: set[str] = set()
+
+
 def is_measured(code: str) -> bool:
     return any(code in codes for codes in MEASURED.values())
 
@@ -372,6 +378,7 @@ _CL = dict(ref_L=32.18, ref_fin=25.90, ref_stab=27.70, ref_wing=12.19, ng=4.06)
 add("B733", _b737(B733, "Boeing 737-300", 0.0, 0.0, (4.37, 25.65), (14.47,), 16.51, **_CL))
 add("B734", _b737(B733, "Boeing 737-400", 1.82, 1.23, (4.37, 28.70), (16.29, 17.26), 18.33, **_CL))
 add("B735", _b737(B733, "Boeing 737-500", -1.38, -1.01, (4.37, 23.26), (13.09,), 15.13, **_CL))
+PARAMETRIC.update(MEASURED["737"])
 
 # ------------------------------------------------------------ Airbus A220
 # Sources: Airbus "A220 Aircraft Characteristics Publication" (Nov 2026): table of general dimensions per
@@ -1590,6 +1597,9 @@ _FIT_A220 = {
 }
 for _c, _p in _FIT_A220.items():
     SPECS[_c] = replace(SPECS[_c], **_p)
+
+for _c in PARAMETRIC:
+    SPECS[_c] = replace(SPECS[_c], traced="", note="")
 
 # Dedicated freighter drawings (used for "<code>-F" keys instead of only dropping the windows): the 747-400F
 # and 747-8F keep the short 747-200 upper deck (Boeing 747-8 ACAPS D6-58326-3, 747-8F 3-view) and have the

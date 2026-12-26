@@ -63,6 +63,13 @@ class ArtTest(unittest.TestCase):
         self.assertTrue(models.SPECS["GLID"].floor_doors)
         self.assertFalse(models.is_measured("GLID"))
 
+    def test_parametric_types_look_the_same_in_the_traced_style(self):
+        self.assertLessEqual(models.PARAMETRIC, {c for family in models.MEASURED.values() for c in family})
+        for code in models.PARAMETRIC:
+            self.assertEqual(models.SPECS[code].note, "")   # no "drawn from the ..." left
+            for view in art.VIEWS:
+                self.assertEqual(art.svg(code, view, "traced"), art.svg(code, view, "parametric"), (code, view))
+
     def test_families_script_uses_the_record(self):
         script = Path(__file__).parents[1] / ".claude/skills/refine-family/scripts/families.py"
         out = subprocess.run([sys.executable, str(script), "--all", "--json", "--db", "/nonexistent"],

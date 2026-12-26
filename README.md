@@ -231,4 +231,7 @@ step.
 - Three art styles, switched on the **Settings** tab (stored in the database;
   `art` under `[web]` in `config.toml` is only the default): *generic* (the
   original class silhouettes), *parametric* and *traced*. A detailed style falls
-  back one level for any type or view it has no drawing for.
+  back one level for any type or view it has no drawing for. Types measured from
+  planning manuals (`MEASURED` in `models.py`) use the measured drawing in the
+  *traced* style as well where it is at least as accurate (`PARAMETRIC`); their
+  older outlines are kept in `art/traced/`.
