@@ -1790,6 +1790,20 @@ add("AN26", Spec("Antonov An-26",
 MEASURED["An-26"] = ("AN26",)
 
 # ------------------------------------------------------------ Fokker 50
+# Published dimensions 25.25 x 29.00 m, six-blade Dowty propellers.
+add("F50", Spec("Fokker 50",
+    L=25.25, span=29.0, W=2.7, kind="prop", wing_pos="high", D=2.685, nose_top=((0, 0.297), (0.3, 0.434), (0.76,
+    0.509), (1.14, 0.55), (1.51, 0.577), (2.02, 0.641), (2.78, 0.921), (3.79, 0.993)), nose_bot=((0, 0.297),
+    (0.3, 0.128), (0.76, 0.128), (1.51, 0), (2.53, 0)), tail_len=3.427, tail_top=0.855, tail_bot=0.738,
+    tail_te=2.121, tail_be=1.382, wing_x=0.385, root=3.421, tip=1.514, sweep=4.197, fin_x=0.786, fin_root=5.161,
+    fin_tip=1.925, fin_h=4.308, fin_sweep=26.364, dorsal=2.995, stab_x=0.849, stab_y=0.62, stab_span=9.667,
+    stab_root=2.196, stab_tip=1.375, stab_sweep=4.127, gear_h=0.904, ck=(2.2, 3.7, 0.786, 0.936, 0.936, 0.697,
+    0.697), ck_frames=(0.4, 0.7), win_from=6.6 / 25.25, win_to=17.2 / 25.25, win_pitch=0.8, win_y=0.62,
+    win_w=0.26, doors=(5.0 / 25.25, 17.3 / 25.25,), door_w=0.85, door_y=0.33, nose_gear=1.9 / 25.25,
+    main_gear=(11.6 / 25.25,), axles=(1,), wheel_d=1.0, track=7.2, flap_tracks=(), stab_body=0.8, dihedral=2.5,
+    stab_dihedral=6, wing_y=0.97, engines=[Engine("wing", z=0.175, dia=1.2, length=6.5, fwd=0.65, kind="prop",
+    prop_d=3.66, blades=6, over=True)]))
+MEASURED["Fokker 50"] = ("F50",)
 
 # ------------------------------------------------------------ BAe 146 and Avro RJ
 
