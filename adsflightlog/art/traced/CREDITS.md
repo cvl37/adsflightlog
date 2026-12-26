@@ -121,3 +121,5 @@ U2 is traced from the doc8643.com 3-view.
 CONC is traced from the doc8643.com 3-view.
 
 BLCF is traced from the doc8643.com 3-view.
+
+A225 is traced from [Antonov An-225 3-view.svg](https://commons.wikimedia.org/wiki/File:Antonov_An-225_3-view.svg) (public domain, Cuculcan), without the shuttle it carries there; wing, engine and wheel outlines in the side view added by hand.

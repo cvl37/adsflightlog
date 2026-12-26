@@ -1903,6 +1903,21 @@ add("B712", Spec("Boeing 717-200",
 MEASURED["MD-80 / 717"] = ("MD82", "MD83", "MD87", "MD88", "B712",)
 
 # ------------------------------------------------------------ Antonov heavies
+# An-124: published 69.1 x 73.3 m; the An-225 is a different shape (six engines, twin fins) and is traced from the
+# drawing by Cuculcan (Wikimedia Commons, public domain) without its shuttle payload.
+add("A124", Spec("Antonov An-124 Ruslan",
+    L=69.1, span=73.3, W=7.3, wing_pos="high", D=7.729, nose_top=((0, 0.372), (0.83, 0.568), (2.07, 0.664),
+    (3.11, 0.733), (4.15, 0.757), (5.53, 0.89), (7.6, 1.0), (10.36, 1.0)), nose_bot=((0, 0.372), (0.83, 0.214),
+    (2.07, 0.145), (4.15, 0.101), (6.91, 0.05)), tail_len=3.562, tail_top=0.877, tail_bot=0.826, tail_te=2.072,
+    tail_be=1.874, wing_x=0.324, root=11.964, kink=0.257, kink_chord=9.524, tip=3.928, sweep=28.342,
+    fin_x=0.794, fin_root=10.235, fin_tip=4.429, fin_h=11.958, fin_sweep=35.53, dorsal=2.094, stab_x=0.854,
+    stab_y=0.801, stab_span=25.861, stab_root=6.808, stab_tip=3.75, stab_sweep=28, gear_h=2.052, ck=(5.8, 8.6,
+    0.8, 0.95, 0.95, 0.87, 0.87), ck_frames=(0.4, 0.7), windows=False, nose_gear=9.7 / 69.1, main_gear=(29.6 /
+    69.1, 32.4 / 69.1, 35.2 / 69.1,), axles=(1, 2, 2), wheel_d=1.27, track=8.0, flap_tracks=(), stab_body=0.8,
+    dihedral=-4, wing_y=0.95, stab_dihedral=0, belly_fairing=0.6, engines=[Engine("wing", z=0.175, dia=3.3,
+    length=7.6, fwd=0.75, drop=0.15), Engine("wing", z=0.441, dia=3.3, length=7.6, fwd=0.75, drop=0.15)]))
+traced("A225", "Antonov An-225 Mriya", 84.0, 88.4, D=7.7)
+MEASURED["An-124"] = ("A124",)
 
 # ------------------------------------------------------------ Lockheed C-5
 # Published 75.31 m overall (69.9 m fuselage, the tailplane overhangs), 67.89 m span; shapes from the doc8643 C-5 3-view.
