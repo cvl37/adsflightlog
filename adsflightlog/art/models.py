@@ -1921,6 +1921,45 @@ add("C5M", Spec("Lockheed C-5M Super Galaxy",
 MEASURED["C-5"] = ("C5M",)
 
 # ------------------------------------------------------------ Ilyushin and Tupolev
+# Published dimensions; fuselage lengths measured off the 3-views, as the tailplanes overhang: Il-62M 53.12 m overall, Il-76
+# 46.59 m, Tu-154M 47.90 m. The Il-62 has two pods side by side on each side of the tail.
+add("IL62", Spec("Ilyushin Il-62M",
+    L=48.7, span=43.2, W=3.75, ttail=True, D=4.134, nose_top=((0, 0.497), (0.58, 0.678), (1.46, 0.826), (2.19,
+    0.886), (2.92, 1), (3.9, 1), (5.36, 1), (7.3, 1)), nose_bot=((0, 0.497), (0.58, 0.315), (1.46, 0.268),
+    (2.92, 0.181), (4.87, 0.174)), tail_len=5.271, tail_top=0.841, tail_bot=0.628, tail_te=2.224, tail_be=1.401,
+    wing_x=0.435, root=10.285, kink=0.442, kink_chord=6.382, tip=3.761, sweep=36.182, fin_x=0.814,
+    fin_root=8.798, fin_tip=4.78, fin_h=7.29, fin_sweep=44.33, dorsal=2.412, stab_span=13.664, stab_root=4.153,
+    stab_tip=1.557, stab_sweep=26, gear_h=1.58, ck=(1.7, 3.7, 0.8, 0.95, 0.95, 0.835, 0.835), ck_frames=(0.4,
+    0.7), win_from=7.2 / 48.7, win_to=33.5 / 48.7, win_pitch=0.53, win_y=0.62, win_w=0.26, doors=(4.2 / 48.7,
+    16.9 / 48.7,), door_w=0.85, door_y=0.33, nose_gear=5.1 / 48.7, main_gear=(28.1 / 48.7,), axles=(2,),
+    wheel_d=1.45, track=6.8, flap_tracks=(), stab_body=0.8, dihedral=2, wing_y=0.1, belly_fairing=0.3,
+    engines=[Engine("tail", x=0.731, y=0.65, dia=1.5, length=8.654, out=1.6), Engine("tail", x=0.7, y=0.65,
+    dia=1.5, length=5.5)]))
+add("IL76", Spec("Ilyushin Il-76",
+    L=43.0, span=50.5, W=4.8, wing_pos="high", ttail=True, D=5.022, nose_top=((0, 0.394), (0.52, 0.547), (1.29,
+    0.663), (1.93, 0.704), (2.58, 0.812), (3.44, 0.882), (4.73, 0.93), (6.45, 0.938)), nose_bot=((0, 0.394),
+    (0.52, 0.22), (1.29, 0.132), (2.58, 0.019), (4.3, 0.015)), tail_len=3.576, tail_top=0.789, tail_bot=0.853,
+    tail_te=2.22, tail_be=1.526, wing_x=0.331, root=9.689, kink=0.336, kink_chord=6.585, tip=3.354,
+    sweep=26.933, fin_x=0.782, fin_root=8.024, fin_tip=6.257, fin_h=8.87, fin_sweep=33.82, dorsal=1.034,
+    stab_span=16.899, stab_root=2.101, stab_tip=1.202, stab_sweep=7.455, gear_h=1.388, ck=(2.3, 4.1, 0.707,
+    0.857, 0.857, 0.756, 0.756), ck_frames=(0.4, 0.7), windows=False, doors=(7.6 / 43.0,), door_w=0.85,
+    door_y=0.33, nose_gear=8.6 / 43.0, main_gear=(20.1 / 43.0, 22.5 / 43.0,), axles=(1, 1), wheel_d=1.3,
+    track=8.2, flap_tracks=(), stab_body=0.8, dihedral=-3, wing_y=0.95, belly_fairing=0.6,
+    engines=[Engine("wing", z=0.168, dia=2, length=6.2, fwd=0.8, drop=0.15), Engine("wing", z=0.357, dia=2,
+    length=6.2, fwd=0.8, drop=0.15)]))
+add("T154", Spec("Tupolev Tu-154M",
+    L=43.4, span=37.55, W=3.8, ttail=True, D=3.858, nose_top=((0, 0.368), (0.52, 0.607), (1.3, 0.648), (1.95,
+    0.762), (2.6, 0.891), (3.47, 0.987), (4.77, 1), (6.51, 1)), nose_bot=((0, 0.368), (0.52, 0.284), (1.3,
+    0.14), (2.6, 0.108), (4.34, 0.069)), tail_len=3.044, tail_top=0.852, tail_bot=0.479, tail_te=1.6,
+    tail_be=1.783, wing_x=0.431, root=8.72, kink=0.502, kink_chord=4.666, tip=2.132, sweep=38.684, fin_x=0.833,
+    fin_root=6.998, fin_tip=5.494, fin_h=6.201, fin_sweep=31.392, dorsal=0.544, stab_span=11.439,
+    stab_root=3.91, stab_tip=1.31, stab_sweep=43.197, gear_h=1.843, ck=(1.9, 3.5, 0.787, 0.937, 0.937, 0.743,
+    0.743), ck_frames=(0.4, 0.7), win_from=8.2 / 43.4, win_to=30.5 / 43.4, win_pitch=0.53, win_y=0.62,
+    win_w=0.26, doors=(6.0 / 43.4, 17.0 / 43.4,), door_w=0.85, door_y=0.33, nose_gear=7.3 / 43.4,
+    main_gear=(26.7 / 43.4,), axles=(3,), wheel_d=0.93, track=11.5, flap_tracks=(), stab_body=0.8, dihedral=-1,
+    wing_y=0.1, belly_fairing=0.3, engines=[Engine("tail", x=0.718, y=0.65, dia=1.9, length=7.405),
+    Engine("center", x=0.76, y=0.6, dia=1.9, length=6)]))
+MEASURED["Il-62, Il-76, Tu-154"] = ("IL62", "IL76", "T154",)
 
 # ------------------------------------------------------------ 747 derivatives
 # 747-100: outwardly the 747-200 with three upper-deck windows a side (Boeing 747-100/-200 manual D6-58326). The
