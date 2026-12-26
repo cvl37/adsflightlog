@@ -1766,6 +1766,10 @@ traced("KA26", "Kamov Ka-26", 7.75, 13.0, D=1.8, kind="heli")
 # ------------------------------------------------------------ Ilyushin and Tupolev
 
 # ------------------------------------------------------------ 747 derivatives
+# 747-100: outwardly the 747-200 with three upper-deck windows a side (Boeing 747-100/-200 manual D6-58326). The
+# Dreamlifter's enlarged fuselage is traced from the doc8643 3-view; cockpit panes placed by hand.
+add("B741", replace(SPECS["B742"], name="Boeing 747-100", traced="", upper_win_from=11.4, upper_win_to=12.8 / 68.63))
+traced("BLCF", "Boeing 747-400 LCF Dreamlifter", 71.68, 64.4, D=8.4)
 
 # ------------------------------------------------------------ Boeing RC-135
 
