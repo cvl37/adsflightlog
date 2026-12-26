@@ -599,6 +599,7 @@ def _b787(base, name, fwd, aft, doors, **kw):
 add("B789", _b787(B789, "Boeing 787-9 Dreamliner", 0.0, 0.0, (5.78, 17.98, 37.9, 49.15)))
 add("B788", _b787(B789, "Boeing 787-8 Dreamliner", -3.04, -3.05, (5.78, 14.94, 34.86, 43.06)))
 add("B78X", _b787(B789, "Boeing 787-10 Dreamliner", 3.05, 2.43, (5.78, 21.03, 40.95, 54.63)))
+PARAMETRIC.update(MEASURED["787"])
 
 # ------------------------------------------------------------ Boeing 747
 # Sources: Boeing "747-400 Airplane Characteristics for Airport Planning" D6-58326-1 Rev F (Dec 2024): vector
